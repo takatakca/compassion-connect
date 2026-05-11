@@ -1,0 +1,131 @@
+import type { Campaign } from "./types";
+
+export const SEED_CAMPAIGNS: Campaign[] = [
+  {
+    id: "seed-1",
+    title: "Help Maya fight a rare leukemia",
+    story:
+      "Maya is a bright eight-year-old from Mississauga who was diagnosed last month with a rare form of acute lymphoblastic leukemia. Her family is now travelling weekly to SickKids in Toronto for treatments not fully covered by provincial insurance. Donations will go directly to medical co-pays, accommodation near the hospital, and lost income while her parents take unpaid leave to be by her side. Every dollar gives Maya another day of fighting, another night with her family close by, and another reason to hope. Thank you for standing with us during the hardest months of our lives. We are forever grateful for the kindness of strangers.",
+    category: "Medical",
+    goal_amount: 75000,
+    raised_amount: 41250,
+    city: "Mississauga",
+    province: "ON",
+    cover_image_url:
+      "https://images.unsplash.com/photo-1581595220892-b0739db3ba8c?w=1200&q=80",
+    urgency: "critical",
+    status: "active",
+    featured: true,
+    donation_count: 532,
+    organizer_name: "Sarah Patel",
+    created_at: "2025-09-12T10:00:00Z",
+  },
+  {
+    id: "seed-2",
+    title: "Support the Tremblay family after house fire",
+    story:
+      "On a freezing November night, the Tremblay family lost everything in a devastating house fire in Trois-Rivières. Thankfully, all five family members and their dog made it out safely, but they are now staying with relatives with only the clothes on their backs. We are raising funds to help them secure temporary housing, replace essential items, and rebuild a stable life for their three young children. The community has already rallied with meals and clothing donations, and now we are asking for financial support to give them a real fresh start. Any amount helps and every message of support means the world.",
+    category: "Family",
+    goal_amount: 40000,
+    raised_amount: 28900,
+    city: "Trois-Rivières",
+    province: "QC",
+    cover_image_url:
+      "https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=1200&q=80",
+    urgency: "urgent",
+    status: "active",
+    featured: true,
+    donation_count: 318,
+    organizer_name: "Julien Tremblay",
+    created_at: "2025-10-02T15:30:00Z",
+  },
+  {
+    id: "seed-3",
+    title: "A loving farewell for Grandma Rose",
+    story:
+      "Our beloved grandmother Rose passed away peacefully last week at the age of 87. She immigrated to Halifax in 1962 with nothing but a suitcase and built a life filled with love, laughter, and an open door for anyone who needed one. We are raising funds to give her the dignified funeral and memorial she deserves, including service costs, a headstone, and travel for family members coming from across the country. Anything beyond funeral expenses will be donated in her name to the Halifax food bank she volunteered at for thirty years. Thank you for honouring her memory with us.",
+    category: "Memorial",
+    goal_amount: 15000,
+    raised_amount: 12450,
+    city: "Halifax",
+    province: "NS",
+    cover_image_url:
+      "https://images.unsplash.com/photo-1518176258769-f227c798150e?w=1200&q=80",
+    urgency: "normal",
+    status: "active",
+    featured: false,
+    donation_count: 187,
+    organizer_name: "Emma MacLeod",
+    created_at: "2025-10-20T09:00:00Z",
+  },
+  {
+    id: "seed-4",
+    title: "Stock the Northside Community Pantry for winter",
+    story:
+      "The Northside Community Pantry in Winnipeg serves over 400 families a week, and demand has doubled this year. With grocery prices still climbing and a long Manitoba winter ahead, we urgently need to restock shelves with non-perishables, hygiene products, baby formula, and culturally appropriate foods for our newcomer neighbours. Every $25 donated provides a full week of groceries for a family of four. Volunteers handle all the labour so 100% of donations go to food and supplies. Help us make sure no one in our neighbourhood goes hungry this winter. Thank you, Winnipeg.",
+    category: "Community",
+    goal_amount: 50000,
+    raised_amount: 18760,
+    city: "Winnipeg",
+    province: "MB",
+    cover_image_url:
+      "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1200&q=80",
+    urgency: "urgent",
+    status: "active",
+    featured: true,
+    donation_count: 241,
+    organizer_name: "Northside Pantry Society",
+    created_at: "2025-10-25T12:00:00Z",
+  },
+  {
+    id: "seed-5",
+    title: "Rescue and rehab 22 dogs from a hoarding case",
+    story:
+      "Our small rescue in Kelowna was just asked to take in 22 dogs surrendered from a heartbreaking hoarding situation. Many are malnourished, fearful, and in need of urgent veterinary care including dental work, spay/neuter, vaccinations, and treatment for parasites. We have foster homes lined up but the medical bills are far beyond what we can carry alone. Every donation goes directly to vet care and recovery. With your help, these dogs will get a real second chance at the loving homes they have always deserved. Thank you for caring about animals who have no voice of their own.",
+    category: "Animals",
+    goal_amount: 35000,
+    raised_amount: 9420,
+    city: "Kelowna",
+    province: "BC",
+    cover_image_url:
+      "https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=1200&q=80",
+    urgency: "urgent",
+    status: "active",
+    featured: false,
+    donation_count: 156,
+    organizer_name: "Okanagan Paws Rescue",
+    created_at: "2025-11-01T08:30:00Z",
+  },
+  {
+    id: "seed-6",
+    title: "Help Mike rebuild his bakery after flood damage",
+    story:
+      "Mike has run the beloved Riverside Bakery in Fredericton for 18 years. Last month's flooding destroyed his ovens, mixers, walk-in cooler, and most of his inventory. Insurance will cover only a fraction of the loss, and without help he will be forced to close permanently, putting his six employees out of work right before the holidays. We are raising funds to replace essential equipment and cover payroll while the shop is being repaired. Riverside Bakery is more than a business, it is a gathering place for our community. Help us keep its doors open.",
+    category: "Business",
+    goal_amount: 60000,
+    raised_amount: 22310,
+    city: "Fredericton",
+    province: "NB",
+    cover_image_url:
+      "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1200&q=80",
+    urgency: "normal",
+    status: "active",
+    featured: false,
+    donation_count: 198,
+    organizer_name: "Friends of Riverside Bakery",
+    created_at: "2025-10-28T14:00:00Z",
+  },
+];
+
+export const CATEGORY_META: Record<string, { emoji: string; description: string }> = {
+  Medical: { emoji: "🏥", description: "Treatments, surgeries, recovery" },
+  Memorial: { emoji: "🕊️", description: "Funerals and tributes" },
+  Emergency: { emoji: "🚨", description: "Urgent crisis support" },
+  Family: { emoji: "👨‍👩‍👧", description: "Help families in need" },
+  Community: { emoji: "🤝", description: "Local causes and neighbours" },
+  Animals: { emoji: "🐾", description: "Rescue and animal welfare" },
+  Business: { emoji: "🛠️", description: "Small business recovery" },
+  Education: { emoji: "🎓", description: "School and tuition support" },
+  Sports: { emoji: "🏒", description: "Teams, athletes, gear" },
+  Volunteer: { emoji: "❤️", description: "Volunteer-led missions" },
+};
