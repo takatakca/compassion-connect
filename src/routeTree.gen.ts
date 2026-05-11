@@ -11,7 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TrustSafetyRouteImport } from './routes/trust-safety'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as StartRouteImport } from './routes/start'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as CategoriesRouteImport } from './routes/categories'
@@ -30,9 +33,24 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StartRoute = StartRouteImport.update({
+  id: '/start',
+  path: '/start',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
@@ -78,7 +96,10 @@ export interface FileRoutesByFullPath {
   '/categories': typeof CategoriesRoute
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/signup': typeof SignupRoute
+  '/start': typeof StartRoute
   '/terms': typeof TermsRoute
   '/trust-safety': typeof TrustSafetyRoute
   '/fundraiser/$id': typeof FundraiserIdRoute
@@ -90,7 +111,10 @@ export interface FileRoutesByTo {
   '/categories': typeof CategoriesRoute
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/signup': typeof SignupRoute
+  '/start': typeof StartRoute
   '/terms': typeof TermsRoute
   '/trust-safety': typeof TrustSafetyRoute
   '/fundraiser/$id': typeof FundraiserIdRoute
@@ -103,7 +127,10 @@ export interface FileRoutesById {
   '/categories': typeof CategoriesRoute
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/signup': typeof SignupRoute
+  '/start': typeof StartRoute
   '/terms': typeof TermsRoute
   '/trust-safety': typeof TrustSafetyRoute
   '/fundraiser/$id': typeof FundraiserIdRoute
@@ -117,7 +144,10 @@ export interface FileRouteTypes {
     | '/categories'
     | '/help'
     | '/how-it-works'
+    | '/login'
     | '/privacy'
+    | '/signup'
+    | '/start'
     | '/terms'
     | '/trust-safety'
     | '/fundraiser/$id'
@@ -129,7 +159,10 @@ export interface FileRouteTypes {
     | '/categories'
     | '/help'
     | '/how-it-works'
+    | '/login'
     | '/privacy'
+    | '/signup'
+    | '/start'
     | '/terms'
     | '/trust-safety'
     | '/fundraiser/$id'
@@ -141,7 +174,10 @@ export interface FileRouteTypes {
     | '/categories'
     | '/help'
     | '/how-it-works'
+    | '/login'
     | '/privacy'
+    | '/signup'
+    | '/start'
     | '/terms'
     | '/trust-safety'
     | '/fundraiser/$id'
@@ -154,7 +190,10 @@ export interface RootRouteChildren {
   CategoriesRoute: typeof CategoriesRoute
   HelpRoute: typeof HelpRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
+  SignupRoute: typeof SignupRoute
+  StartRoute: typeof StartRoute
   TermsRoute: typeof TermsRoute
   TrustSafetyRoute: typeof TrustSafetyRoute
   FundraiserIdRoute: typeof FundraiserIdRoute
@@ -176,11 +215,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/start': {
+      id: '/start'
+      path: '/start'
+      fullPath: '/start'
+      preLoaderRoute: typeof StartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/how-it-works': {
@@ -242,7 +302,10 @@ const rootRouteChildren: RootRouteChildren = {
   CategoriesRoute: CategoriesRoute,
   HelpRoute: HelpRoute,
   HowItWorksRoute: HowItWorksRoute,
+  LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
+  SignupRoute: SignupRoute,
+  StartRoute: StartRoute,
   TermsRoute: TermsRoute,
   TrustSafetyRoute: TrustSafetyRoute,
   FundraiserIdRoute: FundraiserIdRoute,
