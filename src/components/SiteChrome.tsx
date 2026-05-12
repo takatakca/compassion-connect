@@ -38,9 +38,14 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="hidden items-center gap-2 md:flex">
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/login">Log in</Link>
-          </Button>
+          {user ? (
+            <>
+              <Button asChild variant="ghost" size="sm"><Link to="/dashboard"><LayoutDashboard className="h-4 w-4" />Dashboard</Link></Button>
+              <Button variant="ghost" size="sm" onClick={signOut}><LogOut className="h-4 w-4" />Log out</Button>
+            </>
+          ) : (
+            <Button asChild variant="ghost" size="sm"><Link to="/login">Log in</Link></Button>
+          )}
           <Button asChild size="sm">
             <Link to="/start">Start a fundraiser</Link>
           </Button>
