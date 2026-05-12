@@ -1,0 +1,81 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/hooks/use-auth";
+import { getMyCampaigns } from "@/lib/campaigns";
+import type { Campaign } from "@/lib/types";
+import { cad, pct } from "@/lib/format";
+import { toast } from "sonner";
+import { Edit, Eye, MessageSquarePlus, Share2 } from "lucide-react";
+
+export const Route = createFileRoute("/dashboard/campaigns/")({
+  component: MyCampaigns,
+});
+
+function statusColor(s: string) {
+  return s === "active" ? "bg-success/10 text-success"
+    : s === "pending" ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+    : s === "draft" ? "bg-muted text-muted-foreground"
+    : s === "suspended" ? "bg-destructive/10 text-destructive"
+    : "bg-accent text-accent-foreground";
+}
+
+function MyCampaigns() {
+  const { user } = useAuth();
+  const [items, setItems] = useState<Campaign[]>([]);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    if (!user) { setLoading(false); return; }
+    getMyCampaigns(user.id).then((c) => { setItems(c); setLoading(false); });
+  }, [user]);
+
+  return (
+    <div>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">My fundraisers</h1>
+        <Button asChild><Link to="/start">New fundraiser</Link></Button>
+      </div>
+      {loading ? (
+        <div className="mt-6 py-20 text-center text-sm text-muted-foreground">Loading…</div>
+      ) : items.length === 0 ? (
+        <div className="mt-6 rounded-xl border p-10 text-center text-muted-foreground">
+          You don't have any fundraisers yet.
+        </div>
+      ) : (
+        <div className="mt-6 grid gap-4">
+          {items.map((c) => {
+            const p = pct(c.raised_amount, c.goal_amount);
+            return (
+              <div key={c.id} className="rounded-xl border bg-card p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <h3 className="truncate font-semibold">{c.title}</h3>
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${statusColor(c.status)}`}>{c.status}</span>
+                    </div>
+                    <div className="mt-1 text-xs text-muted-foreground">{c.category} · {c.city}, {c.province}</div>
+                    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                      <div className="h-full bg-primary" style={{ width: `${p}%` }} />
+                    </div>
+                    <div className="mt-2 text-xs">
+                      <strong>{cad(c.raised_amount)}</strong> raised of {cad(c.goal_amount)} · {p}%
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button asChild size="sm" variant="outline"><Link to="/fundraiser/$id" params={{ id: c.id }}><Eye className="h-4 w-4" />View</Link></Button>
+                    <Button asChild size="sm" variant="outline"><Link to="/dashboard/campaigns/$id/edit" params={{ id: c.id }}><Edit className="h-4 w-4" />Edit</Link></Button>
+                    <Button asChild size="sm" variant="outline"><Link to="/dashboard/campaigns/$id/updates" params={{ id: c.id }}><MessageSquarePlus className="h-4 w-4" />Update</Link></Button>
+                    <Button size="sm" variant="ghost" onClick={() => {
+                      navigator.clipboard?.writeText(`${window.location.origin}/fundraiser/${c.id}`);
+                      toast.success("Share link copied");
+                    }}><Share2 className="h-4 w-4" />Share</Button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

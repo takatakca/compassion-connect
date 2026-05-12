@@ -1,28 +1,77 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SEED_CAMPAIGNS } from "@/lib/seed-data";
 import { cad, pct } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
+import { supabase, supabaseConfigured } from "@/lib/supabase";
+import { SEED_CAMPAIGNS } from "@/lib/seed-data";
+import type { Campaign, CampaignStatus } from "@/lib/types";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/campaigns")({
-  component: () => (
+  component: AdminCampaigns,
+});
+
+const STATUSES: (CampaignStatus | "all")[] = ["all", "pending", "active", "suspended", "completed"];
+
+function AdminCampaigns() {
+  const [items, setItems] = useState<Campaign[]>([]);
+  const [filter, setFilter] = useState<CampaignStatus | "all">("all");
+  const [loading, setLoading] = useState(true);
+
+  async function load() {
+    setLoading(true);
+    if (!supabaseConfigured || !supabase) {
+      setItems(SEED_CAMPAIGNS); setLoading(false); return;
+    }
+    const { data, error } = await supabase.from("campaigns").select("*").order("created_at", { ascending: false });
+    if (error) toast.error(error.message);
+    setItems((data ?? []) as Campaign[]);
+    setLoading(false);
+  }
+  useEffect(() => { load(); }, []);
+
+  const filtered = filter === "all" ? items : items.filter((c) => c.status === filter);
+
+  async function patch(id: string, p: Partial<Campaign>) {
+    if (!supabaseConfigured || !supabase) { toast.info("Preview mode — connect Supabase to update."); return; }
+    const { error } = await supabase.from("campaigns").update(p).eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Updated");
+    load();
+  }
+
+  return (
     <div>
-      <h1 className="text-2xl font-bold">Campaigns</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Campaigns</h1>
+        <div className="flex gap-1 text-sm">
+          {STATUSES.map((s) => (
+            <button key={s} onClick={() => setFilter(s)}
+              className={`rounded-md px-3 py-1 capitalize ${filter === s ? "bg-primary text-primary-foreground" : "border"}`}>
+              {s}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="mt-6 overflow-x-auto rounded-xl border">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left"><tr>
-            <th className="p-3">Title</th><th className="p-3">Status</th><th className="p-3">Raised</th><th className="p-3">%</th><th className="p-3">Actions</th>
+            <th className="p-3">Title</th><th className="p-3">Status</th><th className="p-3">Raised</th><th className="p-3">%</th><th className="p-3">Featured</th><th className="p-3">Actions</th>
           </tr></thead>
           <tbody>
-            {SEED_CAMPAIGNS.map((c) => (
+            {loading && <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">Loading…</td></tr>}
+            {!loading && filtered.length === 0 && <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">None.</td></tr>}
+            {filtered.map((c) => (
               <tr key={c.id} className="border-t">
                 <td className="p-3">{c.title}</td>
-                <td className="p-3"><span className="rounded bg-success/10 px-2 py-0.5 text-xs text-success">{c.status}</span></td>
+                <td className="p-3 capitalize">{c.status}</td>
                 <td className="p-3">{cad(c.raised_amount)}</td>
                 <td className="p-3">{pct(c.raised_amount, c.goal_amount)}%</td>
-                <td className="p-3 space-x-1">
-                  <Button size="sm" variant="outline">Approve</Button>
-                  <Button size="sm" variant="outline">Suspend</Button>
-                  <Button size="sm" variant="ghost">Feature</Button>
+                <td className="p-3">{c.featured ? "Yes" : "No"}</td>
+                <td className="space-x-1 p-3">
+                  {c.status === "pending" && <Button size="sm" variant="outline" onClick={() => patch(c.id, { status: "active" })}>Approve</Button>}
+                  {c.status !== "suspended" && <Button size="sm" variant="outline" onClick={() => patch(c.id, { status: "suspended" })}>Suspend</Button>}
+                  <Button size="sm" variant="ghost" onClick={() => patch(c.id, { featured: !c.featured })}>{c.featured ? "Unfeature" : "Feature"}</Button>
                 </td>
               </tr>
             ))}
@@ -30,5 +79,5 @@ export const Route = createFileRoute("/admin/campaigns")({
         </table>
       </div>
     </div>
-  ),
-});
+  );
+}

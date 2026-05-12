@@ -28,11 +28,13 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as FundraiserIdRouteImport } from './routes/fundraiser.$id'
 import { Route as DashboardWithdrawalsRouteImport } from './routes/dashboard.withdrawals'
 import { Route as DashboardDonationsRouteImport } from './routes/dashboard.donations'
-import { Route as DashboardCampaignsRouteImport } from './routes/dashboard.campaigns'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminDonationsRouteImport } from './routes/admin.donations'
 import { Route as AdminCampaignsRouteImport } from './routes/admin.campaigns'
+import { Route as DashboardCampaignsIndexRouteImport } from './routes/dashboard.campaigns.index'
+import { Route as DashboardCampaignsIdUpdatesRouteImport } from './routes/dashboard.campaigns.$id.updates'
+import { Route as DashboardCampaignsIdEditRouteImport } from './routes/dashboard.campaigns.$id.edit'
 
 const TrustSafetyRoute = TrustSafetyRouteImport.update({
   id: '/trust-safety',
@@ -129,11 +131,6 @@ const DashboardDonationsRoute = DashboardDonationsRouteImport.update({
   path: '/donations',
   getParentRoute: () => DashboardRoute,
 } as any)
-const DashboardCampaignsRoute = DashboardCampaignsRouteImport.update({
-  id: '/campaigns',
-  path: '/campaigns',
-  getParentRoute: () => DashboardRoute,
-} as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -154,6 +151,23 @@ const AdminCampaignsRoute = AdminCampaignsRouteImport.update({
   path: '/campaigns',
   getParentRoute: () => AdminRoute,
 } as any)
+const DashboardCampaignsIndexRoute = DashboardCampaignsIndexRouteImport.update({
+  id: '/campaigns/',
+  path: '/campaigns/',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardCampaignsIdUpdatesRoute =
+  DashboardCampaignsIdUpdatesRouteImport.update({
+    id: '/campaigns/$id/updates',
+    path: '/campaigns/$id/updates',
+    getParentRoute: () => DashboardRoute,
+  } as any)
+const DashboardCampaignsIdEditRoute =
+  DashboardCampaignsIdEditRouteImport.update({
+    id: '/campaigns/$id/edit',
+    path: '/campaigns/$id/edit',
+    getParentRoute: () => DashboardRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -174,12 +188,14 @@ export interface FileRoutesByFullPath {
   '/admin/donations': typeof AdminDonationsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/users': typeof AdminUsersRoute
-  '/dashboard/campaigns': typeof DashboardCampaignsRoute
   '/dashboard/donations': typeof DashboardDonationsRoute
   '/dashboard/withdrawals': typeof DashboardWithdrawalsRoute
   '/fundraiser/$id': typeof FundraiserIdRoute
   '/admin/': typeof AdminIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/dashboard/campaigns/': typeof DashboardCampaignsIndexRoute
+  '/dashboard/campaigns/$id/edit': typeof DashboardCampaignsIdEditRoute
+  '/dashboard/campaigns/$id/updates': typeof DashboardCampaignsIdUpdatesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -198,12 +214,14 @@ export interface FileRoutesByTo {
   '/admin/donations': typeof AdminDonationsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/users': typeof AdminUsersRoute
-  '/dashboard/campaigns': typeof DashboardCampaignsRoute
   '/dashboard/donations': typeof DashboardDonationsRoute
   '/dashboard/withdrawals': typeof DashboardWithdrawalsRoute
   '/fundraiser/$id': typeof FundraiserIdRoute
   '/admin': typeof AdminIndexRoute
   '/dashboard': typeof DashboardIndexRoute
+  '/dashboard/campaigns': typeof DashboardCampaignsIndexRoute
+  '/dashboard/campaigns/$id/edit': typeof DashboardCampaignsIdEditRoute
+  '/dashboard/campaigns/$id/updates': typeof DashboardCampaignsIdUpdatesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -225,12 +243,14 @@ export interface FileRoutesById {
   '/admin/donations': typeof AdminDonationsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/users': typeof AdminUsersRoute
-  '/dashboard/campaigns': typeof DashboardCampaignsRoute
   '/dashboard/donations': typeof DashboardDonationsRoute
   '/dashboard/withdrawals': typeof DashboardWithdrawalsRoute
   '/fundraiser/$id': typeof FundraiserIdRoute
   '/admin/': typeof AdminIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
+  '/dashboard/campaigns/': typeof DashboardCampaignsIndexRoute
+  '/dashboard/campaigns/$id/edit': typeof DashboardCampaignsIdEditRoute
+  '/dashboard/campaigns/$id/updates': typeof DashboardCampaignsIdUpdatesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -253,12 +273,14 @@ export interface FileRouteTypes {
     | '/admin/donations'
     | '/admin/reports'
     | '/admin/users'
-    | '/dashboard/campaigns'
     | '/dashboard/donations'
     | '/dashboard/withdrawals'
     | '/fundraiser/$id'
     | '/admin/'
     | '/dashboard/'
+    | '/dashboard/campaigns/'
+    | '/dashboard/campaigns/$id/edit'
+    | '/dashboard/campaigns/$id/updates'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -277,12 +299,14 @@ export interface FileRouteTypes {
     | '/admin/donations'
     | '/admin/reports'
     | '/admin/users'
-    | '/dashboard/campaigns'
     | '/dashboard/donations'
     | '/dashboard/withdrawals'
     | '/fundraiser/$id'
     | '/admin'
     | '/dashboard'
+    | '/dashboard/campaigns'
+    | '/dashboard/campaigns/$id/edit'
+    | '/dashboard/campaigns/$id/updates'
   id:
     | '__root__'
     | '/'
@@ -303,12 +327,14 @@ export interface FileRouteTypes {
     | '/admin/donations'
     | '/admin/reports'
     | '/admin/users'
-    | '/dashboard/campaigns'
     | '/dashboard/donations'
     | '/dashboard/withdrawals'
     | '/fundraiser/$id'
     | '/admin/'
     | '/dashboard/'
+    | '/dashboard/campaigns/'
+    | '/dashboard/campaigns/$id/edit'
+    | '/dashboard/campaigns/$id/updates'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -464,13 +490,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardDonationsRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/dashboard/campaigns': {
-      id: '/dashboard/campaigns'
-      path: '/campaigns'
-      fullPath: '/dashboard/campaigns'
-      preLoaderRoute: typeof DashboardCampaignsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
     '/admin/users': {
       id: '/admin/users'
       path: '/users'
@@ -499,6 +518,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCampaignsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/dashboard/campaigns/': {
+      id: '/dashboard/campaigns/'
+      path: '/campaigns'
+      fullPath: '/dashboard/campaigns/'
+      preLoaderRoute: typeof DashboardCampaignsIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/campaigns/$id/updates': {
+      id: '/dashboard/campaigns/$id/updates'
+      path: '/campaigns/$id/updates'
+      fullPath: '/dashboard/campaigns/$id/updates'
+      preLoaderRoute: typeof DashboardCampaignsIdUpdatesRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/campaigns/$id/edit': {
+      id: '/dashboard/campaigns/$id/edit'
+      path: '/campaigns/$id/edit'
+      fullPath: '/dashboard/campaigns/$id/edit'
+      preLoaderRoute: typeof DashboardCampaignsIdEditRouteImport
+      parentRoute: typeof DashboardRoute
+    }
   }
 }
 
@@ -521,17 +561,21 @@ const AdminRouteChildren: AdminRouteChildren = {
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface DashboardRouteChildren {
-  DashboardCampaignsRoute: typeof DashboardCampaignsRoute
   DashboardDonationsRoute: typeof DashboardDonationsRoute
   DashboardWithdrawalsRoute: typeof DashboardWithdrawalsRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
+  DashboardCampaignsIndexRoute: typeof DashboardCampaignsIndexRoute
+  DashboardCampaignsIdEditRoute: typeof DashboardCampaignsIdEditRoute
+  DashboardCampaignsIdUpdatesRoute: typeof DashboardCampaignsIdUpdatesRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
-  DashboardCampaignsRoute: DashboardCampaignsRoute,
   DashboardDonationsRoute: DashboardDonationsRoute,
   DashboardWithdrawalsRoute: DashboardWithdrawalsRoute,
   DashboardIndexRoute: DashboardIndexRoute,
+  DashboardCampaignsIndexRoute: DashboardCampaignsIndexRoute,
+  DashboardCampaignsIdEditRoute: DashboardCampaignsIdEditRoute,
+  DashboardCampaignsIdUpdatesRoute: DashboardCampaignsIdUpdatesRoute,
 }
 
 const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
@@ -558,3 +602,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

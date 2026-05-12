@@ -1,45 +1,71 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { SEED_CAMPAIGNS } from "@/lib/seed-data";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { cad, pct } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Heart, MapPin, Share2, Flag, Calendar } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { getCampaignById, getCampaignUpdates } from "@/lib/campaigns";
+import { useAuth } from "@/hooks/use-auth";
+import type { Campaign, CampaignUpdate } from "@/lib/types";
+import { PLACEHOLDER_COVER } from "@/lib/types";
 
 export const Route = createFileRoute("/fundraiser/$id")({
-  loader: ({ params }) => {
-    const c = SEED_CAMPAIGNS.find((x) => x.id === params.id);
-    if (!c) throw notFound();
-    return c;
-  },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: `${loaderData?.title ?? "Fundraiser"} — REVERS CANADA` },
-      { name: "description", content: loaderData?.story?.slice(0, 160) ?? "" },
-      { property: "og:image", content: loaderData?.cover_image_url ?? "" },
-    ],
+  head: ({ params }) => ({
+    meta: [{ title: `Fundraiser — REVERS CANADA` }, { name: "description", content: `Support fundraiser ${params.id}` }],
   }),
-  notFoundComponent: () => (
-    <div className="mx-auto max-w-2xl px-4 py-20 text-center">
-      <h1 className="text-2xl font-bold">Fundraiser not found</h1>
-      <Button asChild className="mt-4"><Link to="/browse">Browse fundraisers</Link></Button>
-    </div>
-  ),
   component: CampaignDetail,
 });
 
 function CampaignDetail() {
-  const c = Route.useLoaderData();
+  const { id } = Route.useParams();
+  const { user } = useAuth();
+  const [c, setC] = useState<Campaign | null>(null);
+  const [updates, setUpdates] = useState<CampaignUpdate[]>([]);
+  const [loading, setLoading] = useState(true);
   const [amount, setAmount] = useState("50");
+
+  useEffect(() => {
+    setLoading(true);
+    Promise.all([getCampaignById(id), getCampaignUpdates(id)]).then(([camp, ups]) => {
+      setC(camp); setUpdates(ups); setLoading(false);
+    });
+  }, [id]);
+
+  if (loading) return <div className="mx-auto max-w-2xl px-4 py-20 text-center text-muted-foreground">Loading…</div>;
+
+  if (!c) return (
+    <div className="mx-auto max-w-2xl px-4 py-20 text-center">
+      <h1 className="text-2xl font-bold">Fundraiser not found</h1>
+      <Button asChild className="mt-4"><Link to="/browse">Browse fundraisers</Link></Button>
+    </div>
+  );
+
+  const isOrganizer = user && c.organizer_id === user.id;
+  const isPublic = c.status === "active" || c.status === "completed";
+  if (!isPublic && !isOrganizer) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-20 text-center">
+        <h1 className="text-2xl font-bold">Not available</h1>
+        <p className="mt-2 text-muted-foreground">This fundraiser is currently {c.status} and not publicly visible.</p>
+        <Button asChild className="mt-4"><Link to="/browse">Browse fundraisers</Link></Button>
+      </div>
+    );
+  }
+
   const p = pct(c.raised_amount, c.goal_amount);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
+      {!isPublic && (
+        <div className="mb-4 rounded-md border border-amber-500/50 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-900/20 dark:text-amber-200">
+          Status: <strong>{c.status}</strong> — only you and admins can see this page.
+        </div>
+      )}
       <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
         <div>
           <div className="aspect-video overflow-hidden rounded-2xl bg-muted">
-            <img src={c.cover_image_url} alt={c.title} className="h-full w-full object-cover" />
+            <img src={c.cover_image_url || PLACEHOLDER_COVER} alt={c.title} className="h-full w-full object-cover" />
           </div>
           <div className="mt-6 flex items-center gap-2 text-xs">
             <span className="rounded-full bg-accent px-3 py-1 font-medium">{c.category}</span>
@@ -53,7 +79,7 @@ function CampaignDetail() {
           <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
             <span className="flex items-center gap-1"><MapPin className="h-4 w-4" />{c.city}, {c.province}</span>
             <span className="flex items-center gap-1"><Calendar className="h-4 w-4" />Started {new Date(c.created_at).toLocaleDateString("en-CA")}</span>
-            <span>Organized by <strong className="text-foreground">{c.organizer_name}</strong></span>
+            {c.organizer_name && <span>Organized by <strong className="text-foreground">{c.organizer_name}</strong></span>}
           </div>
 
           <article className="prose prose-slate mt-8 max-w-none whitespace-pre-line text-base leading-relaxed">
@@ -61,23 +87,21 @@ function CampaignDetail() {
           </article>
 
           <Section title="Updates">
-            <p className="text-sm text-muted-foreground">No updates yet. Check back soon for news from the organizer.</p>
-          </Section>
-
-          <Section title="Recent supporters">
-            <ul className="space-y-3">
-              {[
-                { name: "Anonymous", amount: 100, when: "2 hours ago" },
-                { name: "Jean L.", amount: 50, when: "yesterday" },
-                { name: "Maria K.", amount: 250, when: "2 days ago" },
-                { name: "Anonymous", amount: 25, when: "3 days ago" },
-              ].map((s, i) => (
-                <li key={i} className="flex items-center justify-between rounded-lg border p-3 text-sm">
-                  <div><div className="font-medium">{s.name}</div><div className="text-xs text-muted-foreground">{s.when}</div></div>
-                  <div className="font-semibold text-primary">{cad(s.amount)}</div>
-                </li>
-              ))}
-            </ul>
+            {updates.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No updates yet. Check back soon for news from the organizer.</p>
+            ) : (
+              <ul className="space-y-4">
+                {updates.map((u) => (
+                  <li key={u.id} className="rounded-lg border bg-card p-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-semibold">{u.title}</h3>
+                      <span className="text-xs text-muted-foreground">{new Date(u.created_at).toLocaleDateString("en-CA")}</span>
+                    </div>
+                    <p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">{u.content}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Section>
 
           <div className="mt-10 flex flex-wrap gap-3">
@@ -85,6 +109,11 @@ function CampaignDetail() {
               <Share2 className="h-4 w-4" /> Share
             </Button>
             <Button variant="ghost"><Flag className="h-4 w-4" /> Report fundraiser</Button>
+            {isOrganizer && (
+              <Button asChild variant="outline">
+                <Link to="/dashboard/campaigns/$id/edit" params={{ id: c.id }}>Edit</Link>
+              </Button>
+            )}
           </div>
         </div>
 
@@ -105,7 +134,7 @@ function CampaignDetail() {
                   </Button>
                 ))}
               </div>
-              <Input type="number" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Custom amount (CAD)" />
+              <Input type="number" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Custom (CAD)" />
               <Button className="w-full" size="lg" onClick={() => toast.info("Stripe checkout coming in Phase 3")}>
                 <Heart className="h-4 w-4" fill="currentColor" /> Donate {cad(Number(amount) || 0)}
               </Button>

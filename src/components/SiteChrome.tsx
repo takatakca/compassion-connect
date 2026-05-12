@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { Heart, Menu } from "lucide-react";
+import { Heart, Menu, LayoutDashboard, LogOut } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useAuth, signOut } from "@/hooks/use-auth";
 
 export function SiteHeader() {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const links = [
     { to: "/browse", label: "Browse" },
@@ -36,9 +38,14 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="hidden items-center gap-2 md:flex">
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/login">Log in</Link>
-          </Button>
+          {user ? (
+            <>
+              <Button asChild variant="ghost" size="sm"><Link to="/dashboard"><LayoutDashboard className="h-4 w-4" />Dashboard</Link></Button>
+              <Button variant="ghost" size="sm" onClick={signOut}><LogOut className="h-4 w-4" />Log out</Button>
+            </>
+          ) : (
+            <Button asChild variant="ghost" size="sm"><Link to="/login">Log in</Link></Button>
+          )}
           <Button asChild size="sm">
             <Link to="/start">Start a fundraiser</Link>
           </Button>

@@ -165,3 +165,43 @@ create policy "withdrawals organizer" on public.withdrawal_requests for all usin
 -- User roles: only admins manage
 create policy "roles admin all" on public.user_roles for all using (public.has_role(auth.uid(),'admin'));
 create policy "roles self read" on public.user_roles for select using (user_id = auth.uid());
+
+-- Updated public read to include completed campaigns
+drop policy if exists "campaigns public read" on public.campaigns;
+create policy "campaigns public read" on public.campaigns for select using (
+  status in ('active','completed') or organizer_id = auth.uid() or public.has_role(auth.uid(),'admin')
+);
+
+-- Auto-create profile trigger on signup
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, email, full_name)
+  values (new.id, new.email, coalesce(new.raw_user_meta_data->>'full_name',''))
+  on conflict (id) do nothing;
+  insert into public.user_roles (user_id, role) values (new.id, 'user') on conflict do nothing;
+  return new;
+end $$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- ===== Storage: campaign-images bucket =====
+insert into storage.buckets (id, name, public)
+values ('campaign-images', 'campaign-images', true)
+on conflict (id) do nothing;
+
+-- Public read
+create policy "campaign-images public read" on storage.objects for select
+  using (bucket_id = 'campaign-images');
+
+-- Authenticated users can upload to their own folder (path starts with their uid)
+create policy "campaign-images user upload" on storage.objects for insert
+  with check (bucket_id = 'campaign-images' and auth.uid()::text = (storage.foldername(name))[1]);
+
+create policy "campaign-images user update" on storage.objects for update
+  using (bucket_id = 'campaign-images' and auth.uid()::text = (storage.foldername(name))[1]);
+
+create policy "campaign-images user delete" on storage.objects for delete
+  using (bucket_id = 'campaign-images' and auth.uid()::text = (storage.foldername(name))[1]);
