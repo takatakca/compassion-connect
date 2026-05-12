@@ -1,16 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CampaignCard } from "@/components/CampaignCard";
-import { SEED_CAMPAIGNS } from "@/lib/seed-data";
-import { CATEGORIES, PROVINCES } from "@/lib/types";
+import { CATEGORIES, PROVINCES, type Campaign } from "@/lib/types";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
+import { getCampaigns } from "@/lib/campaigns";
 
-type Search = { q?: string; category?: string; province?: string; sort?: string };
+type SearchParams = { q?: string; category?: string; province?: string; sort?: string };
 
 export const Route = createFileRoute("/browse")({
-  validateSearch: (s: Record<string, unknown>): Search => ({
+  validateSearch: (s: Record<string, unknown>): SearchParams => ({
     q: typeof s.q === "string" ? s.q : undefined,
     category: typeof s.category === "string" ? s.category : undefined,
     province: typeof s.province === "string" ? s.province : undefined,
@@ -24,13 +24,23 @@ function BrowsePage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const [q, setQ] = useState(search.q ?? "");
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getCampaigns({ status: "public" }).then((c) => { setCampaigns(c); setLoading(false); });
+  }, []);
 
   const filtered = useMemo(() => {
-    let list = [...SEED_CAMPAIGNS];
+    let list = [...campaigns];
     if (search.q) {
-      const needle = search.q.toLowerCase();
-      list = list.filter(
-        (c) => c.title.toLowerCase().includes(needle) || c.story.toLowerCase().includes(needle),
+      const n = search.q.toLowerCase();
+      list = list.filter((c) =>
+        c.title.toLowerCase().includes(n) ||
+        c.story?.toLowerCase().includes(n) ||
+        c.city?.toLowerCase().includes(n) ||
+        c.province?.toLowerCase().includes(n) ||
+        c.category?.toLowerCase().includes(n),
       );
     }
     if (search.category) list = list.filter((c) => c.category === search.category);
@@ -39,8 +49,8 @@ function BrowsePage() {
       case "most_funded": list.sort((a, b) => b.raised_amount - a.raised_amount); break;
       case "urgent":
         list.sort((a, b) => {
-          const score = (u: string) => (u === "critical" ? 2 : u === "urgent" ? 1 : 0);
-          return score(b.urgency) - score(a.urgency);
+          const s = (u: string) => (u === "critical" ? 2 : u === "urgent" ? 1 : 0);
+          return s(b.urgency) - s(a.urgency);
         }); break;
       case "closest_to_goal":
         list.sort((a, b) => b.raised_amount / b.goal_amount - a.raised_amount / a.goal_amount); break;
@@ -48,58 +58,44 @@ function BrowsePage() {
         list.sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
     }
     return list;
-  }, [search]);
+  }, [search, campaigns]);
 
-  const update = (patch: Partial<Search>) =>
+  const update = (patch: Partial<SearchParams>) =>
     navigate({ search: { ...search, ...patch } as never });
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
       <h1 className="text-3xl font-bold">Browse fundraisers</h1>
-      <p className="mt-1 text-muted-foreground">{filtered.length} fundraisers</p>
+      <p className="mt-1 text-muted-foreground">{loading ? "Loading…" : `${filtered.length} fundraisers`}</p>
 
       <div className="mt-6 grid gap-3 rounded-xl border bg-card p-4 md:grid-cols-[1fr_auto_auto_auto_auto]">
-        <form
-          onSubmit={(e) => { e.preventDefault(); update({ q }); }}
-          className="relative"
-        >
+        <form onSubmit={(e) => { e.preventDefault(); update({ q }); }} className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search..." className="pl-9" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, story, city…" className="pl-9" />
         </form>
-        <select
-          className="rounded-md border bg-background px-3 text-sm"
-          value={search.category ?? ""}
-          onChange={(e) => update({ category: e.target.value || undefined })}
-        >
+        <select className="rounded-md border bg-background px-3 text-sm" value={search.category ?? ""}
+          onChange={(e) => update({ category: e.target.value || undefined })}>
           <option value="">All categories</option>
           {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
-        <select
-          className="rounded-md border bg-background px-3 text-sm"
-          value={search.province ?? ""}
-          onChange={(e) => update({ province: e.target.value || undefined })}
-        >
+        <select className="rounded-md border bg-background px-3 text-sm" value={search.province ?? ""}
+          onChange={(e) => update({ province: e.target.value || undefined })}>
           <option value="">All provinces</option>
           {PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}
         </select>
-        <select
-          className="rounded-md border bg-background px-3 text-sm"
-          value={search.sort ?? "newest"}
-          onChange={(e) => update({ sort: e.target.value })}
-        >
+        <select className="rounded-md border bg-background px-3 text-sm" value={search.sort ?? "newest"}
+          onChange={(e) => update({ sort: e.target.value })}>
           <option value="newest">Newest</option>
           <option value="most_funded">Most funded</option>
           <option value="urgent">Most urgent</option>
           <option value="closest_to_goal">Closest to goal</option>
         </select>
-        <Button variant="outline" onClick={() => { setQ(""); navigate({ search: {} as never }); }}>
-          Reset
-        </Button>
+        <Button variant="outline" onClick={() => { setQ(""); navigate({ search: {} as never }); }}>Reset</Button>
       </div>
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((c) => <CampaignCard key={c.id} c={c} />)}
-        {filtered.length === 0 && (
+        {!loading && filtered.length === 0 && (
           <div className="col-span-full py-20 text-center text-muted-foreground">
             No fundraisers match those filters.
           </div>
