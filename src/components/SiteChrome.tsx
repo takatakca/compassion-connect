@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { Heart, Menu } from "lucide-react";
+import { Heart, Menu, LayoutDashboard, LogOut } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useAuth, signOut } from "@/hooks/use-auth";
 
 export function SiteHeader() {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const links = [
     { to: "/browse", label: "Browse" },
