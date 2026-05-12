@@ -8,7 +8,7 @@ import { cad, pct } from "@/lib/format";
 import { toast } from "sonner";
 import { Edit, Eye, MessageSquarePlus, Share2 } from "lucide-react";
 
-export const Route = createFileRoute("/dashboard/campaigns")({
+export const Route = createFileRoute("/dashboard/campaigns/")({
   component: MyCampaigns,
 });
 
