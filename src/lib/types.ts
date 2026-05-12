@@ -3,7 +3,7 @@ export type Urgency = "normal" | "urgent" | "critical";
 
 export interface Campaign {
   id: string;
-  organizer_id?: string;
+  organizer_id?: string | null;
   title: string;
   story: string;
   category: string;
@@ -17,7 +17,12 @@ export interface Campaign {
   featured: boolean;
   donation_count: number;
   beneficiary_type?: string;
+  beneficiary_name?: string | null;
   organizer_name?: string;
+  organizer_email?: string | null;
+  organizer_phone?: string | null;
+  organizer_relationship?: string | null;
+  deadline?: string | null;
   created_at: string;
   updated_at?: string;
 }
@@ -36,19 +41,41 @@ export interface Donation {
   created_at: string;
 }
 
+export interface CampaignUpdate {
+  id: string;
+  campaign_id: string;
+  title: string;
+  content: string;
+  created_at: string;
+}
+
 export const CATEGORIES = [
   "Medical",
-  "Memorial",
   "Emergency",
-  "Family",
-  "Community",
-  "Animals",
-  "Business",
+  "Funeral & Memorial",
+  "Family Support",
   "Education",
-  "Sports",
-  "Volunteer",
+  "Animal Support",
+  "Business Recovery",
+  "Community Projects",
+  "Nonprofit",
+  "Creative Projects",
+  "Disaster Relief",
+  "Housing Support",
+] as const;
+
+export const BENEFICIARY_TYPES = [
+  { value: "myself", label: "Myself" },
+  { value: "someone_else", label: "Someone else" },
+  { value: "family", label: "A family" },
+  { value: "nonprofit", label: "A nonprofit" },
+  { value: "community", label: "A community project" },
+  { value: "business", label: "A business recovery" },
 ] as const;
 
 export const PROVINCES = [
   "AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT",
 ] as const;
+
+export const PLACEHOLDER_COVER =
+  "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1200&q=80";
