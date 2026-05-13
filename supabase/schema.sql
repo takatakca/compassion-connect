@@ -1,4 +1,4 @@
--- REVERS CANADA — Supabase schema
+-- REVERS CANADA — Supabase schema (Phase 3 updated)
 -- Run this in the SQL editor of your Supabase project.
 
 -- Enums
@@ -64,6 +64,7 @@ create index if not exists campaigns_category_idx on public.campaigns(category);
 create table if not exists public.donations (
   id uuid primary key default gen_random_uuid(),
   campaign_id uuid not null references public.campaigns(id) on delete cascade,
+  donor_user_id uuid references auth.users(id) on delete set null,
   donor_name text,
   donor_email text,
   amount numeric not null check (amount > 0),
@@ -73,9 +74,12 @@ create table if not exists public.donations (
   anonymous boolean default false,
   payment_status text default 'pending',
   stripe_payment_intent_id text,
+  stripe_checkout_session_id text unique,
   created_at timestamptz default now()
 );
 create index if not exists donations_campaign_idx on public.donations(campaign_id);
+create index if not exists donations_status_idx on public.donations(payment_status);
+create index if not exists donations_user_idx on public.donations(donor_user_id);
 
 -- Updates
 create table if not exists public.campaign_updates (
@@ -103,9 +107,24 @@ create table if not exists public.withdrawal_requests (
   campaign_id uuid not null references public.campaigns(id) on delete cascade,
   organizer_id uuid references public.profiles(id) on delete set null,
   amount numeric not null check (amount > 0),
-  status text default 'pending',
+  payout_method text,
+  status text default 'pending', -- pending | approved | paid | rejected
+  admin_notes text,
   created_at timestamptz default now()
 );
+create index if not exists withdrawals_status_idx on public.withdrawal_requests(status);
+
+-- Transaction logs (Stripe webhook events, refunds, etc.)
+create table if not exists public.transaction_logs (
+  id uuid primary key default gen_random_uuid(),
+  type text not null,
+  reference_id text,
+  amount numeric,
+  metadata jsonb,
+  created_at timestamptz default now()
+);
+create index if not exists txn_logs_ref_idx on public.transaction_logs(reference_id);
+create index if not exists txn_logs_type_idx on public.transaction_logs(type);
 
 -- Auto-create profile on signup
 create or replace function public.handle_new_user()
@@ -124,6 +143,31 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- Campaign totals automation: recompute when a donation row changes payment_status
+create or replace function public.recalc_campaign_totals(_campaign_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  update public.campaigns c
+  set raised_amount = coalesce((select sum(amount) from public.donations
+                                where campaign_id = _campaign_id and payment_status = 'succeeded'), 0),
+      donation_count = coalesce((select count(*) from public.donations
+                                 where campaign_id = _campaign_id and payment_status = 'succeeded'), 0),
+      updated_at = now()
+  where c.id = _campaign_id;
+end $$;
+
+create or replace function public.donations_after_change()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  perform public.recalc_campaign_totals(coalesce(new.campaign_id, old.campaign_id));
+  return null;
+end $$;
+
+drop trigger if exists donations_recalc on public.donations;
+create trigger donations_recalc
+  after insert or update of payment_status or delete on public.donations
+  for each row execute function public.donations_after_change();
+
 -- RLS
 alter table public.profiles enable row level security;
 alter table public.user_roles enable row level security;
@@ -132,76 +176,48 @@ alter table public.donations enable row level security;
 alter table public.campaign_updates enable row level security;
 alter table public.reports enable row level security;
 alter table public.withdrawal_requests enable row level security;
+alter table public.transaction_logs enable row level security;
 
 -- Profiles policies
 create policy "profiles self read" on public.profiles for select using (auth.uid() = id);
 create policy "profiles self update" on public.profiles for update using (auth.uid() = id);
 
--- Campaigns: anyone can read active; organizers manage their own; admins manage all
-create policy "campaigns public read" on public.campaigns for select using (status = 'active' or organizer_id = auth.uid() or public.has_role(auth.uid(),'admin'));
+-- Campaigns
+drop policy if exists "campaigns public read" on public.campaigns;
+create policy "campaigns public read" on public.campaigns for select using (
+  status in ('active','completed') or organizer_id = auth.uid() or public.has_role(auth.uid(),'admin')
+);
 create policy "campaigns organizer insert" on public.campaigns for insert with check (auth.uid() = organizer_id);
 create policy "campaigns organizer update" on public.campaigns for update using (auth.uid() = organizer_id or public.has_role(auth.uid(),'admin'));
 create policy "campaigns admin delete" on public.campaigns for delete using (public.has_role(auth.uid(),'admin'));
 
--- Donations: anyone can insert; campaign organizer + admins can read
-create policy "donations insert" on public.donations for insert with check (true);
+-- Donations: succeeded ones publicly readable (for feed); organizer + admin see all
+drop policy if exists "donations public feed" on public.donations;
+create policy "donations public feed" on public.donations for select using (payment_status = 'succeeded');
 create policy "donations read by organizer" on public.donations for select using (
   exists(select 1 from public.campaigns c where c.id = campaign_id and (c.organizer_id = auth.uid() or public.has_role(auth.uid(),'admin')))
 );
+create policy "donations donor read own" on public.donations for select using (donor_user_id = auth.uid());
+-- Inserts only via service role (webhook). No client insert policy.
 
--- Updates: organizer can write, anyone can read for active campaigns
+-- Updates
 create policy "updates read" on public.campaign_updates for select using (true);
 create policy "updates write" on public.campaign_updates for insert with check (
   exists(select 1 from public.campaigns c where c.id = campaign_id and c.organizer_id = auth.uid())
 );
 
--- Reports: anyone can insert; admins read
+-- Reports
 create policy "reports insert" on public.reports for insert with check (true);
 create policy "reports admin read" on public.reports for select using (public.has_role(auth.uid(),'admin'));
 
--- Withdrawals: organizer only; admin read all
-create policy "withdrawals organizer" on public.withdrawal_requests for all using (organizer_id = auth.uid() or public.has_role(auth.uid(),'admin'));
+-- Withdrawals
+create policy "withdrawals organizer rw" on public.withdrawal_requests for all using (
+  organizer_id = auth.uid() or public.has_role(auth.uid(),'admin')
+) with check (organizer_id = auth.uid() or public.has_role(auth.uid(),'admin'));
 
--- User roles: only admins manage
+-- Roles
 create policy "roles admin all" on public.user_roles for all using (public.has_role(auth.uid(),'admin'));
 create policy "roles self read" on public.user_roles for select using (user_id = auth.uid());
 
--- Updated public read to include completed campaigns
-drop policy if exists "campaigns public read" on public.campaigns;
-create policy "campaigns public read" on public.campaigns for select using (
-  status in ('active','completed') or organizer_id = auth.uid() or public.has_role(auth.uid(),'admin')
-);
-
--- Auto-create profile trigger on signup
-create or replace function public.handle_new_user()
-returns trigger language plpgsql security definer set search_path = public as $$
-begin
-  insert into public.profiles (id, email, full_name)
-  values (new.id, new.email, coalesce(new.raw_user_meta_data->>'full_name',''))
-  on conflict (id) do nothing;
-  insert into public.user_roles (user_id, role) values (new.id, 'user') on conflict do nothing;
-  return new;
-end $$;
-
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created after insert on auth.users
-  for each row execute function public.handle_new_user();
-
--- ===== Storage: campaign-images bucket =====
-insert into storage.buckets (id, name, public)
-values ('campaign-images', 'campaign-images', true)
-on conflict (id) do nothing;
-
--- Public read
-create policy "campaign-images public read" on storage.objects for select
-  using (bucket_id = 'campaign-images');
-
--- Authenticated users can upload to their own folder (path starts with their uid)
-create policy "campaign-images user upload" on storage.objects for insert
-  with check (bucket_id = 'campaign-images' and auth.uid()::text = (storage.foldername(name))[1]);
-
-create policy "campaign-images user update" on storage.objects for update
-  using (bucket_id = 'campaign-images' and auth.uid()::text = (storage.foldername(name))[1]);
-
-create policy "campaign-images user delete" on storage.objects for delete
-  using (bucket_id = 'campaign-images' and auth.uid()::text = (storage.foldername(name))[1]);
+-- Transaction logs: admin only
+create policy "txn admin read" on public.transaction_logs for select using (public.has_role(auth.uid(),'admin'));

@@ -2,13 +2,20 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { cad, pct } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Heart, MapPin, Share2, Flag, Calendar } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
 import { getCampaignById, getCampaignUpdates } from "@/lib/campaigns";
+import { createDonationCheckout, getCampaignDonations } from "@/lib/donations.functions";
 import { useAuth } from "@/hooks/use-auth";
 import type { Campaign, CampaignUpdate } from "@/lib/types";
 import { PLACEHOLDER_COVER } from "@/lib/types";
+import { supabaseConfigured } from "@/lib/supabase";
 
 export const Route = createFileRoute("/fundraiser/$id")({
   head: ({ params }) => ({
@@ -23,7 +30,11 @@ function CampaignDetail() {
   const [c, setC] = useState<Campaign | null>(null);
   const [updates, setUpdates] = useState<CampaignUpdate[]>([]);
   const [loading, setLoading] = useState(true);
-  const [amount, setAmount] = useState("50");
+  const [donations, setDonations] = useState<any[]>([]);
+  const [donationsTotal, setDonationsTotal] = useState(0);
+  const [donationsLimit, setDonationsLimit] = useState(10);
+
+  const fetchDonations = useServerFn(getCampaignDonations);
 
   useEffect(() => {
     setLoading(true);
@@ -31,6 +42,13 @@ function CampaignDetail() {
       setC(camp); setUpdates(ups); setLoading(false);
     });
   }, [id]);
+
+  useEffect(() => {
+    if (!supabaseConfigured) return;
+    fetchDonations({ data: { campaign_id: id, limit: donationsLimit, offset: 0 } })
+      .then((r) => { setDonations(r.donations); setDonationsTotal(r.total); })
+      .catch(() => {});
+  }, [id, donationsLimit, fetchDonations]);
 
   if (loading) return <div className="mx-auto max-w-2xl px-4 py-20 text-center text-muted-foreground">Loading…</div>;
 
@@ -104,6 +122,34 @@ function CampaignDetail() {
             )}
           </Section>
 
+          <Section title={`Recent donations${donationsTotal ? ` (${donationsTotal})` : ""}`}>
+            {donations.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Be the first to donate.</p>
+            ) : (
+              <>
+                <ul className="space-y-3">
+                  {donations.map((d) => (
+                    <li key={d.id} className="flex items-start justify-between gap-3 rounded-lg border bg-card p-4">
+                      <div>
+                        <div className="font-semibold">{d.anonymous ? "Anonymous" : d.donor_name}</div>
+                        {d.message && <p className="mt-1 text-sm text-muted-foreground">{d.message}</p>}
+                        <div className="mt-1 text-xs text-muted-foreground">{new Date(d.created_at).toLocaleString("en-CA")}</div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-lg font-bold text-primary">{cad(Number(d.amount))}</div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                {donationsTotal > donations.length && (
+                  <div className="mt-4 text-center">
+                    <Button variant="outline" onClick={() => setDonationsLimit((n) => n + 10)}>Load more</Button>
+                  </div>
+                )}
+              </>
+            )}
+          </Section>
+
           <div className="mt-10 flex flex-wrap gap-3">
             <Button variant="outline" onClick={() => { navigator.clipboard?.writeText(window.location.href); toast.success("Link copied"); }}>
               <Share2 className="h-4 w-4" /> Share
@@ -118,34 +164,124 @@ function CampaignDetail() {
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-2xl border bg-card p-6 shadow-sm">
-            <div className="text-3xl font-bold">{cad(c.raised_amount)}</div>
-            <div className="text-sm text-muted-foreground">raised of {cad(c.goal_amount)} goal</div>
-            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted">
-              <div className="h-full bg-primary" style={{ width: `${p}%` }} />
-            </div>
-            <div className="mt-2 text-xs text-muted-foreground">{c.donation_count} donations · {p}% funded</div>
-
-            <div className="mt-6 space-y-3">
-              <div className="grid grid-cols-3 gap-2">
-                {["25", "50", "100"].map((v) => (
-                  <Button key={v} variant={amount === v ? "default" : "outline"} onClick={() => setAmount(v)}>
-                    {cad(Number(v))}
-                  </Button>
-                ))}
-              </div>
-              <Input type="number" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Custom (CAD)" />
-              <Button className="w-full" size="lg" onClick={() => toast.info("Stripe checkout coming in Phase 3")}>
-                <Heart className="h-4 w-4" fill="currentColor" /> Donate {cad(Number(amount) || 0)}
-              </Button>
-              <p className="text-xs text-muted-foreground text-center">
-                Secure payments. Optional platform tip at checkout.
-              </p>
-            </div>
-          </div>
+          <DonateCard campaign={c} />
         </aside>
       </div>
     </div>
+  );
+}
+
+function DonateCard({ campaign }: { campaign: Campaign }) {
+  const p = pct(campaign.raised_amount, campaign.goal_amount);
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="rounded-2xl border bg-card p-6 shadow-sm">
+      <div className="text-3xl font-bold">{cad(campaign.raised_amount)}</div>
+      <div className="text-sm text-muted-foreground">raised of {cad(campaign.goal_amount)} goal</div>
+      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted">
+        <div className="h-full bg-primary" style={{ width: `${p}%` }} />
+      </div>
+      <div className="mt-2 text-xs text-muted-foreground">{campaign.donation_count} donations · {p}% funded</div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button className="mt-6 w-full" size="lg">
+            <Heart className="h-4 w-4" fill="currentColor" /> Donate now
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="max-w-md">
+          <DialogHeader><DialogTitle>Donate to this fundraiser</DialogTitle></DialogHeader>
+          <DonateForm campaignId={campaign.id} onClose={() => setOpen(false)} />
+        </DialogContent>
+      </Dialog>
+      <p className="mt-3 text-xs text-muted-foreground text-center">
+        Secure card payments via Stripe. Optional platform tip.
+      </p>
+    </div>
+  );
+}
+
+function DonateForm({ campaignId, onClose }: { campaignId: string; onClose: () => void }) {
+  const checkout = useServerFn(createDonationCheckout);
+  const [amount, setAmount] = useState("50");
+  const [tip, setTip] = useState("0");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [anon, setAnon] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const amt = Number(amount);
+    if (!(amt >= 1)) { toast.error("Minimum donation is $1 CAD"); return; }
+    if (!name.trim() || !email.trim()) { toast.error("Name and email are required"); return; }
+    setBusy(true);
+    try {
+      const res = await checkout({
+        data: {
+          campaign_id: campaignId,
+          amount: amt,
+          platform_tip: Number(tip) || 0,
+          donor_name: name.trim(),
+          donor_email: email.trim(),
+          message: message.trim(),
+          anonymous: anon,
+        },
+      });
+      if (!res.ok) {
+        toast.error(res.error || "Could not start checkout");
+        if (res.error?.toLowerCase().includes("not configured")) {
+          toast.message("Preview mode — payments disabled");
+        }
+        return;
+      }
+      if (res.url) window.location.href = res.url;
+      else toast.error("No checkout URL");
+    } catch (e: any) {
+      toast.error(e?.message ?? "Checkout failed");
+    } finally { setBusy(false); onClose(); }
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-3">
+      <div>
+        <Label>Amount (CAD)</Label>
+        <div className="mt-1 grid grid-cols-3 gap-2">
+          {["25", "50", "100"].map((v) => (
+            <Button key={v} type="button" variant={amount === v ? "default" : "outline"} onClick={() => setAmount(v)}>
+              {cad(Number(v))}
+            </Button>
+          ))}
+        </div>
+        <Input type="number" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} className="mt-2" />
+      </div>
+      <div>
+        <Label>Platform tip (optional)</Label>
+        <Input type="number" min={0} value={tip} onChange={(e) => setTip(e.target.value)} placeholder="Help keep REVERS free" />
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <Label>Your name</Label>
+          <Input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} />
+        </div>
+        <div>
+          <Label>Email</Label>
+          <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={255} />
+        </div>
+      </div>
+      <div>
+        <Label>Message (optional)</Label>
+        <Textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={1000} />
+      </div>
+      <label className="flex items-center gap-2 text-sm">
+        <Checkbox checked={anon} onCheckedChange={(v) => setAnon(Boolean(v))} />
+        Donate anonymously
+      </label>
+      <Button type="submit" className="w-full" size="lg" disabled={busy}>
+        {busy ? "Redirecting…" : `Donate ${cad((Number(amount) || 0) + (Number(tip) || 0))}`}
+      </Button>
+    </form>
   );
 }
 

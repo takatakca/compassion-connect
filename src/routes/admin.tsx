@@ -8,6 +8,7 @@ export const Route = createFileRoute("/admin")({
       { to: "/admin", label: "Overview", icon: Shield },
       { to: "/admin/campaigns", label: "Campaigns", icon: Heart },
       { to: "/admin/donations", label: "Donations", icon: Banknote },
+      { to: "/admin/withdrawals", label: "Withdrawals", icon: Banknote },
       { to: "/admin/reports", label: "Reports", icon: Flag },
       { to: "/admin/users", label: "Users", icon: Users },
     ] as const;

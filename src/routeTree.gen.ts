@@ -26,8 +26,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as FundraiserIdRouteImport } from './routes/fundraiser.$id'
+import { Route as DonationSuccessRouteImport } from './routes/donation.success'
+import { Route as DonationCancelRouteImport } from './routes/donation.cancel'
 import { Route as DashboardWithdrawalsRouteImport } from './routes/dashboard.withdrawals'
 import { Route as DashboardDonationsRouteImport } from './routes/dashboard.donations'
+import { Route as AdminWithdrawalsRouteImport } from './routes/admin.withdrawals'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminDonationsRouteImport } from './routes/admin.donations'
@@ -35,6 +38,7 @@ import { Route as AdminCampaignsRouteImport } from './routes/admin.campaigns'
 import { Route as DashboardCampaignsIndexRouteImport } from './routes/dashboard.campaigns.index'
 import { Route as DashboardCampaignsIdUpdatesRouteImport } from './routes/dashboard.campaigns.$id.updates'
 import { Route as DashboardCampaignsIdEditRouteImport } from './routes/dashboard.campaigns.$id.edit'
+import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe.webhook'
 
 const TrustSafetyRoute = TrustSafetyRouteImport.update({
   id: '/trust-safety',
@@ -121,6 +125,16 @@ const FundraiserIdRoute = FundraiserIdRouteImport.update({
   path: '/fundraiser/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DonationSuccessRoute = DonationSuccessRouteImport.update({
+  id: '/donation/success',
+  path: '/donation/success',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DonationCancelRoute = DonationCancelRouteImport.update({
+  id: '/donation/cancel',
+  path: '/donation/cancel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardWithdrawalsRoute = DashboardWithdrawalsRouteImport.update({
   id: '/withdrawals',
   path: '/withdrawals',
@@ -130,6 +144,11 @@ const DashboardDonationsRoute = DashboardDonationsRouteImport.update({
   id: '/donations',
   path: '/donations',
   getParentRoute: () => DashboardRoute,
+} as any)
+const AdminWithdrawalsRoute = AdminWithdrawalsRouteImport.update({
+  id: '/withdrawals',
+  path: '/withdrawals',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/users',
@@ -168,6 +187,11 @@ const DashboardCampaignsIdEditRoute =
     path: '/campaigns/$id/edit',
     getParentRoute: () => DashboardRoute,
   } as any)
+const ApiPublicStripeWebhookRoute = ApiPublicStripeWebhookRouteImport.update({
+  id: '/api/public/stripe/webhook',
+  path: '/api/public/stripe/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -188,12 +212,16 @@ export interface FileRoutesByFullPath {
   '/admin/donations': typeof AdminDonationsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/withdrawals': typeof AdminWithdrawalsRoute
   '/dashboard/donations': typeof DashboardDonationsRoute
   '/dashboard/withdrawals': typeof DashboardWithdrawalsRoute
+  '/donation/cancel': typeof DonationCancelRoute
+  '/donation/success': typeof DonationSuccessRoute
   '/fundraiser/$id': typeof FundraiserIdRoute
   '/admin/': typeof AdminIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/campaigns/': typeof DashboardCampaignsIndexRoute
+  '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
   '/dashboard/campaigns/$id/edit': typeof DashboardCampaignsIdEditRoute
   '/dashboard/campaigns/$id/updates': typeof DashboardCampaignsIdUpdatesRoute
 }
@@ -214,12 +242,16 @@ export interface FileRoutesByTo {
   '/admin/donations': typeof AdminDonationsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/withdrawals': typeof AdminWithdrawalsRoute
   '/dashboard/donations': typeof DashboardDonationsRoute
   '/dashboard/withdrawals': typeof DashboardWithdrawalsRoute
+  '/donation/cancel': typeof DonationCancelRoute
+  '/donation/success': typeof DonationSuccessRoute
   '/fundraiser/$id': typeof FundraiserIdRoute
   '/admin': typeof AdminIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/dashboard/campaigns': typeof DashboardCampaignsIndexRoute
+  '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
   '/dashboard/campaigns/$id/edit': typeof DashboardCampaignsIdEditRoute
   '/dashboard/campaigns/$id/updates': typeof DashboardCampaignsIdUpdatesRoute
 }
@@ -243,12 +275,16 @@ export interface FileRoutesById {
   '/admin/donations': typeof AdminDonationsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/withdrawals': typeof AdminWithdrawalsRoute
   '/dashboard/donations': typeof DashboardDonationsRoute
   '/dashboard/withdrawals': typeof DashboardWithdrawalsRoute
+  '/donation/cancel': typeof DonationCancelRoute
+  '/donation/success': typeof DonationSuccessRoute
   '/fundraiser/$id': typeof FundraiserIdRoute
   '/admin/': typeof AdminIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/campaigns/': typeof DashboardCampaignsIndexRoute
+  '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
   '/dashboard/campaigns/$id/edit': typeof DashboardCampaignsIdEditRoute
   '/dashboard/campaigns/$id/updates': typeof DashboardCampaignsIdUpdatesRoute
 }
@@ -273,12 +309,16 @@ export interface FileRouteTypes {
     | '/admin/donations'
     | '/admin/reports'
     | '/admin/users'
+    | '/admin/withdrawals'
     | '/dashboard/donations'
     | '/dashboard/withdrawals'
+    | '/donation/cancel'
+    | '/donation/success'
     | '/fundraiser/$id'
     | '/admin/'
     | '/dashboard/'
     | '/dashboard/campaigns/'
+    | '/api/public/stripe/webhook'
     | '/dashboard/campaigns/$id/edit'
     | '/dashboard/campaigns/$id/updates'
   fileRoutesByTo: FileRoutesByTo
@@ -299,12 +339,16 @@ export interface FileRouteTypes {
     | '/admin/donations'
     | '/admin/reports'
     | '/admin/users'
+    | '/admin/withdrawals'
     | '/dashboard/donations'
     | '/dashboard/withdrawals'
+    | '/donation/cancel'
+    | '/donation/success'
     | '/fundraiser/$id'
     | '/admin'
     | '/dashboard'
     | '/dashboard/campaigns'
+    | '/api/public/stripe/webhook'
     | '/dashboard/campaigns/$id/edit'
     | '/dashboard/campaigns/$id/updates'
   id:
@@ -327,12 +371,16 @@ export interface FileRouteTypes {
     | '/admin/donations'
     | '/admin/reports'
     | '/admin/users'
+    | '/admin/withdrawals'
     | '/dashboard/donations'
     | '/dashboard/withdrawals'
+    | '/donation/cancel'
+    | '/donation/success'
     | '/fundraiser/$id'
     | '/admin/'
     | '/dashboard/'
     | '/dashboard/campaigns/'
+    | '/api/public/stripe/webhook'
     | '/dashboard/campaigns/$id/edit'
     | '/dashboard/campaigns/$id/updates'
   fileRoutesById: FileRoutesById
@@ -352,7 +400,10 @@ export interface RootRouteChildren {
   StartRoute: typeof StartRoute
   TermsRoute: typeof TermsRoute
   TrustSafetyRoute: typeof TrustSafetyRoute
+  DonationCancelRoute: typeof DonationCancelRoute
+  DonationSuccessRoute: typeof DonationSuccessRoute
   FundraiserIdRoute: typeof FundraiserIdRoute
+  ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -476,6 +527,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FundraiserIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/donation/success': {
+      id: '/donation/success'
+      path: '/donation/success'
+      fullPath: '/donation/success'
+      preLoaderRoute: typeof DonationSuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/donation/cancel': {
+      id: '/donation/cancel'
+      path: '/donation/cancel'
+      fullPath: '/donation/cancel'
+      preLoaderRoute: typeof DonationCancelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard/withdrawals': {
       id: '/dashboard/withdrawals'
       path: '/withdrawals'
@@ -489,6 +554,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/donations'
       preLoaderRoute: typeof DashboardDonationsRouteImport
       parentRoute: typeof DashboardRoute
+    }
+    '/admin/withdrawals': {
+      id: '/admin/withdrawals'
+      path: '/withdrawals'
+      fullPath: '/admin/withdrawals'
+      preLoaderRoute: typeof AdminWithdrawalsRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/users': {
       id: '/admin/users'
@@ -539,6 +611,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardCampaignsIdEditRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/api/public/stripe/webhook': {
+      id: '/api/public/stripe/webhook'
+      path: '/api/public/stripe/webhook'
+      fullPath: '/api/public/stripe/webhook'
+      preLoaderRoute: typeof ApiPublicStripeWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -547,6 +626,7 @@ interface AdminRouteChildren {
   AdminDonationsRoute: typeof AdminDonationsRoute
   AdminReportsRoute: typeof AdminReportsRoute
   AdminUsersRoute: typeof AdminUsersRoute
+  AdminWithdrawalsRoute: typeof AdminWithdrawalsRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -555,6 +635,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminDonationsRoute: AdminDonationsRoute,
   AdminReportsRoute: AdminReportsRoute,
   AdminUsersRoute: AdminUsersRoute,
+  AdminWithdrawalsRoute: AdminWithdrawalsRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 
@@ -597,18 +678,11 @@ const rootRouteChildren: RootRouteChildren = {
   StartRoute: StartRoute,
   TermsRoute: TermsRoute,
   TrustSafetyRoute: TrustSafetyRoute,
+  DonationCancelRoute: DonationCancelRoute,
+  DonationSuccessRoute: DonationSuccessRoute,
   FundraiserIdRoute: FundraiserIdRoute,
+  ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
