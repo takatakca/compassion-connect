@@ -4,7 +4,7 @@ import Stripe from "stripe";
 const key = process.env.STRIPE_SECRET_KEY;
 export const stripeConfigured = Boolean(key);
 export const stripe: Stripe | null = stripeConfigured
-  ? new Stripe(key!, { apiVersion: "2024-10-28.acacia" as Stripe.LatestApiVersion })
+  ? new Stripe(key!)
   : null;
 
 export const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || "";
