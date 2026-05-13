@@ -30,6 +30,7 @@ import { Route as DonationSuccessRouteImport } from './routes/donation.success'
 import { Route as DonationCancelRouteImport } from './routes/donation.cancel'
 import { Route as DashboardWithdrawalsRouteImport } from './routes/dashboard.withdrawals'
 import { Route as DashboardDonationsRouteImport } from './routes/dashboard.donations'
+import { Route as AdminWithdrawalsRouteImport } from './routes/admin.withdrawals'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminDonationsRouteImport } from './routes/admin.donations'
@@ -144,6 +145,11 @@ const DashboardDonationsRoute = DashboardDonationsRouteImport.update({
   path: '/donations',
   getParentRoute: () => DashboardRoute,
 } as any)
+const AdminWithdrawalsRoute = AdminWithdrawalsRouteImport.update({
+  id: '/withdrawals',
+  path: '/withdrawals',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -206,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/admin/donations': typeof AdminDonationsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/withdrawals': typeof AdminWithdrawalsRoute
   '/dashboard/donations': typeof DashboardDonationsRoute
   '/dashboard/withdrawals': typeof DashboardWithdrawalsRoute
   '/donation/cancel': typeof DonationCancelRoute
@@ -235,6 +242,7 @@ export interface FileRoutesByTo {
   '/admin/donations': typeof AdminDonationsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/withdrawals': typeof AdminWithdrawalsRoute
   '/dashboard/donations': typeof DashboardDonationsRoute
   '/dashboard/withdrawals': typeof DashboardWithdrawalsRoute
   '/donation/cancel': typeof DonationCancelRoute
@@ -267,6 +275,7 @@ export interface FileRoutesById {
   '/admin/donations': typeof AdminDonationsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/withdrawals': typeof AdminWithdrawalsRoute
   '/dashboard/donations': typeof DashboardDonationsRoute
   '/dashboard/withdrawals': typeof DashboardWithdrawalsRoute
   '/donation/cancel': typeof DonationCancelRoute
@@ -300,6 +309,7 @@ export interface FileRouteTypes {
     | '/admin/donations'
     | '/admin/reports'
     | '/admin/users'
+    | '/admin/withdrawals'
     | '/dashboard/donations'
     | '/dashboard/withdrawals'
     | '/donation/cancel'
@@ -329,6 +339,7 @@ export interface FileRouteTypes {
     | '/admin/donations'
     | '/admin/reports'
     | '/admin/users'
+    | '/admin/withdrawals'
     | '/dashboard/donations'
     | '/dashboard/withdrawals'
     | '/donation/cancel'
@@ -360,6 +371,7 @@ export interface FileRouteTypes {
     | '/admin/donations'
     | '/admin/reports'
     | '/admin/users'
+    | '/admin/withdrawals'
     | '/dashboard/donations'
     | '/dashboard/withdrawals'
     | '/donation/cancel'
@@ -543,6 +555,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardDonationsRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/admin/withdrawals': {
+      id: '/admin/withdrawals'
+      path: '/withdrawals'
+      fullPath: '/admin/withdrawals'
+      preLoaderRoute: typeof AdminWithdrawalsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/users': {
       id: '/admin/users'
       path: '/users'
@@ -607,6 +626,7 @@ interface AdminRouteChildren {
   AdminDonationsRoute: typeof AdminDonationsRoute
   AdminReportsRoute: typeof AdminReportsRoute
   AdminUsersRoute: typeof AdminUsersRoute
+  AdminWithdrawalsRoute: typeof AdminWithdrawalsRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -615,6 +635,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminDonationsRoute: AdminDonationsRoute,
   AdminReportsRoute: AdminReportsRoute,
   AdminUsersRoute: AdminUsersRoute,
+  AdminWithdrawalsRoute: AdminWithdrawalsRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 
@@ -665,3 +686,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
