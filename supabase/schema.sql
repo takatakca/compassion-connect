@@ -75,11 +75,41 @@ create table if not exists public.donations (
   payment_status text default 'pending',
   stripe_payment_intent_id text,
   stripe_checkout_session_id text unique,
+  stripe_fee numeric default 0,
+  net_amount numeric default 0,
+  receipt_number text unique,
   created_at timestamptz default now()
 );
 create index if not exists donations_campaign_idx on public.donations(campaign_id);
 create index if not exists donations_status_idx on public.donations(payment_status);
 create index if not exists donations_user_idx on public.donations(donor_user_id);
+create index if not exists donations_feed_idx on public.donations(campaign_id, payment_status, created_at desc);
+
+-- Backfill columns when re-running on an existing DB
+alter table public.donations add column if not exists stripe_fee numeric default 0;
+alter table public.donations add column if not exists net_amount numeric default 0;
+alter table public.donations add column if not exists receipt_number text;
+do $$ begin
+  alter table public.donations add constraint donations_receipt_number_unique unique (receipt_number);
+exception when duplicate_table then null; when duplicate_object then null; end $$;
+
+-- Receipt number sequence: RVC-YYYY-000001
+create sequence if not exists public.donation_receipt_seq;
+create or replace function public.next_receipt_number()
+returns text language sql volatile as $$
+  select 'RVC-' || to_char(now() at time zone 'utc', 'YYYY') || '-' ||
+         lpad(nextval('public.donation_receipt_seq')::text, 6, '0')
+$$;
+
+-- Available balance: succeeded - refunded - already-paid/approved withdrawals
+create or replace function public.calculate_available_balance(_campaign_id uuid)
+returns numeric language sql stable security definer set search_path = public as $$
+  select greatest(0,
+    coalesce((select sum(amount) from public.donations where campaign_id = _campaign_id and payment_status = 'succeeded'), 0)
+    - coalesce((select sum(amount) from public.donations where campaign_id = _campaign_id and payment_status = 'refunded'), 0)
+    - coalesce((select sum(amount) from public.withdrawal_requests where campaign_id = _campaign_id and status in ('approved','paid')), 0)
+  )
+$$;
 
 -- Updates
 create table if not exists public.campaign_updates (
