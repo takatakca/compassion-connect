@@ -62,8 +62,8 @@ function SuccessPage() {
               <div className="text-right">{state.campaign?.title ?? "—"}</div>
               <div className="text-muted-foreground">Date</div>
               <div className="text-right">{new Date(state.donation.created_at).toLocaleString("en-CA")}</div>
-              <div className="text-muted-foreground">Receipt ID</div>
-              <div className="text-right font-mono text-xs">{state.donation.id}</div>
+              <div className="text-muted-foreground">Receipt #</div>
+              <div className="text-right font-mono text-xs">{state.donation.receipt_number ?? state.donation.id}</div>
               <div className="text-muted-foreground">Status</div>
               <div className="text-right capitalize">{state.donation.payment_status}</div>
             </div>

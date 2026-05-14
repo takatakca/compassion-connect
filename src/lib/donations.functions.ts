@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { stripe, stripeConfigured, APP_URL } from "./stripe.server";
 import { supabaseAdmin, supabaseAdminConfigured } from "./supabase-admin.server";
+import { requireAdmin } from "./auth.server";
 
 const CheckoutInput = z.object({
   campaign_id: z.string().uuid(),
@@ -88,7 +89,7 @@ export const getDonationBySession = createServerFn({ method: "POST" })
     // Look up donation by checkout session id
     const { data: donation } = await supabaseAdmin
       .from("donations")
-      .select("id,amount,platform_tip,donor_name,donor_email,anonymous,message,payment_status,created_at,campaign_id")
+      .select("id,amount,platform_tip,donor_name,donor_email,anonymous,message,payment_status,created_at,campaign_id,receipt_number,stripe_fee,net_amount")
       .eq("stripe_checkout_session_id", data.session_id)
       .maybeSingle();
 
@@ -144,10 +145,12 @@ export const getOrganizerDonations = createServerFn({ method: "POST" })
   });
 
 export const getAllDonations = createServerFn({ method: "POST" }).handler(async () => {
-  if (!supabaseAdminConfigured || !supabaseAdmin) return { donations: [] };
+  const guard = await requireAdmin();
+  if (!guard.ok) return { donations: [] as any[], error: guard.error };
+  if (!supabaseAdminConfigured || !supabaseAdmin) return { donations: [] as any[] };
   const { data: rows } = await supabaseAdmin
     .from("donations")
-    .select("id,campaign_id,amount,donor_name,donor_email,payment_status,stripe_payment_intent_id,stripe_checkout_session_id,created_at")
+    .select("id,campaign_id,amount,platform_tip,stripe_fee,net_amount,donor_name,donor_email,payment_status,stripe_payment_intent_id,stripe_checkout_session_id,receipt_number,created_at")
     .order("created_at", { ascending: false })
     .limit(500);
   return { donations: rows ?? [] };
