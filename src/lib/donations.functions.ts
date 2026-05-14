@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { stripe, stripeConfigured, APP_URL } from "./stripe.server";
 import { supabaseAdmin, supabaseAdminConfigured } from "./supabase-admin.server";
+import { requireAdmin } from "./auth.server";
 
 const CheckoutInput = z.object({
   campaign_id: z.string().uuid(),
