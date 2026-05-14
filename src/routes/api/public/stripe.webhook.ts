@@ -2,12 +2,132 @@ import { createFileRoute } from "@tanstack/react-router";
 import type Stripe from "stripe";
 import { stripe, stripeConfigured, STRIPE_WEBHOOK_SECRET } from "@/lib/stripe.server";
 import { supabaseAdmin, supabaseAdminConfigured } from "@/lib/supabase-admin.server";
+import { sendDonationReceiptPlaceholder } from "@/lib/emails.server";
+
+const HANDLED_EVENTS = new Set([
+  "checkout.session.completed",
+  "payment_intent.succeeded",
+  "payment_intent.payment_failed",
+  "charge.refunded",
+]);
 
 async function logEvent(type: string, refId: string | null, amount: number | null, metadata: unknown) {
   if (!supabaseAdmin) return;
-  await supabaseAdmin.from("transaction_logs").insert({
-    type, reference_id: refId, amount, metadata: metadata as any,
-  });
+  // upsert keyed by reference_id so duplicate webhook deliveries don't double-insert
+  await supabaseAdmin.from("transaction_logs").upsert(
+    { type, reference_id: refId, amount, metadata: metadata as any },
+    { onConflict: "reference_id" }
+  );
+}
+
+async function nextReceiptNumber(): Promise<string | null> {
+  if (!supabaseAdmin) return null;
+  const { data, error } = await supabaseAdmin.rpc("next_receipt_number");
+  if (error) {
+    console.error("[stripe webhook] next_receipt_number rpc failed:", error.message);
+    return null;
+  }
+  return (data as unknown as string) ?? null;
+}
+
+async function fetchStripeFee(paymentIntentId: string | null): Promise<{ fee: number; net: number } | null> {
+  if (!stripe || !paymentIntentId) return null;
+  try {
+    const pi = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ["latest_charge.balance_transaction"] });
+    const charge = pi.latest_charge as Stripe.Charge | null;
+    const bt = (charge?.balance_transaction ?? null) as Stripe.BalanceTransaction | null;
+    if (!bt) return null;
+    return { fee: (bt.fee ?? 0) / 100, net: (bt.net ?? 0) / 100 };
+  } catch (e) {
+    console.error("[stripe webhook] fee lookup failed:", (e as Error).message);
+    return null;
+  }
+}
+
+async function handleCheckoutCompleted(s: Stripe.Checkout.Session) {
+  if (!supabaseAdmin) return;
+  const md = s.metadata ?? {};
+  const campaign_id = md.campaign_id;
+  const amount = Number(md.amount ?? 0);
+  const tip = Number(md.platform_tip ?? 0);
+
+  // Donation insert hardening
+  if (!campaign_id || amount <= 0) {
+    console.warn("[stripe webhook] rejected malformed session metadata", { id: s.id, md });
+    return;
+  }
+  const { data: campaign } = await supabaseAdmin
+    .from("campaigns").select("id,title,organizer_id").eq("id", campaign_id).maybeSingle();
+  if (!campaign) {
+    console.warn("[stripe webhook] unknown campaign_id in session", { id: s.id, campaign_id });
+    return;
+  }
+
+  const piId = typeof s.payment_intent === "string" ? s.payment_intent : null;
+  const isPaid = s.payment_status === "paid";
+  const fees = isPaid ? await fetchStripeFee(piId) : null;
+  const receipt = isPaid ? await nextReceiptNumber() : null;
+
+  const { data: inserted, error } = await supabaseAdmin.from("donations").upsert({
+    campaign_id,
+    donor_name: md.donor_name ?? "Anonymous",
+    donor_email: md.donor_email ?? s.customer_email ?? null,
+    anonymous: md.anonymous === "1",
+    amount,
+    platform_tip: tip,
+    message: md.message ?? null,
+    payment_status: isPaid ? "succeeded" : "pending",
+    stripe_payment_intent_id: piId,
+    stripe_checkout_session_id: s.id,
+    stripe_fee: fees?.fee ?? 0,
+    net_amount: fees ? fees.net : isPaid ? amount + tip : 0,
+    receipt_number: receipt,
+  }, { onConflict: "stripe_checkout_session_id" }).select("id,donor_email,donor_name,receipt_number,amount,platform_tip").maybeSingle();
+
+  if (error) {
+    console.error("[stripe webhook] donation upsert failed:", error.message);
+    return;
+  }
+  if (isPaid && inserted?.donor_email) {
+    await sendDonationReceiptPlaceholder({
+      to: inserted.donor_email,
+      donor_name: inserted.donor_name ?? "Donor",
+      amount: Number(inserted.amount),
+      platform_tip: Number(inserted.platform_tip ?? 0),
+      campaign_title: campaign.title,
+      receipt_number: inserted.receipt_number ?? "",
+      donation_id: inserted.id,
+    });
+  }
+}
+
+async function handlePaymentSucceeded(pi: Stripe.PaymentIntent) {
+  if (!supabaseAdmin) return;
+  const fees = await fetchStripeFee(pi.id);
+  const receipt = await nextReceiptNumber();
+  await supabaseAdmin.from("donations").update({
+    payment_status: "succeeded",
+    ...(fees ? { stripe_fee: fees.fee, net_amount: fees.net } : {}),
+    ...(receipt ? { receipt_number: receipt } : {}),
+  }).eq("stripe_payment_intent_id", pi.id).is("receipt_number", null);
+  // Also flip status without overwriting an existing receipt
+  await supabaseAdmin.from("donations").update({ payment_status: "succeeded" })
+    .eq("stripe_payment_intent_id", pi.id);
+}
+
+async function handlePaymentFailed(pi: Stripe.PaymentIntent) {
+  if (!supabaseAdmin) return;
+  await supabaseAdmin.from("donations").update({ payment_status: "failed" })
+    .eq("stripe_payment_intent_id", pi.id);
+}
+
+async function handleRefund(charge: Stripe.Charge) {
+  if (!supabaseAdmin) return;
+  const piId = typeof charge.payment_intent === "string" ? charge.payment_intent : null;
+  if (!piId) return;
+  await supabaseAdmin.from("donations").update({ payment_status: "refunded" })
+    .eq("stripe_payment_intent_id", piId);
+  // Trigger recalc happens automatically via donations_recalc trigger.
 }
 
 export const Route = createFileRoute("/api/public/stripe/webhook")({
@@ -25,7 +145,16 @@ export const Route = createFileRoute("/api/public/stripe/webhook")({
             ? stripe.webhooks.constructEvent(body, sig ?? "", STRIPE_WEBHOOK_SECRET)
             : (JSON.parse(body) as Stripe.Event);
         } catch (e) {
+          console.error("[stripe webhook] bad signature:", (e as Error).message);
           return new Response(`Bad signature: ${(e as Error).message}`, { status: 400 });
+        }
+
+        console.log("[stripe webhook] event:", event.type, event.id);
+
+        // Whitelist
+        if (!HANDLED_EVENTS.has(event.type)) {
+          await logEvent(`ignored:${event.type}`, event.id, null, { reason: "not whitelisted" });
+          return new Response("ok (ignored)");
         }
 
         // Idempotency: skip if we've already processed this event id
@@ -35,44 +164,22 @@ export const Route = createFileRoute("/api/public/stripe/webhook")({
 
         try {
           if (event.type === "checkout.session.completed") {
-            const s = event.data.object as Stripe.Checkout.Session;
-            const md = s.metadata ?? {};
-            const amount = Number(md.amount ?? 0);
-            const tip = Number(md.platform_tip ?? 0);
-            // Insert donation record (unique on stripe_checkout_session_id prevents duplicates)
-            await supabaseAdmin.from("donations").upsert({
-              campaign_id: md.campaign_id,
-              donor_name: md.donor_name ?? "Anonymous",
-              donor_email: md.donor_email ?? s.customer_email ?? null,
-              anonymous: md.anonymous === "1",
-              amount,
-              platform_tip: tip,
-              message: md.message ?? null,
-              payment_status: s.payment_status === "paid" ? "succeeded" : "pending",
-              stripe_payment_intent_id: typeof s.payment_intent === "string" ? s.payment_intent : null,
-              stripe_checkout_session_id: s.id,
-            }, { onConflict: "stripe_checkout_session_id" });
+            await handleCheckoutCompleted(event.data.object as Stripe.Checkout.Session);
           } else if (event.type === "payment_intent.succeeded") {
-            const pi = event.data.object as Stripe.PaymentIntent;
-            await supabaseAdmin.from("donations").update({ payment_status: "succeeded" })
-              .eq("stripe_payment_intent_id", pi.id);
+            await handlePaymentSucceeded(event.data.object as Stripe.PaymentIntent);
           } else if (event.type === "payment_intent.payment_failed") {
-            const pi = event.data.object as Stripe.PaymentIntent;
-            await supabaseAdmin.from("donations").update({ payment_status: "failed" })
-              .eq("stripe_payment_intent_id", pi.id);
+            await handlePaymentFailed(event.data.object as Stripe.PaymentIntent);
           } else if (event.type === "charge.refunded") {
-            const charge = event.data.object as Stripe.Charge;
-            const piId = typeof charge.payment_intent === "string" ? charge.payment_intent : null;
-            if (piId) {
-              await supabaseAdmin.from("donations").update({ payment_status: "refunded" })
-                .eq("stripe_payment_intent_id", piId);
-            }
+            await handleRefund(event.data.object as Stripe.Charge);
           }
           await logEvent(event.type, event.id, null, event.data.object);
           return new Response("ok");
         } catch (e) {
-          await logEvent(`error:${event.type}`, event.id, null, { error: (e as Error).message });
-          return new Response((e as Error).message, { status: 500 });
+          const msg = (e as Error).message;
+          console.error(`[stripe webhook] handler error for ${event.type}:`, msg);
+          await logEvent(`error:${event.type}`, event.id, null, { error: msg });
+          // Return 500 so Stripe retries
+          return new Response(msg, { status: 500 });
         }
       },
     },
