@@ -89,7 +89,7 @@ export const getDonationBySession = createServerFn({ method: "POST" })
     // Look up donation by checkout session id
     const { data: donation } = await supabaseAdmin
       .from("donations")
-      .select("id,amount,platform_tip,donor_name,donor_email,anonymous,message,payment_status,created_at,campaign_id")
+      .select("id,amount,platform_tip,donor_name,donor_email,anonymous,message,payment_status,created_at,campaign_id,receipt_number,stripe_fee,net_amount")
       .eq("stripe_checkout_session_id", data.session_id)
       .maybeSingle();
 
