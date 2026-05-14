@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin, supabaseAdminConfigured } from "./supabase-admin.server";
+import { calculateAvailableBalance, getAuthedUser, requireAdmin } from "./auth.server";
 
 const RequestInput = z.object({
   campaign_id: z.string().uuid(),
@@ -13,9 +14,16 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => RequestInput.parse(d))
   .handler(async ({ data }) => {
     if (!supabaseAdminConfigured || !supabaseAdmin) return { ok: false as const, error: "Server not configured." };
-    const { data: c } = await supabaseAdmin.from("campaigns").select("organizer_id,raised_amount").eq("id", data.campaign_id).maybeSingle();
+    // Authenticate caller and confirm they own the campaign
+    const user = await getAuthedUser();
+    if (!user || user.id !== data.organizer_id) return { ok: false as const, error: "Unauthorized" };
+    const { data: c } = await supabaseAdmin.from("campaigns").select("organizer_id").eq("id", data.campaign_id).maybeSingle();
     if (!c || c.organizer_id !== data.organizer_id) return { ok: false as const, error: "Not your campaign." };
-    if (Number(c.raised_amount) < data.amount) return { ok: false as const, error: "Requested amount exceeds raised funds." };
+    // Use available balance (succeeded - refunded - already-paid withdrawals), not raw raised_amount
+    const available = await calculateAvailableBalance(data.campaign_id);
+    if (data.amount > available) {
+      return { ok: false as const, error: `Requested amount exceeds available balance (${available.toFixed(2)} CAD).` };
+    }
     const { error } = await supabaseAdmin.from("withdrawal_requests").insert({
       campaign_id: data.campaign_id,
       organizer_id: data.organizer_id,
@@ -31,7 +39,9 @@ const ListInput = z.object({ organizer_id: z.string().uuid() });
 export const listMyWithdrawals = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => ListInput.parse(d))
   .handler(async ({ data }) => {
-    if (!supabaseAdminConfigured || !supabaseAdmin) return { rows: [] };
+    if (!supabaseAdminConfigured || !supabaseAdmin) return { rows: [] as any[] };
+    const user = await getAuthedUser();
+    if (!user || user.id !== data.organizer_id) return { rows: [] as any[] };
     const { data: rows } = await supabaseAdmin
       .from("withdrawal_requests")
       .select("id,campaign_id,amount,payout_method,status,admin_notes,created_at")
@@ -41,7 +51,9 @@ export const listMyWithdrawals = createServerFn({ method: "POST" })
   });
 
 export const listAllWithdrawals = createServerFn({ method: "POST" }).handler(async () => {
-  if (!supabaseAdminConfigured || !supabaseAdmin) return { rows: [] };
+  const guard = await requireAdmin();
+  if (!guard.ok) return { rows: [] as any[], error: guard.error };
+  if (!supabaseAdminConfigured || !supabaseAdmin) return { rows: [] as any[] };
   const { data: rows } = await supabaseAdmin
     .from("withdrawal_requests")
     .select("id,campaign_id,organizer_id,amount,payout_method,status,admin_notes,created_at")
@@ -57,6 +69,8 @@ const UpdateInput = z.object({
 export const updateWithdrawalStatus = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => UpdateInput.parse(d))
   .handler(async ({ data }) => {
+    const guard = await requireAdmin();
+    if (!guard.ok) return { ok: false as const, error: guard.error };
     if (!supabaseAdminConfigured || !supabaseAdmin) return { ok: false as const, error: "Not configured" };
     const { error } = await supabaseAdmin.from("withdrawal_requests").update({
       status: data.status, admin_notes: data.admin_notes,
