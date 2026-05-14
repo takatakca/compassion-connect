@@ -38,16 +38,23 @@ function Page() {
         <div className="mt-6 overflow-x-auto rounded-xl border">
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
-              <tr><th className="p-3">Date</th><th className="p-3">Donor</th><th className="p-3">Campaign</th><th className="p-3">Status</th><th className="p-3">Stripe</th><th className="p-3 text-right">Amount</th></tr>
+              <tr>
+                <th className="p-3">Date</th><th className="p-3">Receipt</th><th className="p-3">Donor</th>
+                <th className="p-3">Campaign</th><th className="p-3">Status</th><th className="p-3">Stripe</th>
+                <th className="p-3 text-right">Fee</th><th className="p-3 text-right">Net</th><th className="p-3 text-right">Amount</th>
+              </tr>
             </thead>
             <tbody>
               {filtered.map((r) => (
-                <tr key={r.id} className="border-t">
+                <tr key={r.id} className={`border-t ${r.payment_status === "refunded" ? "bg-red-50/50" : ""}`}>
                   <td className="p-3 whitespace-nowrap">{new Date(r.created_at).toLocaleDateString("en-CA")}</td>
+                  <td className="p-3 font-mono text-xs">{r.receipt_number ?? "—"}</td>
                   <td className="p-3">{r.donor_name}<div className="text-xs text-muted-foreground">{r.donor_email}</div></td>
                   <td className="p-3 font-mono text-xs">{r.campaign_id?.slice(0, 8)}…</td>
                   <td className="p-3 capitalize">{r.payment_status}</td>
                   <td className="p-3 font-mono text-xs">{r.stripe_payment_intent_id?.slice(0, 14) ?? "—"}</td>
+                  <td className="p-3 text-right text-muted-foreground">{r.stripe_fee ? cad(Number(r.stripe_fee)) : "—"}</td>
+                  <td className="p-3 text-right">{r.net_amount ? cad(Number(r.net_amount)) : "—"}</td>
                   <td className="p-3 text-right font-semibold">{cad(Number(r.amount))}</td>
                 </tr>
               ))}
