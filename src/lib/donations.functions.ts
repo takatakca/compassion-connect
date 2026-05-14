@@ -144,10 +144,12 @@ export const getOrganizerDonations = createServerFn({ method: "POST" })
   });
 
 export const getAllDonations = createServerFn({ method: "POST" }).handler(async () => {
-  if (!supabaseAdminConfigured || !supabaseAdmin) return { donations: [] };
+  const guard = await requireAdmin();
+  if (!guard.ok) return { donations: [] as any[], error: guard.error };
+  if (!supabaseAdminConfigured || !supabaseAdmin) return { donations: [] as any[] };
   const { data: rows } = await supabaseAdmin
     .from("donations")
-    .select("id,campaign_id,amount,donor_name,donor_email,payment_status,stripe_payment_intent_id,stripe_checkout_session_id,created_at")
+    .select("id,campaign_id,amount,platform_tip,stripe_fee,net_amount,donor_name,donor_email,payment_status,stripe_payment_intent_id,stripe_checkout_session_id,receipt_number,created_at")
     .order("created_at", { ascending: false })
     .limit(500);
   return { donations: rows ?? [] };
