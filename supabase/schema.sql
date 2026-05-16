@@ -53,12 +53,24 @@ create table if not exists public.campaigns (
   featured boolean not null default false,
   donation_count integer not null default 0,
   beneficiary_type text,
+  beneficiary_name text,
   organizer_name text,
+  organizer_email text,
+  organizer_phone text,
+  organizer_relationship text,
+  deadline date,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
 create index if not exists campaigns_status_idx on public.campaigns(status);
 create index if not exists campaigns_category_idx on public.campaigns(category);
+
+-- Backfill columns when re-running on an existing DB
+alter table public.campaigns add column if not exists beneficiary_name text;
+alter table public.campaigns add column if not exists organizer_email text;
+alter table public.campaigns add column if not exists organizer_phone text;
+alter table public.campaigns add column if not exists organizer_relationship text;
+alter table public.campaigns add column if not exists deadline date;
 
 -- Donations
 create table if not exists public.donations (
@@ -209,7 +221,9 @@ alter table public.withdrawal_requests enable row level security;
 alter table public.transaction_logs enable row level security;
 
 -- Profiles policies
+drop policy if exists "profiles self read" on public.profiles;
 create policy "profiles self read" on public.profiles for select using (auth.uid() = id);
+drop policy if exists "profiles self update" on public.profiles;
 create policy "profiles self update" on public.profiles for update using (auth.uid() = id);
 
 -- Campaigns
@@ -217,37 +231,51 @@ drop policy if exists "campaigns public read" on public.campaigns;
 create policy "campaigns public read" on public.campaigns for select using (
   status in ('active','completed') or organizer_id = auth.uid() or public.has_role(auth.uid(),'admin')
 );
+drop policy if exists "campaigns organizer insert" on public.campaigns;
 create policy "campaigns organizer insert" on public.campaigns for insert with check (auth.uid() = organizer_id);
+drop policy if exists "campaigns organizer update" on public.campaigns;
 create policy "campaigns organizer update" on public.campaigns for update using (auth.uid() = organizer_id or public.has_role(auth.uid(),'admin'));
+drop policy if exists "campaigns admin delete" on public.campaigns;
 create policy "campaigns admin delete" on public.campaigns for delete using (public.has_role(auth.uid(),'admin'));
 
 -- Donations: succeeded ones publicly readable (for feed); organizer + admin see all
 drop policy if exists "donations public feed" on public.donations;
 create policy "donations public feed" on public.donations for select using (payment_status = 'succeeded');
+drop policy if exists "donations read by organizer" on public.donations;
 create policy "donations read by organizer" on public.donations for select using (
   exists(select 1 from public.campaigns c where c.id = campaign_id and (c.organizer_id = auth.uid() or public.has_role(auth.uid(),'admin')))
 );
+drop policy if exists "donations donor read own" on public.donations;
 create policy "donations donor read own" on public.donations for select using (donor_user_id = auth.uid());
 -- Inserts only via service role (webhook). No client insert policy.
 
 -- Updates
+drop policy if exists "updates read" on public.campaign_updates;
 create policy "updates read" on public.campaign_updates for select using (true);
+drop policy if exists "updates write" on public.campaign_updates;
 create policy "updates write" on public.campaign_updates for insert with check (
   exists(select 1 from public.campaigns c where c.id = campaign_id and c.organizer_id = auth.uid())
 );
 
 -- Reports
+drop policy if exists "reports insert" on public.reports;
 create policy "reports insert" on public.reports for insert with check (true);
+drop policy if exists "reports admin read" on public.reports;
 create policy "reports admin read" on public.reports for select using (public.has_role(auth.uid(),'admin'));
 
 -- Withdrawals
+drop policy if exists "withdrawals organizer rw" on public.withdrawal_requests;
 create policy "withdrawals organizer rw" on public.withdrawal_requests for all using (
   organizer_id = auth.uid() or public.has_role(auth.uid(),'admin')
 ) with check (organizer_id = auth.uid() or public.has_role(auth.uid(),'admin'));
 
 -- Roles
+drop policy if exists "roles admin all" on public.user_roles;
 create policy "roles admin all" on public.user_roles for all using (public.has_role(auth.uid(),'admin'));
+drop policy if exists "roles self read" on public.user_roles;
 create policy "roles self read" on public.user_roles for select using (user_id = auth.uid());
 
 -- Transaction logs: admin only
+drop policy if exists "txn admin read" on public.transaction_logs;
 create policy "txn admin read" on public.transaction_logs for select using (public.has_role(auth.uid(),'admin'));
+
