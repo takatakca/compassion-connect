@@ -53,12 +53,24 @@ create table if not exists public.campaigns (
   featured boolean not null default false,
   donation_count integer not null default 0,
   beneficiary_type text,
+  beneficiary_name text,
   organizer_name text,
+  organizer_email text,
+  organizer_phone text,
+  organizer_relationship text,
+  deadline date,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
 create index if not exists campaigns_status_idx on public.campaigns(status);
 create index if not exists campaigns_category_idx on public.campaigns(category);
+
+-- Backfill columns when re-running on an existing DB
+alter table public.campaigns add column if not exists beneficiary_name text;
+alter table public.campaigns add column if not exists organizer_email text;
+alter table public.campaigns add column if not exists organizer_phone text;
+alter table public.campaigns add column if not exists organizer_relationship text;
+alter table public.campaigns add column if not exists deadline date;
 
 -- Donations
 create table if not exists public.donations (
