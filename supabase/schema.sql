@@ -279,3 +279,185 @@ create policy "roles self read" on public.user_roles for select using (user_id =
 drop policy if exists "txn admin read" on public.transaction_logs;
 create policy "txn admin read" on public.transaction_logs for select using (public.has_role(auth.uid(),'admin'));
 
+
+-- ============================================================================
+-- PHASE 5 ADDITIONS: verification, notifications, settings, refunds, audit log
+-- ============================================================================
+
+-- Report extras
+alter table public.reports add column if not exists details text;
+alter table public.reports add column if not exists admin_notes text;
+alter table public.reports add column if not exists reviewed_by uuid references auth.users(id) on delete set null;
+alter table public.reports add column if not exists updated_at timestamptz default now();
+
+-- Campaign updates extras
+alter table public.campaign_updates add column if not exists image_url text;
+alter table public.campaign_updates add column if not exists pinned boolean not null default false;
+alter table public.campaign_updates add column if not exists author_id uuid references auth.users(id) on delete set null;
+
+-- Profiles extras
+alter table public.profiles add column if not exists suspended boolean not null default false;
+alter table public.profiles add column if not exists verified boolean not null default false;
+
+-- Donations refund tracking
+alter table public.donations add column if not exists refund_status text;
+alter table public.donations add column if not exists refunded_at timestamptz;
+
+-- Verification requests
+create table if not exists public.verification_requests (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete cascade not null,
+  campaign_id uuid references public.campaigns(id) on delete cascade,
+  type text not null check (type in ('identity','beneficiary','nonprofit','business','payout')),
+  status text not null default 'pending' check (status in ('not_started','pending','approved','rejected','needs_more_info')),
+  legal_name text,
+  date_of_birth date,
+  address_line1 text,
+  city text,
+  province text,
+  postal_code text,
+  country text default 'CA',
+  notes text,
+  admin_notes text,
+  reviewed_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+create index if not exists verification_requests_user_idx on public.verification_requests(user_id);
+create index if not exists verification_requests_status_idx on public.verification_requests(status);
+
+create table if not exists public.verification_documents (
+  id uuid primary key default gen_random_uuid(),
+  verification_request_id uuid not null references public.verification_requests(id) on delete cascade,
+  document_type text,
+  file_url text,
+  status text default 'pending',
+  created_at timestamptz default now()
+);
+
+-- Refund requests
+create table if not exists public.refund_requests (
+  id uuid primary key default gen_random_uuid(),
+  donation_id uuid not null references public.donations(id) on delete cascade,
+  campaign_id uuid references public.campaigns(id) on delete set null,
+  requested_by uuid references auth.users(id) on delete set null,
+  reason text,
+  status text not null default 'pending' check (status in ('pending','approved','rejected','processed')),
+  admin_notes text,
+  stripe_refund_id text,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+create index if not exists refund_requests_status_idx on public.refund_requests(status);
+
+-- Notifications
+create table if not exists public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete cascade not null,
+  type text not null,
+  title text not null,
+  message text,
+  read boolean not null default false,
+  link text,
+  metadata jsonb,
+  created_at timestamptz default now()
+);
+create index if not exists notifications_user_idx on public.notifications(user_id, read, created_at desc);
+
+-- Platform settings (singleton row, id=1)
+create table if not exists public.platform_settings (
+  id integer primary key default 1,
+  platform_tip_enabled boolean not null default true,
+  suggested_tips jsonb not null default '[5,10,15]'::jsonb,
+  processing_fee_text text default 'Stripe processing fees apply (typically 2.9% + 30¢).',
+  minimum_donation numeric not null default 1,
+  max_goal_warning numeric not null default 1000000,
+  require_admin_approval boolean not null default true,
+  require_verification_for_withdrawal boolean not null default true,
+  updated_at timestamptz default now(),
+  constraint singleton check (id = 1)
+);
+insert into public.platform_settings (id) values (1) on conflict (id) do nothing;
+
+-- Admin audit log
+create table if not exists public.admin_audit_logs (
+  id uuid primary key default gen_random_uuid(),
+  admin_user_id uuid references auth.users(id) on delete set null,
+  action text not null,
+  target_type text,
+  target_id text,
+  metadata jsonb,
+  created_at timestamptz default now()
+);
+create index if not exists admin_audit_logs_created_idx on public.admin_audit_logs(created_at desc);
+
+-- RLS for new tables
+alter table public.verification_requests enable row level security;
+alter table public.verification_documents enable row level security;
+alter table public.refund_requests enable row level security;
+alter table public.notifications enable row level security;
+alter table public.platform_settings enable row level security;
+alter table public.admin_audit_logs enable row level security;
+
+-- Verification: owner read/write; admin read all
+drop policy if exists "verification self rw" on public.verification_requests;
+create policy "verification self rw" on public.verification_requests for all
+  using (user_id = auth.uid() or public.has_role(auth.uid(),'admin'))
+  with check (user_id = auth.uid() or public.has_role(auth.uid(),'admin'));
+
+drop policy if exists "verification docs self rw" on public.verification_documents;
+create policy "verification docs self rw" on public.verification_documents for all
+  using (exists(select 1 from public.verification_requests v where v.id = verification_request_id and (v.user_id = auth.uid() or public.has_role(auth.uid(),'admin'))))
+  with check (exists(select 1 from public.verification_requests v where v.id = verification_request_id and (v.user_id = auth.uid() or public.has_role(auth.uid(),'admin'))));
+
+-- Refunds: requester read own; admin all
+drop policy if exists "refunds requester read" on public.refund_requests;
+create policy "refunds requester read" on public.refund_requests for select
+  using (requested_by = auth.uid() or public.has_role(auth.uid(),'admin'));
+drop policy if exists "refunds requester insert" on public.refund_requests;
+create policy "refunds requester insert" on public.refund_requests for insert
+  with check (requested_by = auth.uid());
+drop policy if exists "refunds admin update" on public.refund_requests;
+create policy "refunds admin update" on public.refund_requests for update
+  using (public.has_role(auth.uid(),'admin'));
+
+-- Notifications: owner only
+drop policy if exists "notifications self read" on public.notifications;
+create policy "notifications self read" on public.notifications for select using (user_id = auth.uid());
+drop policy if exists "notifications self update" on public.notifications;
+create policy "notifications self update" on public.notifications for update using (user_id = auth.uid());
+
+-- Platform settings: public read, admin write
+drop policy if exists "settings public read" on public.platform_settings;
+create policy "settings public read" on public.platform_settings for select using (true);
+drop policy if exists "settings admin write" on public.platform_settings;
+create policy "settings admin write" on public.platform_settings for update using (public.has_role(auth.uid(),'admin'));
+
+-- Audit log: admin only
+drop policy if exists "audit admin read" on public.admin_audit_logs;
+create policy "audit admin read" on public.admin_audit_logs for select using (public.has_role(auth.uid(),'admin'));
+
+-- Grants
+grant select, insert, update on public.verification_requests to authenticated;
+grant all on public.verification_requests to service_role;
+grant select, insert, update on public.verification_documents to authenticated;
+grant all on public.verification_documents to service_role;
+grant select, insert on public.refund_requests to authenticated;
+grant all on public.refund_requests to service_role;
+grant select, update on public.notifications to authenticated;
+grant all on public.notifications to service_role;
+grant select on public.platform_settings to anon, authenticated;
+grant all on public.platform_settings to service_role;
+grant select on public.admin_audit_logs to authenticated;
+grant all on public.admin_audit_logs to service_role;
+
+-- Private storage bucket for verification documents
+insert into storage.buckets (id, name, public) values ('verification-documents','verification-documents', false)
+on conflict (id) do nothing;
+
+drop policy if exists "verif docs owner read" on storage.objects;
+create policy "verif docs owner read" on storage.objects for select
+  using (bucket_id = 'verification-documents' and (auth.uid()::text = (storage.foldername(name))[1] or public.has_role(auth.uid(),'admin')));
+drop policy if exists "verif docs owner write" on storage.objects;
+create policy "verif docs owner write" on storage.objects for insert
+  with check (bucket_id = 'verification-documents' and auth.uid()::text = (storage.foldername(name))[1]);

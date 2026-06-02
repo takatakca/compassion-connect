@@ -1,0 +1,72 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { supabaseAdmin } from "./supabase-admin.server";
+import { getAuthedUser, requireAdmin } from "./auth.server";
+
+export const requestRefund = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({
+      donation_id: z.string().uuid(),
+      reason: z.string().trim().min(1).max(2000),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const user = await getAuthedUser();
+    if (!user || !supabaseAdmin) return { ok: false as const, error: "Unauthorized" };
+    const { data: d } = await supabaseAdmin.from("donations")
+      .select("id,campaign_id,donor_user_id,donor_email").eq("id", data.donation_id).maybeSingle();
+    if (!d) return { ok: false as const, error: "Donation not found" };
+    const { error } = await supabaseAdmin.from("refund_requests").insert({
+      donation_id: data.donation_id,
+      campaign_id: d.campaign_id,
+      requested_by: user.id,
+      reason: data.reason,
+      status: "pending",
+    });
+    if (error) return { ok: false as const, error: error.message };
+    return { ok: true as const };
+  });
+
+export const listRefundRequests = createServerFn({ method: "POST" }).handler(async () => {
+  const guard = await requireAdmin();
+  if (!guard.ok) return { rows: [] as any[], error: guard.error };
+  if (!supabaseAdmin) return { rows: [] as any[] };
+  const { data } = await supabaseAdmin.from("refund_requests")
+    .select("*").order("created_at", { ascending: false }).limit(500);
+  return { rows: data ?? [] };
+});
+
+export const updateRefundRequest = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({
+      id: z.string().uuid(),
+      status: z.enum(["pending", "approved", "rejected", "processed"]),
+      admin_notes: z.string().max(2000).optional().default(""),
+      stripe_refund_id: z.string().max(200).optional().default(""),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const guard = await requireAdmin();
+    if (!guard.ok) return { ok: false as const, error: guard.error };
+    if (!supabaseAdmin) return { ok: false as const, error: "Not configured" };
+    const { error } = await supabaseAdmin.from("refund_requests").update({
+      status: data.status, admin_notes: data.admin_notes,
+      stripe_refund_id: data.stripe_refund_id || null,
+      updated_at: new Date().toISOString(),
+    }).eq("id", data.id);
+    if (error) return { ok: false as const, error: error.message };
+    // If processed, mark donation refunded (Stripe call remains a placeholder for now)
+    if (data.status === "processed") {
+      const { data: r } = await supabaseAdmin.from("refund_requests").select("donation_id").eq("id", data.id).maybeSingle();
+      if (r?.donation_id) {
+        await supabaseAdmin.from("donations").update({
+          payment_status: "refunded", refund_status: "processed", refunded_at: new Date().toISOString(),
+        }).eq("id", r.donation_id);
+      }
+    }
+    await supabaseAdmin.from("admin_audit_logs").insert({
+      admin_user_id: guard.user.id, action: "refund.update",
+      target_type: "refund_request", target_id: data.id, metadata: { status: data.status },
+    });
+    return { ok: true as const };
+  });
