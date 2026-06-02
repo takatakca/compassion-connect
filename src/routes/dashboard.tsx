@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
-import { LayoutDashboard, Heart, Banknote, Wallet } from "lucide-react";
+import { LayoutDashboard, Heart, Banknote, Wallet, BadgeCheck, Bell } from "lucide-react";
 import { AuthGate } from "@/components/AuthGate";
 
 export const Route = createFileRoute("/dashboard")({
@@ -13,6 +13,8 @@ function DashboardLayout() {
     { to: "/dashboard/campaigns", label: "My fundraisers", icon: Heart },
     { to: "/dashboard/donations", label: "Donations", icon: Banknote },
     { to: "/dashboard/withdrawals", label: "Withdrawals", icon: Wallet },
+    { to: "/dashboard/verification", label: "Verification", icon: BadgeCheck },
+    { to: "/dashboard/notifications", label: "Notifications", icon: Bell },
   ] as const;
   return (
     <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 lg:grid-cols-[220px_1fr]">

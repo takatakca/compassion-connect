@@ -13,11 +13,16 @@ import { Route as TrustSafetyRouteImport } from './routes/trust-safety'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as StartRouteImport } from './routes/start'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as FundraisingTipsRouteImport } from './routes/fundraising-tips'
+import { Route as DonorProtectionRouteImport } from './routes/donor-protection'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as CommunityGuidelinesRouteImport } from './routes/community-guidelines'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -29,9 +34,13 @@ import { Route as FundraiserIdRouteImport } from './routes/fundraiser.$id'
 import { Route as DonationSuccessRouteImport } from './routes/donation.success'
 import { Route as DonationCancelRouteImport } from './routes/donation.cancel'
 import { Route as DashboardWithdrawalsRouteImport } from './routes/dashboard.withdrawals'
+import { Route as DashboardVerificationRouteImport } from './routes/dashboard.verification'
+import { Route as DashboardNotificationsRouteImport } from './routes/dashboard.notifications'
 import { Route as DashboardDonationsRouteImport } from './routes/dashboard.donations'
 import { Route as AdminWithdrawalsRouteImport } from './routes/admin.withdrawals'
+import { Route as AdminVerificationsRouteImport } from './routes/admin.verifications'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminDonationsRouteImport } from './routes/admin.donations'
 import { Route as AdminCampaignsRouteImport } from './routes/admin.campaigns'
@@ -60,9 +69,19 @@ const SignupRoute = SignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -80,9 +99,24 @@ const HelpRoute = HelpRouteImport.update({
   path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FundraisingTipsRoute = FundraisingTipsRouteImport.update({
+  id: '/fundraising-tips',
+  path: '/fundraising-tips',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DonorProtectionRoute = DonorProtectionRouteImport.update({
+  id: '/donor-protection',
+  path: '/donor-protection',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityGuidelinesRoute = CommunityGuidelinesRouteImport.update({
+  id: '/community-guidelines',
+  path: '/community-guidelines',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoriesRoute = CategoriesRouteImport.update({
@@ -140,6 +174,16 @@ const DashboardWithdrawalsRoute = DashboardWithdrawalsRouteImport.update({
   path: '/withdrawals',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardVerificationRoute = DashboardVerificationRouteImport.update({
+  id: '/verification',
+  path: '/verification',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardNotificationsRoute = DashboardNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardDonationsRoute = DashboardDonationsRouteImport.update({
   id: '/donations',
   path: '/donations',
@@ -150,9 +194,19 @@ const AdminWithdrawalsRoute = AdminWithdrawalsRouteImport.update({
   path: '/withdrawals',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminVerificationsRoute = AdminVerificationsRouteImport.update({
+  id: '/verifications',
+  path: '/verifications',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminReportsRoute = AdminReportsRouteImport.update({
@@ -199,11 +253,16 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/browse': typeof BrowseRoute
   '/categories': typeof CategoriesRoute
+  '/community-guidelines': typeof CommunityGuidelinesRoute
   '/dashboard': typeof DashboardRouteWithChildren
+  '/donor-protection': typeof DonorProtectionRoute
+  '/fundraising-tips': typeof FundraisingTipsRoute
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/signup': typeof SignupRoute
   '/start': typeof StartRoute
   '/terms': typeof TermsRoute
@@ -211,9 +270,13 @@ export interface FileRoutesByFullPath {
   '/admin/campaigns': typeof AdminCampaignsRoute
   '/admin/donations': typeof AdminDonationsRoute
   '/admin/reports': typeof AdminReportsRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/verifications': typeof AdminVerificationsRoute
   '/admin/withdrawals': typeof AdminWithdrawalsRoute
   '/dashboard/donations': typeof DashboardDonationsRoute
+  '/dashboard/notifications': typeof DashboardNotificationsRoute
+  '/dashboard/verification': typeof DashboardVerificationRoute
   '/dashboard/withdrawals': typeof DashboardWithdrawalsRoute
   '/donation/cancel': typeof DonationCancelRoute
   '/donation/success': typeof DonationSuccessRoute
@@ -230,10 +293,15 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/browse': typeof BrowseRoute
   '/categories': typeof CategoriesRoute
+  '/community-guidelines': typeof CommunityGuidelinesRoute
+  '/donor-protection': typeof DonorProtectionRoute
+  '/fundraising-tips': typeof FundraisingTipsRoute
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/signup': typeof SignupRoute
   '/start': typeof StartRoute
   '/terms': typeof TermsRoute
@@ -241,9 +309,13 @@ export interface FileRoutesByTo {
   '/admin/campaigns': typeof AdminCampaignsRoute
   '/admin/donations': typeof AdminDonationsRoute
   '/admin/reports': typeof AdminReportsRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/verifications': typeof AdminVerificationsRoute
   '/admin/withdrawals': typeof AdminWithdrawalsRoute
   '/dashboard/donations': typeof DashboardDonationsRoute
+  '/dashboard/notifications': typeof DashboardNotificationsRoute
+  '/dashboard/verification': typeof DashboardVerificationRoute
   '/dashboard/withdrawals': typeof DashboardWithdrawalsRoute
   '/donation/cancel': typeof DonationCancelRoute
   '/donation/success': typeof DonationSuccessRoute
@@ -262,11 +334,16 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/browse': typeof BrowseRoute
   '/categories': typeof CategoriesRoute
+  '/community-guidelines': typeof CommunityGuidelinesRoute
   '/dashboard': typeof DashboardRouteWithChildren
+  '/donor-protection': typeof DonorProtectionRoute
+  '/fundraising-tips': typeof FundraisingTipsRoute
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
+  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/signup': typeof SignupRoute
   '/start': typeof StartRoute
   '/terms': typeof TermsRoute
@@ -274,9 +351,13 @@ export interface FileRoutesById {
   '/admin/campaigns': typeof AdminCampaignsRoute
   '/admin/donations': typeof AdminDonationsRoute
   '/admin/reports': typeof AdminReportsRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/verifications': typeof AdminVerificationsRoute
   '/admin/withdrawals': typeof AdminWithdrawalsRoute
   '/dashboard/donations': typeof DashboardDonationsRoute
+  '/dashboard/notifications': typeof DashboardNotificationsRoute
+  '/dashboard/verification': typeof DashboardVerificationRoute
   '/dashboard/withdrawals': typeof DashboardWithdrawalsRoute
   '/donation/cancel': typeof DonationCancelRoute
   '/donation/success': typeof DonationSuccessRoute
@@ -296,11 +377,16 @@ export interface FileRouteTypes {
     | '/admin'
     | '/browse'
     | '/categories'
+    | '/community-guidelines'
     | '/dashboard'
+    | '/donor-protection'
+    | '/fundraising-tips'
     | '/help'
     | '/how-it-works'
     | '/login'
+    | '/pricing'
     | '/privacy'
+    | '/refund-policy'
     | '/signup'
     | '/start'
     | '/terms'
@@ -308,9 +394,13 @@ export interface FileRouteTypes {
     | '/admin/campaigns'
     | '/admin/donations'
     | '/admin/reports'
+    | '/admin/settings'
     | '/admin/users'
+    | '/admin/verifications'
     | '/admin/withdrawals'
     | '/dashboard/donations'
+    | '/dashboard/notifications'
+    | '/dashboard/verification'
     | '/dashboard/withdrawals'
     | '/donation/cancel'
     | '/donation/success'
@@ -327,10 +417,15 @@ export interface FileRouteTypes {
     | '/about'
     | '/browse'
     | '/categories'
+    | '/community-guidelines'
+    | '/donor-protection'
+    | '/fundraising-tips'
     | '/help'
     | '/how-it-works'
     | '/login'
+    | '/pricing'
     | '/privacy'
+    | '/refund-policy'
     | '/signup'
     | '/start'
     | '/terms'
@@ -338,9 +433,13 @@ export interface FileRouteTypes {
     | '/admin/campaigns'
     | '/admin/donations'
     | '/admin/reports'
+    | '/admin/settings'
     | '/admin/users'
+    | '/admin/verifications'
     | '/admin/withdrawals'
     | '/dashboard/donations'
+    | '/dashboard/notifications'
+    | '/dashboard/verification'
     | '/dashboard/withdrawals'
     | '/donation/cancel'
     | '/donation/success'
@@ -358,11 +457,16 @@ export interface FileRouteTypes {
     | '/admin'
     | '/browse'
     | '/categories'
+    | '/community-guidelines'
     | '/dashboard'
+    | '/donor-protection'
+    | '/fundraising-tips'
     | '/help'
     | '/how-it-works'
     | '/login'
+    | '/pricing'
     | '/privacy'
+    | '/refund-policy'
     | '/signup'
     | '/start'
     | '/terms'
@@ -370,9 +474,13 @@ export interface FileRouteTypes {
     | '/admin/campaigns'
     | '/admin/donations'
     | '/admin/reports'
+    | '/admin/settings'
     | '/admin/users'
+    | '/admin/verifications'
     | '/admin/withdrawals'
     | '/dashboard/donations'
+    | '/dashboard/notifications'
+    | '/dashboard/verification'
     | '/dashboard/withdrawals'
     | '/donation/cancel'
     | '/donation/success'
@@ -391,11 +499,16 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   BrowseRoute: typeof BrowseRoute
   CategoriesRoute: typeof CategoriesRoute
+  CommunityGuidelinesRoute: typeof CommunityGuidelinesRoute
   DashboardRoute: typeof DashboardRouteWithChildren
+  DonorProtectionRoute: typeof DonorProtectionRoute
+  FundraisingTipsRoute: typeof FundraisingTipsRoute
   HelpRoute: typeof HelpRoute
   HowItWorksRoute: typeof HowItWorksRoute
   LoginRoute: typeof LoginRoute
+  PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
+  RefundPolicyRoute: typeof RefundPolicyRoute
   SignupRoute: typeof SignupRoute
   StartRoute: typeof StartRoute
   TermsRoute: typeof TermsRoute
@@ -436,11 +549,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -464,11 +591,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fundraising-tips': {
+      id: '/fundraising-tips'
+      path: '/fundraising-tips'
+      fullPath: '/fundraising-tips'
+      preLoaderRoute: typeof FundraisingTipsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/donor-protection': {
+      id: '/donor-protection'
+      path: '/donor-protection'
+      fullPath: '/donor-protection'
+      preLoaderRoute: typeof DonorProtectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community-guidelines': {
+      id: '/community-guidelines'
+      path: '/community-guidelines'
+      fullPath: '/community-guidelines'
+      preLoaderRoute: typeof CommunityGuidelinesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/categories': {
@@ -548,6 +696,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardWithdrawalsRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/verification': {
+      id: '/dashboard/verification'
+      path: '/verification'
+      fullPath: '/dashboard/verification'
+      preLoaderRoute: typeof DashboardVerificationRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/notifications': {
+      id: '/dashboard/notifications'
+      path: '/notifications'
+      fullPath: '/dashboard/notifications'
+      preLoaderRoute: typeof DashboardNotificationsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/donations': {
       id: '/dashboard/donations'
       path: '/donations'
@@ -562,11 +724,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminWithdrawalsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/verifications': {
+      id: '/admin/verifications'
+      path: '/verifications'
+      fullPath: '/admin/verifications'
+      preLoaderRoute: typeof AdminVerificationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/users': {
       id: '/admin/users'
       path: '/users'
       fullPath: '/admin/users'
       preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/reports': {
@@ -625,7 +801,9 @@ interface AdminRouteChildren {
   AdminCampaignsRoute: typeof AdminCampaignsRoute
   AdminDonationsRoute: typeof AdminDonationsRoute
   AdminReportsRoute: typeof AdminReportsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
   AdminUsersRoute: typeof AdminUsersRoute
+  AdminVerificationsRoute: typeof AdminVerificationsRoute
   AdminWithdrawalsRoute: typeof AdminWithdrawalsRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
@@ -634,7 +812,9 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCampaignsRoute: AdminCampaignsRoute,
   AdminDonationsRoute: AdminDonationsRoute,
   AdminReportsRoute: AdminReportsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
   AdminUsersRoute: AdminUsersRoute,
+  AdminVerificationsRoute: AdminVerificationsRoute,
   AdminWithdrawalsRoute: AdminWithdrawalsRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
@@ -643,6 +823,8 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface DashboardRouteChildren {
   DashboardDonationsRoute: typeof DashboardDonationsRoute
+  DashboardNotificationsRoute: typeof DashboardNotificationsRoute
+  DashboardVerificationRoute: typeof DashboardVerificationRoute
   DashboardWithdrawalsRoute: typeof DashboardWithdrawalsRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
   DashboardCampaignsIndexRoute: typeof DashboardCampaignsIndexRoute
@@ -652,6 +834,8 @@ interface DashboardRouteChildren {
 
 const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardDonationsRoute: DashboardDonationsRoute,
+  DashboardNotificationsRoute: DashboardNotificationsRoute,
+  DashboardVerificationRoute: DashboardVerificationRoute,
   DashboardWithdrawalsRoute: DashboardWithdrawalsRoute,
   DashboardIndexRoute: DashboardIndexRoute,
   DashboardCampaignsIndexRoute: DashboardCampaignsIndexRoute,
@@ -669,11 +853,16 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   BrowseRoute: BrowseRoute,
   CategoriesRoute: CategoriesRoute,
+  CommunityGuidelinesRoute: CommunityGuidelinesRoute,
   DashboardRoute: DashboardRouteWithChildren,
+  DonorProtectionRoute: DonorProtectionRoute,
+  FundraisingTipsRoute: FundraisingTipsRoute,
   HelpRoute: HelpRoute,
   HowItWorksRoute: HowItWorksRoute,
   LoginRoute: LoginRoute,
+  PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
+  RefundPolicyRoute: RefundPolicyRoute,
   SignupRoute: SignupRoute,
   StartRoute: StartRoute,
   TermsRoute: TermsRoute,
@@ -686,13 +875,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

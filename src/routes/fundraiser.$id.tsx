@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Heart, MapPin, Share2, Flag, Calendar } from "lucide-react";
+import { Heart, MapPin, Calendar } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
@@ -16,6 +16,9 @@ import { useAuth } from "@/hooks/use-auth";
 import type { Campaign, CampaignUpdate } from "@/lib/types";
 import { PLACEHOLDER_COVER } from "@/lib/types";
 import { supabaseConfigured } from "@/lib/supabase";
+import { ShareButtons } from "@/components/ShareButtons";
+import { ReportFundraiserModal } from "@/components/ReportFundraiserModal";
+import { VerificationBadges } from "@/components/VerificationBadges";
 
 export const Route = createFileRoute("/fundraiser/$id")({
   head: ({ params }) => ({
@@ -100,6 +103,20 @@ function CampaignDetail() {
             {c.organizer_name && <span>Organized by <strong className="text-foreground">{c.organizer_name}</strong></span>}
           </div>
 
+          <div className="mt-4">
+            <VerificationBadges pending />
+          </div>
+
+          {(c.beneficiary_name || c.organizer_relationship) && (
+            <div className="mt-4 rounded-lg border bg-muted/40 p-4 text-sm">
+              <div className="font-semibold">Beneficiary</div>
+              <div className="mt-1 text-muted-foreground">
+                {c.beneficiary_name && <>For <strong className="text-foreground">{c.beneficiary_name}</strong>. </>}
+                {c.organizer_relationship && <>Organizer is the beneficiary's <strong className="text-foreground">{c.organizer_relationship}</strong>.</>}
+              </div>
+            </div>
+          )}
+
           <article className="prose prose-slate mt-8 max-w-none whitespace-pre-line text-base leading-relaxed">
             {c.story}
           </article>
@@ -150,16 +167,20 @@ function CampaignDetail() {
             )}
           </Section>
 
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Button variant="outline" onClick={() => { navigator.clipboard?.writeText(window.location.href); toast.success("Link copied"); }}>
-              <Share2 className="h-4 w-4" /> Share
-            </Button>
-            <Button variant="ghost"><Flag className="h-4 w-4" /> Report fundraiser</Button>
-            {isOrganizer && (
-              <Button asChild variant="outline">
-                <Link to="/dashboard/campaigns/$id/edit" params={{ id: c.id }}>Edit</Link>
-              </Button>
-            )}
+          <div className="mt-10 space-y-3">
+            <div className="text-sm font-semibold">Share this fundraiser</div>
+            <ShareButtons
+              url={typeof window !== "undefined" ? window.location.href : `/fundraiser/${c.id}`}
+              title={c.title}
+            />
+            <div className="flex flex-wrap gap-2 pt-2">
+              <ReportFundraiserModal campaignId={c.id} />
+              {isOrganizer && (
+                <Button asChild variant="outline" size="sm">
+                  <Link to="/dashboard/campaigns/$id/edit" params={{ id: c.id }}>Edit fundraiser</Link>
+                </Button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -209,6 +230,7 @@ function DonateForm({ campaignId, onClose }: { campaignId: string; onClose: () =
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [anon, setAnon] = useState(false);
+  const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
@@ -216,6 +238,7 @@ function DonateForm({ campaignId, onClose }: { campaignId: string; onClose: () =
     const amt = Number(amount);
     if (!(amt >= 1)) { toast.error("Minimum donation is $1 CAD"); return; }
     if (!name.trim() || !email.trim()) { toast.error("Name and email are required"); return; }
+    if (!consent) { toast.error("Please accept the donation terms to continue"); return; }
     setBusy(true);
     try {
       const res = await checkout({
@@ -277,6 +300,14 @@ function DonateForm({ campaignId, onClose }: { campaignId: string; onClose: () =
       <label className="flex items-center gap-2 text-sm">
         <Checkbox checked={anon} onCheckedChange={(v) => setAnon(Boolean(v))} />
         Donate anonymously
+      </label>
+      <label className="flex items-start gap-2 rounded-md border bg-muted/40 p-3 text-xs">
+        <Checkbox checked={consent} onCheckedChange={(v) => setConsent(Boolean(v))} className="mt-0.5" />
+        <span>
+          I understand this is a donation, I agree to the{" "}
+          <Link to="/terms" className="text-primary underline">payment terms</Link> and{" "}
+          <Link to="/refund-policy" className="text-primary underline">refund policy</Link> — refunds are reviewed case by case.
+        </span>
       </label>
       <Button type="submit" className="w-full" size="lg" disabled={busy}>
         {busy ? "Redirecting…" : `Donate ${cad((Number(amount) || 0) + (Number(tip) || 0))}`}
