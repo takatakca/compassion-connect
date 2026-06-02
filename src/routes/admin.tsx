@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
-import { Shield, Heart, Banknote, Flag, Users } from "lucide-react";
+import { Shield, Heart, Banknote, Flag, Users, BadgeCheck, Settings } from "lucide-react";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { useAuth } from "@/hooks/use-auth";
 import { supabaseConfigured } from "@/lib/supabase";
@@ -13,7 +13,6 @@ function AdminLayout() {
   const { user, loading: authLoading } = useAuth();
   const { isAdmin, loading: roleLoading } = useIsAdmin();
 
-  // Allow viewing in preview mode (no Supabase) so the UI can be seen; server fns will reject anyway.
   if (supabaseConfigured) {
     if (authLoading || roleLoading) {
       return <div className="mx-auto max-w-2xl px-4 py-20 text-center text-muted-foreground">Checking permissions…</div>;
@@ -42,8 +41,10 @@ function AdminLayout() {
     { to: "/admin/campaigns", label: "Campaigns", icon: Heart },
     { to: "/admin/donations", label: "Donations", icon: Banknote },
     { to: "/admin/withdrawals", label: "Withdrawals", icon: Banknote },
+    { to: "/admin/verifications", label: "Verifications", icon: BadgeCheck },
     { to: "/admin/reports", label: "Reports", icon: Flag },
     { to: "/admin/users", label: "Users", icon: Users },
+    { to: "/admin/settings", label: "Settings", icon: Settings },
   ] as const;
   return (
     <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 lg:grid-cols-[220px_1fr]">

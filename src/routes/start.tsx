@@ -34,6 +34,10 @@ interface FormData {
   organizer_relationship: string;
   beneficiary_name: string;
   cover_image_url: string;
+  consent_truthful: boolean;
+  consent_permission: boolean;
+  consent_verification: boolean;
+  consent_terms: boolean;
 }
 
 const empty: FormData = {
@@ -52,6 +56,10 @@ const empty: FormData = {
   organizer_relationship: "",
   beneficiary_name: "",
   cover_image_url: "",
+  consent_truthful: false,
+  consent_permission: false,
+  consent_verification: false,
+  consent_terms: false,
 };
 
 const DRAFT_KEY = "revers_draft_campaign";
@@ -97,6 +105,9 @@ function StartPage() {
     if (!data.organizer_name.trim()) return "Organizer name is required";
     if (!emailValid(data.organizer_email)) return "Valid organizer email is required";
     if (!data.story.trim()) return "Please tell your story";
+    if (!data.consent_truthful || !data.consent_permission || !data.consent_verification || !data.consent_terms) {
+      return "Please accept all four legal consent checkboxes in the Preview step";
+    }
     return null;
   }
 
