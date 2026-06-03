@@ -43,6 +43,7 @@ function AdminLayout() {
     { to: "/admin/withdrawals", label: "Withdrawals", icon: Banknote },
     { to: "/admin/verifications", label: "Verifications", icon: BadgeCheck },
     { to: "/admin/reports", label: "Reports", icon: Flag },
+    { to: "/admin/refunds", label: "Refunds", icon: Undo2 },
     { to: "/admin/users", label: "Users", icon: Users },
     { to: "/admin/settings", label: "Settings", icon: Settings },
   ] as const;
