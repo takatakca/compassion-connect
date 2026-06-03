@@ -314,6 +314,23 @@ function StartPage() {
               <div className="mt-1 text-xs text-muted-foreground">By {data.organizer_name || "—"} · {data.urgency}</div>
               <p className="mt-3 line-clamp-5 whitespace-pre-line text-muted-foreground">{data.story || "No story yet."}</p>
             </div>
+            <div className="space-y-3 rounded-md border bg-muted/30 p-4 text-sm">
+              <div className="font-semibold">Legal consent</div>
+              {[
+                ["consent_truthful", "All information I've provided is truthful and accurate."],
+                ["consent_permission", "I have permission from the beneficiary (or am the beneficiary)."],
+                ["consent_verification", "I agree to identity and beneficiary verification if requested."],
+                ["consent_terms", "I agree to the Terms, Refund Policy, and Community Guidelines."],
+              ].map(([key, label]) => (
+                <label key={key} className="flex items-start gap-2">
+                  <Checkbox
+                    checked={(data as any)[key]}
+                    onCheckedChange={(v) => set(key as keyof typeof data, Boolean(v) as any)}
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
           </div>
         )}
       </div>
