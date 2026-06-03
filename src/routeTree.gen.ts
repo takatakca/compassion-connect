@@ -42,6 +42,7 @@ import { Route as AdminVerificationsRouteImport } from './routes/admin.verificat
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
+import { Route as AdminRefundsRouteImport } from './routes/admin.refunds'
 import { Route as AdminDonationsRouteImport } from './routes/admin.donations'
 import { Route as AdminCampaignsRouteImport } from './routes/admin.campaigns'
 import { Route as DashboardCampaignsIndexRouteImport } from './routes/dashboard.campaigns.index'
@@ -214,6 +215,11 @@ const AdminReportsRoute = AdminReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminRefundsRoute = AdminRefundsRouteImport.update({
+  id: '/refunds',
+  path: '/refunds',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminDonationsRoute = AdminDonationsRouteImport.update({
   id: '/donations',
   path: '/donations',
@@ -269,6 +275,7 @@ export interface FileRoutesByFullPath {
   '/trust-safety': typeof TrustSafetyRoute
   '/admin/campaigns': typeof AdminCampaignsRoute
   '/admin/donations': typeof AdminDonationsRoute
+  '/admin/refunds': typeof AdminRefundsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -308,6 +315,7 @@ export interface FileRoutesByTo {
   '/trust-safety': typeof TrustSafetyRoute
   '/admin/campaigns': typeof AdminCampaignsRoute
   '/admin/donations': typeof AdminDonationsRoute
+  '/admin/refunds': typeof AdminRefundsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -350,6 +358,7 @@ export interface FileRoutesById {
   '/trust-safety': typeof TrustSafetyRoute
   '/admin/campaigns': typeof AdminCampaignsRoute
   '/admin/donations': typeof AdminDonationsRoute
+  '/admin/refunds': typeof AdminRefundsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -393,6 +402,7 @@ export interface FileRouteTypes {
     | '/trust-safety'
     | '/admin/campaigns'
     | '/admin/donations'
+    | '/admin/refunds'
     | '/admin/reports'
     | '/admin/settings'
     | '/admin/users'
@@ -432,6 +442,7 @@ export interface FileRouteTypes {
     | '/trust-safety'
     | '/admin/campaigns'
     | '/admin/donations'
+    | '/admin/refunds'
     | '/admin/reports'
     | '/admin/settings'
     | '/admin/users'
@@ -473,6 +484,7 @@ export interface FileRouteTypes {
     | '/trust-safety'
     | '/admin/campaigns'
     | '/admin/donations'
+    | '/admin/refunds'
     | '/admin/reports'
     | '/admin/settings'
     | '/admin/users'
@@ -752,6 +764,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminReportsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/refunds': {
+      id: '/admin/refunds'
+      path: '/refunds'
+      fullPath: '/admin/refunds'
+      preLoaderRoute: typeof AdminRefundsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/donations': {
       id: '/admin/donations'
       path: '/donations'
@@ -800,6 +819,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteChildren {
   AdminCampaignsRoute: typeof AdminCampaignsRoute
   AdminDonationsRoute: typeof AdminDonationsRoute
+  AdminRefundsRoute: typeof AdminRefundsRoute
   AdminReportsRoute: typeof AdminReportsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminUsersRoute: typeof AdminUsersRoute
@@ -811,6 +831,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminCampaignsRoute: AdminCampaignsRoute,
   AdminDonationsRoute: AdminDonationsRoute,
+  AdminRefundsRoute: AdminRefundsRoute,
   AdminReportsRoute: AdminReportsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminUsersRoute: AdminUsersRoute,
