@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
-import { Shield, Heart, Banknote, Flag, Users, BadgeCheck, Settings } from "lucide-react";
+import { Shield, Heart, Banknote, Flag, Users, BadgeCheck, Settings, Undo2 } from "lucide-react";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { useAuth } from "@/hooks/use-auth";
 import { supabaseConfigured } from "@/lib/supabase";
