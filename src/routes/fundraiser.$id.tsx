@@ -18,7 +18,8 @@ import { PLACEHOLDER_COVER } from "@/lib/types";
 import { supabaseConfigured } from "@/lib/supabase";
 import { ShareButtons } from "@/components/ShareButtons";
 import { ReportFundraiserModal } from "@/components/ReportFundraiserModal";
-import { VerificationBadges } from "@/components/VerificationBadges";
+import { VerificationBadges, type CampaignVerificationStatus } from "@/components/VerificationBadges";
+import { getCampaignVerificationStatus } from "@/lib/verification.functions";
 
 export const Route = createFileRoute("/fundraiser/$id")({
   head: ({ params }) => ({
