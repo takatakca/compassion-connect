@@ -331,9 +331,17 @@ create table if not exists public.verification_documents (
   verification_request_id uuid not null references public.verification_requests(id) on delete cascade,
   document_type text,
   file_url text,
+  file_path text,
+  file_name text,
+  file_size integer,
+  mime_type text,
   status text default 'pending',
   created_at timestamptz default now()
 );
+alter table public.verification_documents add column if not exists file_path text;
+alter table public.verification_documents add column if not exists file_name text;
+alter table public.verification_documents add column if not exists file_size integer;
+alter table public.verification_documents add column if not exists mime_type text;
 
 -- Refund requests
 create table if not exists public.refund_requests (

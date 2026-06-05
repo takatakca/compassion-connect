@@ -80,7 +80,6 @@ export const updateVerification = createServerFn({ method: "POST" })
       reviewed_by: guard.user.id, updated_at: new Date().toISOString(),
     }).eq("id", data.id);
     if (error) return { ok: false as const, error: error.message };
-    // Mirror to profile.verified on approved identity
     if (data.status === "approved") {
       const { data: v } = await supabaseAdmin.from("verification_requests")
         .select("user_id,type").eq("id", data.id).maybeSingle();
@@ -93,4 +92,101 @@ export const updateVerification = createServerFn({ method: "POST" })
       target_type: "verification_request", target_id: data.id, metadata: { status: data.status },
     });
     return { ok: true as const };
+  });
+
+// Record a verification document AFTER the file was uploaded by the browser
+// client to the private 'verification-documents' bucket. The path must be
+// scoped to the authenticated user's id.
+export const recordVerificationDocument = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({
+      verification_request_id: z.string().uuid(),
+      file_path: z.string().min(1).max(500),
+      file_name: z.string().min(1).max(255),
+      file_size: z.number().int().min(1).max(10 * 1024 * 1024),
+      mime_type: z.string().min(1).max(120),
+      document_type: z.string().max(80).optional().default(""),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const user = await getAuthedUser();
+    if (!user || !supabaseAdmin) return { ok: false as const, error: "Unauthorized" };
+    const { data: v } = await supabaseAdmin.from("verification_requests")
+      .select("id,user_id").eq("id", data.verification_request_id).maybeSingle();
+    if (!v || v.user_id !== user.id) return { ok: false as const, error: "Forbidden" };
+    if (!data.file_path.startsWith(`${user.id}/`)) return { ok: false as const, error: "Invalid file path" };
+    const { error } = await supabaseAdmin.from("verification_documents").insert({
+      verification_request_id: data.verification_request_id,
+      file_path: data.file_path,
+      file_name: data.file_name,
+      file_size: data.file_size,
+      mime_type: data.mime_type,
+      document_type: data.document_type || null,
+      status: "pending",
+    });
+    if (error) return { ok: false as const, error: error.message };
+    return { ok: true as const };
+  });
+
+export const listMyVerificationDocuments = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({ verification_request_id: z.string().uuid() }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const user = await getAuthedUser();
+    if (!user || !supabaseAdmin) return { rows: [] as any[] };
+    const { data: v } = await supabaseAdmin.from("verification_requests")
+      .select("id,user_id").eq("id", data.verification_request_id).maybeSingle();
+    if (!v || v.user_id !== user.id) return { rows: [] as any[] };
+    const { data: rows } = await supabaseAdmin.from("verification_documents")
+      .select("id,file_name,file_size,mime_type,document_type,status,created_at")
+      .eq("verification_request_id", data.verification_request_id)
+      .order("created_at", { ascending: false });
+    return { rows: rows ?? [] };
+  });
+
+// Public-safe verification status for a campaign. Returns only approval state,
+// never document URLs.
+export const getCampaignVerificationStatus = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({ campaign_id: z.string().uuid() }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const empty = {
+      organizer_identity: null as null | "approved" | "pending" | "rejected",
+      beneficiary: null as null | "approved" | "pending" | "rejected",
+      nonprofit: null as null | "approved" | "pending" | "rejected",
+      business: null as null | "approved" | "pending" | "rejected",
+    };
+    if (!supabaseAdmin) return { status: empty };
+    const { data: c } = await supabaseAdmin.from("campaigns")
+      .select("organizer_id").eq("id", data.campaign_id).maybeSingle();
+    if (!c?.organizer_id) return { status: empty };
+
+    const pick = (rows: { status: string }[] | null) => {
+      if (!rows || rows.length === 0) return null;
+      if (rows.some((r) => r.status === "approved")) return "approved" as const;
+      if (rows.some((r) => r.status === "pending" || r.status === "needs_more_info")) return "pending" as const;
+      if (rows.some((r) => r.status === "rejected")) return "rejected" as const;
+      return null;
+    };
+
+    const [identity, beneficiary, nonprofit, business] = await Promise.all([
+      supabaseAdmin.from("verification_requests").select("status")
+        .eq("user_id", c.organizer_id).eq("type", "identity"),
+      supabaseAdmin.from("verification_requests").select("status")
+        .eq("campaign_id", data.campaign_id).eq("type", "beneficiary"),
+      supabaseAdmin.from("verification_requests").select("status")
+        .eq("campaign_id", data.campaign_id).eq("type", "nonprofit"),
+      supabaseAdmin.from("verification_requests").select("status")
+        .eq("campaign_id", data.campaign_id).eq("type", "business"),
+    ]);
+    return {
+      status: {
+        organizer_identity: pick(identity.data),
+        beneficiary: pick(beneficiary.data),
+        nonprofit: pick(nonprofit.data),
+        business: pick(business.data),
+      },
+    };
   });

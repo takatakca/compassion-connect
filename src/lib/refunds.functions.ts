@@ -16,6 +16,10 @@ export const requestRefund = createServerFn({ method: "POST" })
     const { data: d } = await supabaseAdmin.from("donations")
       .select("id,campaign_id,donor_user_id,donor_email").eq("id", data.donation_id).maybeSingle();
     if (!d) return { ok: false as const, error: "Donation not found" };
+    const { data: existing } = await supabaseAdmin.from("refund_requests")
+      .select("id,status").eq("donation_id", data.donation_id)
+      .in("status", ["pending", "approved"]).maybeSingle();
+    if (existing) return { ok: false as const, error: "A refund request is already open for this donation" };
     const { error } = await supabaseAdmin.from("refund_requests").insert({
       donation_id: data.donation_id,
       campaign_id: d.campaign_id,
@@ -25,6 +29,60 @@ export const requestRefund = createServerFn({ method: "POST" })
     });
     if (error) return { ok: false as const, error: error.message };
     return { ok: true as const };
+  });
+
+export const adminCreateRefundRequest = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({
+      donation_id: z.string().uuid(),
+      reason: z.string().trim().min(1).max(2000),
+      admin_notes: z.string().trim().max(2000).optional().default(""),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const guard = await requireAdmin();
+    if (!guard.ok) return { ok: false as const, error: guard.error };
+    if (!supabaseAdmin) return { ok: false as const, error: "Server not configured" };
+    const { data: d } = await supabaseAdmin.from("donations")
+      .select("id,campaign_id,payment_status").eq("id", data.donation_id).maybeSingle();
+    if (!d) return { ok: false as const, error: "Donation not found" };
+    if (d.payment_status === "refunded") return { ok: false as const, error: "Donation already refunded" };
+    const { data: existing } = await supabaseAdmin.from("refund_requests")
+      .select("id,status").eq("donation_id", data.donation_id)
+      .in("status", ["pending", "approved"]).maybeSingle();
+    if (existing) return { ok: false as const, error: "A refund request is already open for this donation" };
+    const { data: row, error } = await supabaseAdmin.from("refund_requests").insert({
+      donation_id: data.donation_id,
+      campaign_id: d.campaign_id,
+      requested_by: guard.user.id,
+      reason: data.reason,
+      admin_notes: data.admin_notes,
+      status: "pending",
+    }).select("id").single();
+    if (error) return { ok: false as const, error: error.message };
+    await supabaseAdmin.from("admin_audit_logs").insert({
+      admin_user_id: guard.user.id, action: "refund.create",
+      target_type: "donation", target_id: data.donation_id, metadata: { refund_request_id: row.id },
+    });
+    return { ok: true as const, id: row.id };
+  });
+
+export const getRefundStatusesForDonations = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({ donation_ids: z.array(z.string().uuid()).max(500) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const guard = await requireAdmin();
+    if (!guard.ok) return { map: {} as Record<string, { status: string; id: string }> };
+    if (!supabaseAdmin || data.donation_ids.length === 0) return { map: {} as Record<string, { status: string; id: string }> };
+    const { data: rows } = await supabaseAdmin.from("refund_requests")
+      .select("id,donation_id,status,created_at").in("donation_id", data.donation_ids)
+      .order("created_at", { ascending: false });
+    const map: Record<string, { status: string; id: string }> = {};
+    for (const r of rows ?? []) {
+      if (!map[r.donation_id]) map[r.donation_id] = { id: r.id, status: r.status };
+    }
+    return { map };
   });
 
 export const listRefundRequests = createServerFn({ method: "POST" }).handler(async () => {
@@ -55,7 +113,6 @@ export const updateRefundRequest = createServerFn({ method: "POST" })
       updated_at: new Date().toISOString(),
     }).eq("id", data.id);
     if (error) return { ok: false as const, error: error.message };
-    // If processed, mark donation refunded (Stripe call remains a placeholder for now)
     if (data.status === "processed") {
       const { data: r } = await supabaseAdmin.from("refund_requests").select("donation_id").eq("id", data.id).maybeSingle();
       if (r?.donation_id) {
