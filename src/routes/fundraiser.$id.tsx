@@ -37,8 +37,10 @@ function CampaignDetail() {
   const [donations, setDonations] = useState<any[]>([]);
   const [donationsTotal, setDonationsTotal] = useState(0);
   const [donationsLimit, setDonationsLimit] = useState(10);
+  const [verif, setVerif] = useState<CampaignVerificationStatus | undefined>(undefined);
 
   const fetchDonations = useServerFn(getCampaignDonations);
+  const fetchVerif = useServerFn(getCampaignVerificationStatus);
 
   useEffect(() => {
     setLoading(true);
@@ -53,6 +55,11 @@ function CampaignDetail() {
       .then((r) => { setDonations(r.donations); setDonationsTotal(r.total); })
       .catch(() => {});
   }, [id, donationsLimit, fetchDonations]);
+
+  useEffect(() => {
+    if (!supabaseConfigured) return;
+    fetchVerif({ data: { campaign_id: id } }).then((r) => setVerif(r.status)).catch(() => {});
+  }, [id, fetchVerif]);
 
   if (loading) return <div className="mx-auto max-w-2xl px-4 py-20 text-center text-muted-foreground">Loading…</div>;
 
@@ -105,7 +112,7 @@ function CampaignDetail() {
           </div>
 
           <div className="mt-4">
-            <VerificationBadges pending />
+            <VerificationBadges status={verif} />
           </div>
 
           {(c.beneficiary_name || c.organizer_relationship) && (
