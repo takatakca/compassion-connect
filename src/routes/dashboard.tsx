@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
-import { LayoutDashboard, Heart, Banknote, Wallet, BadgeCheck, Bell } from "lucide-react";
+import { LayoutDashboard, Heart, Banknote, Wallet, BadgeCheck, Bell, ShieldCheck, Lock } from "lucide-react";
 import { AuthGate } from "@/components/AuthGate";
 
 export const Route = createFileRoute("/dashboard")({
@@ -14,6 +14,8 @@ function DashboardLayout() {
     { to: "/dashboard/donations", label: "Donations", icon: Banknote },
     { to: "/dashboard/withdrawals", label: "Withdrawals", icon: Wallet },
     { to: "/dashboard/verification", label: "Verification", icon: BadgeCheck },
+    { to: "/dashboard/security", label: "Security", icon: ShieldCheck },
+    { to: "/dashboard/payout-security", label: "Payout security", icon: Lock },
     { to: "/dashboard/notifications", label: "Notifications", icon: Bell },
   ] as const;
   return (
