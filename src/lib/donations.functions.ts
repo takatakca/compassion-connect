@@ -24,14 +24,19 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
       return { ok: false as const, error: "Database is not configured on the server (SUPABASE_SERVICE_ROLE_KEY)." };
     }
 
-    // Validate campaign exists and is active
+    // Validate campaign exists and is active; also enforce honeypot/gates
     const { data: c, error } = await supabaseAdmin
       .from("campaigns")
-      .select("id,title,status,cover_image_url")
+      .select("id,title,status,cover_image_url,organizer_id")
       .eq("id", data.campaign_id)
       .maybeSingle();
     if (error || !c) return { ok: false as const, error: "Campaign not found." };
     if (c.status !== "active") return { ok: false as const, error: "This fundraiser is not accepting donations." };
+    if (data.amount < 1 || data.amount > 100000) return { ok: false as const, error: "Invalid amount." };
+    if (c.organizer_id) {
+      const { data: org } = await supabaseAdmin.from("profiles").select("suspended").eq("id", c.organizer_id).maybeSingle();
+      if (org?.suspended) return { ok: false as const, error: "This fundraiser is temporarily unavailable." };
+    }
 
     const lineItems: { price_data: any; quantity: number }[] = [
       {

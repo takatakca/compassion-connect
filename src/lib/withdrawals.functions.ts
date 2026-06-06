@@ -17,8 +17,26 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     // Authenticate caller and confirm they own the campaign
     const user = await getAuthedUser();
     if (!user || user.id !== data.organizer_id) return { ok: false as const, error: "Unauthorized" };
-    const { data: c } = await supabaseAdmin.from("campaigns").select("organizer_id").eq("id", data.campaign_id).maybeSingle();
+    const { data: c } = await supabaseAdmin.from("campaigns").select("organizer_id,status").eq("id", data.campaign_id).maybeSingle();
     if (!c || c.organizer_id !== data.organizer_id) return { ok: false as const, error: "Not your campaign." };
+    if (c.status === "suspended") return { ok: false as const, error: "Campaign is suspended." };
+
+    // Require approved identity + payout verification, and good standing
+    const { data: profile } = await supabaseAdmin.from("profiles").select("suspended,fraud_score").eq("id", data.organizer_id).maybeSingle();
+    if (profile?.suspended) return { ok: false as const, error: "Account suspended. Contact support." };
+    if (Number(profile?.fraud_score || 0) >= 60) return { ok: false as const, error: "Withdrawals locked pending risk review." };
+
+    const { data: verifs } = await supabaseAdmin.from("verification_requests")
+      .select("type,status").eq("user_id", data.organizer_id).eq("status", "approved");
+    const types = new Set((verifs ?? []).map((v: any) => v.type));
+    if (!types.has("identity")) return { ok: false as const, error: "Identity verification required before withdrawal." };
+    if (!types.has("payout")) return { ok: false as const, error: "Payout verification required before withdrawal." };
+
+    // No open critical reports or high-risk reviews on this campaign
+    const { data: openReviews } = await supabaseAdmin.from("risk_reviews")
+      .select("id").eq("target_type", "campaign").eq("target_id", data.campaign_id).eq("status", "open");
+    if ((openReviews ?? []).length > 0) return { ok: false as const, error: "Open risk review on this campaign." };
+
     // Use available balance (succeeded - refunded - already-paid withdrawals), not raw raised_amount
     const available = await calculateAvailableBalance(data.campaign_id);
     if (data.amount > available) {

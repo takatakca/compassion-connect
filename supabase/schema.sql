@@ -469,3 +469,56 @@ create policy "verif docs owner read" on storage.objects for select
 drop policy if exists "verif docs owner write" on storage.objects;
 create policy "verif docs owner write" on storage.objects for insert
   with check (bucket_id = 'verification-documents' and auth.uid()::text = (storage.foldername(name))[1]);
+
+-- ============================================================
+-- Phase 6 — Auth/Security/Fraud additions (idempotent)
+-- ============================================================
+
+alter table public.profiles add column if not exists phone_verified boolean default false;
+alter table public.profiles add column if not exists email_verified boolean default false;
+alter table public.profiles add column if not exists security_level text default 'basic';
+alter table public.profiles add column if not exists suspended boolean default false;
+alter table public.profiles add column if not exists fraud_score numeric default 0;
+alter table public.profiles add column if not exists last_login_at timestamptz;
+alter table public.profiles add column if not exists last_login_ip text;
+alter table public.profiles add column if not exists failed_login_count integer default 0;
+alter table public.profiles add column if not exists locked_until timestamptz;
+
+create table if not exists public.fraud_events (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
+  campaign_id uuid references public.campaigns(id) on delete set null,
+  donation_id uuid,
+  event_type text not null,
+  severity text not null default 'low',
+  score numeric not null default 0,
+  metadata jsonb default '{}'::jsonb,
+  reviewed boolean default false,
+  created_at timestamptz default now()
+);
+grant select on public.fraud_events to authenticated;
+grant all on public.fraud_events to service_role;
+alter table public.fraud_events enable row level security;
+do $$ begin
+  create policy "admins read fraud_events" on public.fraud_events
+    for select to authenticated using (public.has_role(auth.uid(),'admin'));
+exception when duplicate_object then null; end $$;
+
+create table if not exists public.risk_reviews (
+  id uuid primary key default gen_random_uuid(),
+  target_type text not null,
+  target_id uuid not null,
+  risk_score numeric default 0,
+  status text default 'open',
+  reason text,
+  admin_notes text,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+grant select on public.risk_reviews to authenticated;
+grant all on public.risk_reviews to service_role;
+alter table public.risk_reviews enable row level security;
+do $$ begin
+  create policy "admins read risk_reviews" on public.risk_reviews
+    for select to authenticated using (public.has_role(auth.uid(),'admin'));
+exception when duplicate_object then null; end $$;

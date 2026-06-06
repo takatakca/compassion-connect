@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
-import { Shield, Heart, Banknote, Flag, Users, BadgeCheck, Settings, Undo2 } from "lucide-react";
+import { Shield, Heart, Banknote, Flag, Users, BadgeCheck, Settings, Undo2, AlertOctagon } from "lucide-react";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { useAuth } from "@/hooks/use-auth";
 import { supabaseConfigured } from "@/lib/supabase";
@@ -44,6 +44,7 @@ function AdminLayout() {
     { to: "/admin/verifications", label: "Verifications", icon: BadgeCheck },
     { to: "/admin/reports", label: "Reports", icon: Flag },
     { to: "/admin/refunds", label: "Refunds", icon: Undo2 },
+    { to: "/admin/fraud", label: "Fraud", icon: AlertOctagon },
     { to: "/admin/users", label: "Users", icon: Users },
     { to: "/admin/settings", label: "Settings", icon: Settings },
   ] as const;
