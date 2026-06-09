@@ -119,6 +119,28 @@ async function handlePaymentFailed(pi: Stripe.PaymentIntent) {
   if (!supabaseAdmin) return;
   await supabaseAdmin.from("donations").update({ payment_status: "failed" })
     .eq("stripe_payment_intent_id", pi.id);
+  // Look up donation campaign for fraud event
+  const { data: d } = await supabaseAdmin.from("donations")
+    .select("campaign_id,id,donor_email").eq("stripe_payment_intent_id", pi.id).maybeSingle();
+  if (d) {
+    const { recordFraudEventInternal, openRiskReviewIfNeeded } = await import("@/lib/fraud.server");
+    await recordFraudEventInternal({
+      campaign_id: d.campaign_id, donation_id: d.id,
+      event_type: "payment.failed", score: 25,
+      metadata: { pi: pi.id, last_error: pi.last_payment_error?.code, email: d.donor_email },
+    });
+    // Repeated payment failures on same campaign → risk review
+    const since = new Date(Date.now() - 3600 * 1000).toISOString();
+    const { count } = await supabaseAdmin.from("donations")
+      .select("id", { count: "exact", head: true })
+      .eq("campaign_id", d.campaign_id).eq("payment_status", "failed").gte("created_at", since);
+    if ((count ?? 0) >= 5) {
+      await openRiskReviewIfNeeded({
+        target_type: "campaign", target_id: d.campaign_id,
+        risk_score: 70, reason: `Payment failure storm (${count} failures in last hour)`,
+      });
+    }
+  }
 }
 
 async function handleRefund(charge: Stripe.Charge) {
@@ -127,6 +149,16 @@ async function handleRefund(charge: Stripe.Charge) {
   if (!piId) return;
   await supabaseAdmin.from("donations").update({ payment_status: "refunded" })
     .eq("stripe_payment_intent_id", piId);
+  const { data: d } = await supabaseAdmin.from("donations")
+    .select("campaign_id,id,amount").eq("stripe_payment_intent_id", piId).maybeSingle();
+  if (d) {
+    const { recordFraudEventInternal } = await import("@/lib/fraud.server");
+    await recordFraudEventInternal({
+      campaign_id: d.campaign_id, donation_id: d.id,
+      event_type: "charge.refunded", score: 20,
+      metadata: { amount: d.amount, stripe_charge: charge.id },
+    });
+  }
   // Trigger recalc happens automatically via donations_recalc trigger.
 }
 
