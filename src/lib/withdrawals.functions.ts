@@ -2,6 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin, supabaseAdminConfigured } from "./supabase-admin.server";
 import { calculateAvailableBalance, getAuthedUser, requireAdmin } from "./auth.server";
+import {
+  recordFraudEventInternal, scoreWithdrawal,
+  hasOpenHighRisk, hasOpenRefund, hasUnresolvedSevereReports,
+  checkRateLimit, notifyUser,
+} from "./fraud.server";
 
 const RequestInput = z.object({
   campaign_id: z.string().uuid(),
@@ -14,17 +19,25 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => RequestInput.parse(d))
   .handler(async ({ data }) => {
     if (!supabaseAdminConfigured || !supabaseAdmin) return { ok: false as const, error: "Server not configured." };
-    // Authenticate caller and confirm they own the campaign
     const user = await getAuthedUser();
     if (!user || user.id !== data.organizer_id) return { ok: false as const, error: "Unauthorized" };
+
+    // Rate limit: 5 withdrawal requests per organizer per hour
+    const rl = await checkRateLimit(data.organizer_id, "withdrawal.request", 5, 3600);
+    if (!rl.ok) return { ok: false as const, error: "Too many withdrawal attempts. Please wait." };
+
     const { data: c } = await supabaseAdmin.from("campaigns").select("organizer_id,status").eq("id", data.campaign_id).maybeSingle();
     if (!c || c.organizer_id !== data.organizer_id) return { ok: false as const, error: "Not your campaign." };
     if (c.status === "suspended") return { ok: false as const, error: "Campaign is suspended." };
 
-    // Require approved identity + payout verification, and good standing
     const { data: profile } = await supabaseAdmin.from("profiles").select("suspended,fraud_score").eq("id", data.organizer_id).maybeSingle();
-    if (profile?.suspended) return { ok: false as const, error: "Account suspended. Contact support." };
-    if (Number(profile?.fraud_score || 0) >= 60) return { ok: false as const, error: "Withdrawals locked pending risk review." };
+    if (profile?.suspended) {
+      await notifyUser(data.organizer_id, "withdrawal.blocked", "Withdrawal blocked", "Your account is suspended. Contact support.", "/dashboard/security");
+      return { ok: false as const, error: "Account suspended. Contact support." };
+    }
+    if (Number(profile?.fraud_score || 0) >= 60) {
+      return { ok: false as const, error: "Withdrawals locked pending risk review." };
+    }
 
     const { data: verifs } = await supabaseAdmin.from("verification_requests")
       .select("type,status").eq("user_id", data.organizer_id).eq("status", "approved");
@@ -32,12 +45,33 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     if (!types.has("identity")) return { ok: false as const, error: "Identity verification required before withdrawal." };
     if (!types.has("payout")) return { ok: false as const, error: "Payout verification required before withdrawal." };
 
-    // No open critical reports or high-risk reviews on this campaign
-    const { data: openReviews } = await supabaseAdmin.from("risk_reviews")
-      .select("id").eq("target_type", "campaign").eq("target_id", data.campaign_id).eq("status", "open");
-    if ((openReviews ?? []).length > 0) return { ok: false as const, error: "Open risk review on this campaign." };
+    // Gates: open high-risk review on campaign or user
+    if (await hasOpenHighRisk("campaign", data.campaign_id)) {
+      return { ok: false as const, error: "Open risk review on this campaign." };
+    }
+    if (await hasOpenHighRisk("user", data.organizer_id)) {
+      return { ok: false as const, error: "Open risk review on your account." };
+    }
+    if (await hasOpenRefund(data.campaign_id)) {
+      return { ok: false as const, error: "Withdrawals are blocked while a refund request is open." };
+    }
+    if (await hasUnresolvedSevereReports(data.campaign_id, 3)) {
+      return { ok: false as const, error: "Campaign has unresolved reports under review." };
+    }
 
-    // Use available balance (succeeded - refunded - already-paid withdrawals), not raw raised_amount
+    // Score & record event
+    const score = await scoreWithdrawal({ campaign_id: data.campaign_id, organizer_id: data.organizer_id, amount: data.amount });
+    await recordFraudEventInternal({
+      user_id: data.organizer_id, campaign_id: data.campaign_id,
+      event_type: "withdrawal.requested", score,
+      metadata: { amount: data.amount, payout_method: data.payout_method },
+    });
+    if (score >= 60) {
+      await notifyUser(data.organizer_id, "withdrawal.blocked", "Withdrawal under review",
+        `Your withdrawal request (${data.amount} CAD) requires risk team review before processing.`, "/dashboard/payout-security");
+      return { ok: false as const, error: "Withdrawal flagged for manual review. You will be contacted." };
+    }
+
     const available = await calculateAvailableBalance(data.campaign_id);
     if (data.amount > available) {
       return { ok: false as const, error: `Requested amount exceeds available balance (${available.toFixed(2)} CAD).` };
@@ -94,5 +128,16 @@ export const updateWithdrawalStatus = createServerFn({ method: "POST" })
       status: data.status, admin_notes: data.admin_notes,
     }).eq("id", data.id);
     if (error) return { ok: false as const, error: error.message };
+    await supabaseAdmin.from("admin_audit_logs").insert({
+      admin_user_id: guard.user.id, action: "withdrawal.update",
+      target_type: "withdrawal_request", target_id: data.id,
+      metadata: { status: data.status },
+    });
+    // Notify organizer
+    const { data: w } = await supabaseAdmin.from("withdrawal_requests").select("organizer_id,amount").eq("id", data.id).maybeSingle();
+    if (w?.organizer_id) {
+      await notifyUser(w.organizer_id, "withdrawal.update", `Withdrawal ${data.status}`,
+        `Your withdrawal (${Number(w.amount).toFixed(2)} CAD) is now ${data.status}.`, "/dashboard/withdrawals");
+    }
     return { ok: true as const };
   });

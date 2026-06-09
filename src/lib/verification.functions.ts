@@ -80,11 +80,27 @@ export const updateVerification = createServerFn({ method: "POST" })
       reviewed_by: guard.user.id, updated_at: new Date().toISOString(),
     }).eq("id", data.id);
     if (error) return { ok: false as const, error: error.message };
-    if (data.status === "approved") {
-      const { data: v } = await supabaseAdmin.from("verification_requests")
-        .select("user_id,type").eq("id", data.id).maybeSingle();
-      if (v?.type === "identity") {
-        await supabaseAdmin.from("profiles").update({ verified: true }).eq("id", v.user_id);
+    const { data: v } = await supabaseAdmin.from("verification_requests")
+      .select("user_id,type").eq("id", data.id).maybeSingle();
+    if (v) {
+      const { recordFraudEventInternal, notifyUser } = await import("./fraud.server");
+      if (data.status === "approved") {
+        if (v.type === "identity") {
+          await supabaseAdmin.from("profiles").update({ verified: true, email_verified: true }).eq("id", v.user_id);
+        }
+        // Reduce fraud score for approved verifications
+        const { data: p } = await supabaseAdmin.from("profiles").select("fraud_score").eq("id", v.user_id).maybeSingle();
+        const next = Math.max(0, Number(p?.fraud_score || 0) - 15);
+        await supabaseAdmin.from("profiles").update({ fraud_score: next }).eq("id", v.user_id);
+        await notifyUser(v.user_id, "verification.update", "Verification approved",
+          `Your ${v.type} verification was approved.`, "/dashboard/verification");
+      } else if (data.status === "rejected") {
+        await recordFraudEventInternal({
+          user_id: v.user_id, event_type: "verification.rejected", score: 30,
+          metadata: { type: v.type, notes: data.admin_notes },
+        });
+        await notifyUser(v.user_id, "verification.update", "Verification rejected",
+          `Your ${v.type} verification was rejected. ${data.admin_notes || ""}`, "/dashboard/verification");
       }
     }
     await supabaseAdmin.from("admin_audit_logs").insert({

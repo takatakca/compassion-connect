@@ -522,3 +522,21 @@ do $$ begin
   create policy "admins read risk_reviews" on public.risk_reviews
     for select to authenticated using (public.has_role(auth.uid(),'admin'));
 exception when duplicate_object then null; end $$;
+
+-- ============================================================
+-- Phase 6B — Rate limiting events
+-- ============================================================
+create table if not exists public.rate_limit_events (
+  id uuid primary key default gen_random_uuid(),
+  key text not null,
+  action text not null,
+  metadata jsonb default '{}'::jsonb,
+  created_at timestamptz default now()
+);
+create index if not exists rate_limit_lookup_idx on public.rate_limit_events(key, action, created_at desc);
+grant all on public.rate_limit_events to service_role;
+alter table public.rate_limit_events enable row level security;
+do $$ begin
+  create policy "admins read rate_limit" on public.rate_limit_events
+    for select to authenticated using (public.has_role(auth.uid(),'admin'));
+exception when duplicate_object then null; end $$;
