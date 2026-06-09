@@ -3,6 +3,12 @@ import { z } from "zod";
 import { stripe, stripeConfigured, APP_URL } from "./stripe.server";
 import { supabaseAdmin, supabaseAdminConfigured } from "./supabase-admin.server";
 import { requireAdmin } from "./auth.server";
+import {
+  recordFraudEventInternal, scoreCampaign, scoreDonation,
+  hasOpenCriticalRisk, checkRateLimit,
+} from "./fraud.server";
+import { verifyCaptchaToken } from "./captcha.server";
+import { getRequestIP } from "@tanstack/react-start/server";
 
 const CheckoutInput = z.object({
   campaign_id: z.string().uuid(),
@@ -12,6 +18,8 @@ const CheckoutInput = z.object({
   donor_email: z.string().trim().email().max(255),
   message: z.string().trim().max(1000).optional().default(""),
   anonymous: z.boolean().default(false),
+  hp: z.string().max(0).optional().default(""),
+  captcha_token: z.string().max(2048).optional().default(""),
 });
 
 export const createDonationCheckout = createServerFn({ method: "POST" })
@@ -24,7 +32,27 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
       return { ok: false as const, error: "Database is not configured on the server (SUPABASE_SERVICE_ROLE_KEY)." };
     }
 
-    // Validate campaign exists and is active; also enforce honeypot/gates
+    // Honeypot: silently drop
+    if (data.hp) return { ok: false as const, error: "Invalid request." };
+
+    const ip = (() => { try { return getRequestIP({ xForwardedFor: true }) ?? null; } catch { return null; } })();
+
+    // CAPTCHA (no-op if TURNSTILE_SECRET_KEY unset)
+    const captcha = await verifyCaptchaToken(data.captcha_token, ip);
+    if (!captcha.ok) return { ok: false as const, error: "Captcha verification failed." };
+
+    // Rate limit by IP + campaign (10 attempts / 10 min)
+    const rlKey = `${ip ?? "unknown"}:${data.campaign_id}`;
+    const rl = await checkRateLimit(rlKey, "donation.checkout", 10, 600, { email: data.donor_email });
+    if (!rl.ok) {
+      await recordFraudEventInternal({
+        campaign_id: data.campaign_id, event_type: "donation.rate_limited", score: 35,
+        metadata: { ip, email: data.donor_email },
+      });
+      return { ok: false as const, error: "Too many attempts. Please try again later." };
+    }
+
+    // Validate campaign exists and is active; also enforce gates
     const { data: c, error } = await supabaseAdmin
       .from("campaigns")
       .select("id,title,status,cover_image_url,organizer_id")
@@ -36,6 +64,36 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
     if (c.organizer_id) {
       const { data: org } = await supabaseAdmin.from("profiles").select("suspended").eq("id", c.organizer_id).maybeSingle();
       if (org?.suspended) return { ok: false as const, error: "This fundraiser is temporarily unavailable." };
+    }
+
+    // Hard gate: critical risk review open → block
+    if (await hasOpenCriticalRisk("campaign", data.campaign_id)) {
+      await recordFraudEventInternal({
+        campaign_id: data.campaign_id, event_type: "donation.blocked_critical_risk", score: 80,
+        metadata: { email: data.donor_email, amount: data.amount },
+      });
+      return { ok: false as const, error: "This fundraiser is currently under review and cannot accept donations." };
+    }
+
+    // Score donation and record event
+    const dScore = await scoreDonation({
+      campaign_id: data.campaign_id, donor_email: data.donor_email, amount: data.amount,
+    });
+    const cScore = await scoreCampaign(data.campaign_id);
+    const combined = Math.min(100, Math.max(dScore, Math.round(cScore * 0.7)));
+    await recordFraudEventInternal({
+      campaign_id: data.campaign_id,
+      event_type: "donation.checkout_attempted",
+      score: combined,
+      metadata: {
+        ip, amount: data.amount, donor_email: data.donor_email,
+        donation_score: dScore, campaign_score: cScore,
+      },
+    });
+
+    // Block if campaign score >= 80 (critical)
+    if (cScore >= 80) {
+      return { ok: false as const, error: "This fundraiser is currently under review and cannot accept donations." };
     }
 
     const lineItems: { price_data: any; quantity: number }[] = [

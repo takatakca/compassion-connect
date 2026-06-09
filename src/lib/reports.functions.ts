@@ -2,6 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin, supabaseAdminConfigured } from "./supabase-admin.server";
 import { requireAdmin } from "./auth.server";
+import {
+  recordFraudEventInternal, checkRateLimit, openRiskReviewIfNeeded, notifyAdmins,
+} from "./fraud.server";
+import { getRequestIP } from "@tanstack/react-start/server";
 
 const SubmitInput = z.object({
   campaign_id: z.string().uuid(),
@@ -17,6 +21,12 @@ export const submitReport = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     if (data.hp) return { ok: true as const }; // silently drop bots
     if (!supabaseAdminConfigured || !supabaseAdmin) return { ok: false as const, error: "Server not configured" };
+
+    const ip = (() => { try { return getRequestIP({ xForwardedFor: true }) ?? null; } catch { return null; } })();
+    // Rate limit: 5 reports per IP per hour
+    const rl = await checkRateLimit(`${ip ?? "unknown"}`, "report.submit", 5, 3600);
+    if (!rl.ok) return { ok: false as const, error: "Too many reports. Please wait before submitting again." };
+
     const { error } = await supabaseAdmin.from("reports").insert({
       campaign_id: data.campaign_id,
       reporter_email: data.reporter_email,
@@ -25,6 +35,30 @@ export const submitReport = createServerFn({ method: "POST" })
       status: "open",
     });
     if (error) return { ok: false as const, error: error.message };
+
+    // Fraud event + risk escalation based on total unresolved reports
+    const { count } = await supabaseAdmin.from("reports")
+      .select("id", { count: "exact", head: true })
+      .eq("campaign_id", data.campaign_id).in("status", ["open", "reviewing"]);
+    const reportCount = count ?? 1;
+    const score = Math.min(100, 20 + reportCount * 15);
+
+    await recordFraudEventInternal({
+      campaign_id: data.campaign_id, event_type: "report.submitted", score,
+      metadata: { reason: data.reason, ip, total_open: reportCount },
+    });
+
+    // Auto-open risk review at 3+ reports
+    if (reportCount >= 3) {
+      await openRiskReviewIfNeeded({
+        target_type: "campaign", target_id: data.campaign_id, risk_score: score,
+        reason: `${reportCount} unresolved reports`,
+      });
+    }
+
+    await notifyAdmins("report.new", "New fundraiser report",
+      `Reason: ${data.reason}`, "/admin/reports");
+
     return { ok: true as const };
   });
 
@@ -63,6 +97,15 @@ export const updateReport = createServerFn({ method: "POST" })
     if (error) return { ok: false as const, error: error.message };
     if (data.suspend_campaign_id) {
       await supabaseAdmin.from("campaigns").update({ status: "suspended" }).eq("id", data.suspend_campaign_id);
+      await supabaseAdmin.from("admin_audit_logs").insert({
+        admin_user_id: guard.user.id, action: "campaign.suspend",
+        target_type: "campaign", target_id: data.suspend_campaign_id,
+        metadata: { via_report: data.id },
+      });
     }
+    await supabaseAdmin.from("admin_audit_logs").insert({
+      admin_user_id: guard.user.id, action: "report.update",
+      target_type: "report", target_id: data.id, metadata: { status: data.status },
+    });
     return { ok: true as const };
   });
