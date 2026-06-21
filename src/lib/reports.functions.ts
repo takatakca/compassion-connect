@@ -5,6 +5,7 @@ import { requireAdmin } from "./auth.server";
 import {
   recordFraudEventInternal, checkRateLimit, openRiskReviewIfNeeded, notifyAdmins,
 } from "./fraud.server";
+import { verifyCaptchaToken } from "./captcha.server";
 import { getRequestIP } from "@tanstack/react-start/server";
 
 const SubmitInput = z.object({
@@ -14,6 +15,7 @@ const SubmitInput = z.object({
   details: z.string().trim().max(2000).optional().default(""),
   // honeypot
   hp: z.string().max(0).optional().default(""),
+  captcha_token: z.string().max(2048).optional().default(""),
 });
 
 export const submitReport = createServerFn({ method: "POST" })
@@ -23,6 +25,10 @@ export const submitReport = createServerFn({ method: "POST" })
     if (!supabaseAdminConfigured || !supabaseAdmin) return { ok: false as const, error: "Server not configured" };
 
     const ip = (() => { try { return getRequestIP({ xForwardedFor: true }) ?? null; } catch { return null; } })();
+
+    const cap = await verifyCaptchaToken(data.captcha_token, ip);
+    if (!cap.ok) return { ok: false as const, error: "Captcha verification failed." };
+
     // Rate limit: 5 reports per IP per hour
     const rl = await checkRateLimit(`${ip ?? "unknown"}`, "report.submit", 5, 3600);
     if (!rl.ok) return { ok: false as const, error: "Too many reports. Please wait before submitting again." };

@@ -122,11 +122,15 @@ export const recordVerificationDocument = createServerFn({ method: "POST" })
       file_size: z.number().int().min(1).max(10 * 1024 * 1024),
       mime_type: z.string().min(1).max(120),
       document_type: z.string().max(80).optional().default(""),
+      captcha_token: z.string().max(2048).optional().default(""),
     }).parse(d),
   )
   .handler(async ({ data }) => {
     const user = await getAuthedUser();
     if (!user || !supabaseAdmin) return { ok: false as const, error: "Unauthorized" };
+    const { verifyCaptchaToken } = await import("./captcha.server");
+    const cap = await verifyCaptchaToken(data.captcha_token, null);
+    if (!cap.ok) return { ok: false as const, error: "Captcha verification failed." };
     const { data: v } = await supabaseAdmin.from("verification_requests")
       .select("id,user_id").eq("id", data.verification_request_id).maybeSingle();
     if (!v || v.user_id !== user.id) return { ok: false as const, error: "Forbidden" };

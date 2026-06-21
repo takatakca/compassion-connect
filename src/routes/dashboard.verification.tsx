@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
   listMyVerifications,
@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { supabase, supabaseConfigured } from "@/lib/supabase";
 import { useAuth } from "@/hooks/use-auth";
+import { CaptchaGate } from "@/components/CaptchaGate";
 
 export const Route = createFileRoute("/dashboard/verification")({
   head: () => ({ meta: [{ title: "Verification — REVERS CANADA" }] }),
@@ -23,6 +24,9 @@ export const Route = createFileRoute("/dashboard/verification")({
 
 const ALLOWED_MIME = new Set(["image/jpeg", "image/jpg", "image/png", "application/pdf"]);
 const MAX_BYTES = 10 * 1024 * 1024;
+const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
+const IS_PROD = import.meta.env.PROD;
+const CAPTCHA_REQUIRED = Boolean(SITE_KEY) && IS_PROD;
 
 function Page() {
   const list = useServerFn(listMyVerifications);
@@ -116,6 +120,8 @@ function RequestCard({ request }: { request: any }) {
   const [docType, setDocType] = useState("id_front");
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState("");
+  const [captchaToken, setCaptchaToken] = useState("");
+  const onToken = useCallback((t: string) => setCaptchaToken(t), []);
 
   async function refresh() {
     const r = await listDocs({ data: { verification_request_id: request.id } });
@@ -131,6 +137,7 @@ function RequestCard({ request }: { request: any }) {
     if (!supabaseConfigured || !supabase) { toast.error("Storage not configured"); return; }
     if (!ALLOWED_MIME.has(file.type)) { toast.error("Only JPG, PNG, or PDF files allowed"); return; }
     if (file.size > MAX_BYTES) { toast.error("File must be 10MB or smaller"); return; }
+    if (CAPTCHA_REQUIRED && !captchaToken) { toast.error("Please complete the security check before uploading."); return; }
 
     setUploading(true);
     setProgress("Uploading…");
@@ -146,6 +153,7 @@ function RequestCard({ request }: { request: any }) {
         verification_request_id: request.id,
         file_path: path, file_name: file.name, file_size: file.size,
         mime_type: file.type, document_type: docType,
+        captcha_token: captchaToken,
       } });
       if (!res.ok) {
         // best effort cleanup
@@ -198,9 +206,15 @@ function RequestCard({ request }: { request: any }) {
         </div>
         <div>
           <Label className="text-xs">Upload (JPG, PNG, or PDF — max 10MB)</Label>
-          <Input type="file" accept="image/jpeg,image/jpg,image/png,application/pdf" onChange={onFile} disabled={uploading} />
+          <Input type="file" accept="image/jpeg,image/jpg,image/png,application/pdf" onChange={onFile} disabled={uploading || (CAPTCHA_REQUIRED && !captchaToken)} />
         </div>
         <div className="text-xs text-muted-foreground">{progress}</div>
+        <div className="sm:col-span-3">
+          <CaptchaGate onToken={onToken} />
+          {!SITE_KEY && (
+            <p className="text-[11px] text-muted-foreground">Security check disabled in preview.</p>
+          )}
+        </div>
       </div>
 
       <div className="mt-3">

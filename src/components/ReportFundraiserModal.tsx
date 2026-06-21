@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,8 @@ import { Flag } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { submitReport } from "@/lib/reports.functions";
 import { toast } from "sonner";
+import { CaptchaGate } from "@/components/CaptchaGate";
+import { Honeypot } from "@/components/Honeypot";
 
 const REASONS = [
   "Fraud or misleading information",
@@ -19,23 +21,31 @@ const REASONS = [
   "Other",
 ];
 
+const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
+const IS_PROD = import.meta.env.PROD;
+const CAPTCHA_REQUIRED = Boolean(SITE_KEY) && IS_PROD;
+
 export function ReportFundraiserModal({ campaignId }: { campaignId: string }) {
   const submit = useServerFn(submitReport);
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [reason, setReason] = useState(REASONS[0]);
   const [details, setDetails] = useState("");
-  const [hp, setHp] = useState(""); // honeypot
+  const [hp, setHp] = useState("");
+  const [captchaToken, setCaptchaToken] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const onToken = useCallback((t: string) => setCaptchaToken(t), []);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
+    if (CAPTCHA_REQUIRED && !captchaToken) { toast.error("Please complete the security check."); return; }
     setBusy(true);
-    const res = await submit({ data: { campaign_id: campaignId, reporter_email: email, reason, details, hp } });
+    const res = await submit({ data: { campaign_id: campaignId, reporter_email: email, reason, details, hp, captcha_token: captchaToken } });
     setBusy(false);
     if (!res.ok) { toast.error(res.error || "Failed"); return; }
     toast.success("Report submitted. Our trust team will review it.");
-    setOpen(false); setEmail(""); setDetails("");
+    setOpen(false); setEmail(""); setDetails(""); setCaptchaToken("");
   }
 
   return (
@@ -46,8 +56,7 @@ export function ReportFundraiserModal({ campaignId }: { campaignId: string }) {
       <DialogContent className="max-w-md">
         <DialogHeader><DialogTitle>Report this fundraiser</DialogTitle></DialogHeader>
         <form onSubmit={send} className="space-y-3">
-          <input type="text" name="website" value={hp} onChange={(e) => setHp(e.target.value)}
-            className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+          <Honeypot value={hp} onChange={setHp} />
           <div>
             <Label>Your email</Label>
             <Input type="email" required maxLength={255} value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -65,10 +74,16 @@ export function ReportFundraiserModal({ campaignId }: { campaignId: string }) {
             <Label>Details (optional)</Label>
             <Textarea rows={4} maxLength={2000} value={details} onChange={(e) => setDetails(e.target.value)} />
           </div>
+          <CaptchaGate onToken={onToken} />
+          {!SITE_KEY && (
+            <p className="text-[11px] text-muted-foreground">Security check disabled in preview.</p>
+          )}
           <p className="text-xs text-muted-foreground">
             Reports are confidential. Submitting false reports may violate our community guidelines.
           </p>
-          <Button type="submit" className="w-full" disabled={busy}>{busy ? "Submitting…" : "Submit report"}</Button>
+          <Button type="submit" className="w-full" disabled={busy || (CAPTCHA_REQUIRED && !captchaToken)}>
+            {busy ? "Submitting…" : "Submit report"}
+          </Button>
         </form>
       </DialogContent>
     </Dialog>
