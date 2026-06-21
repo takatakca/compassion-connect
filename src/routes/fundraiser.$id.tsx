@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Heart, MapPin, Calendar } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { getCampaignById, getCampaignUpdates } from "@/lib/campaigns";
@@ -20,6 +20,12 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { ReportFundraiserModal } from "@/components/ReportFundraiserModal";
 import { VerificationBadges, type CampaignVerificationStatus } from "@/components/VerificationBadges";
 import { getCampaignVerificationStatus } from "@/lib/verification.functions";
+import { CaptchaGate } from "@/components/CaptchaGate";
+import { Honeypot } from "@/components/Honeypot";
+
+const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
+const IS_PROD = import.meta.env.PROD;
+const CAPTCHA_REQUIRED = Boolean(SITE_KEY) && IS_PROD;
 
 export const Route = createFileRoute("/fundraiser/$id")({
   head: ({ params }) => ({
@@ -239,7 +245,11 @@ function DonateForm({ campaignId, onClose }: { campaignId: string; onClose: () =
   const [message, setMessage] = useState("");
   const [anon, setAnon] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [hp, setHp] = useState("");
+  const [captchaToken, setCaptchaToken] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const onToken = useCallback((t: string) => setCaptchaToken(t), []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -247,6 +257,7 @@ function DonateForm({ campaignId, onClose }: { campaignId: string; onClose: () =
     if (!(amt >= 1)) { toast.error("Minimum donation is $1 CAD"); return; }
     if (!name.trim() || !email.trim()) { toast.error("Name and email are required"); return; }
     if (!consent) { toast.error("Please accept the donation terms to continue"); return; }
+    if (CAPTCHA_REQUIRED && !captchaToken) { toast.error("Please complete the security check."); return; }
     setBusy(true);
     try {
       const res = await checkout({
@@ -258,6 +269,8 @@ function DonateForm({ campaignId, onClose }: { campaignId: string; onClose: () =
           donor_email: email.trim(),
           message: message.trim(),
           anonymous: anon,
+          hp,
+          captcha_token: captchaToken,
         },
       });
       if (!res.ok) {
@@ -276,6 +289,7 @@ function DonateForm({ campaignId, onClose }: { campaignId: string; onClose: () =
 
   return (
     <form onSubmit={submit} className="space-y-3">
+      <Honeypot value={hp} onChange={setHp} />
       <div>
         <Label>Amount (CAD)</Label>
         <div className="mt-1 grid grid-cols-3 gap-2">
@@ -317,7 +331,11 @@ function DonateForm({ campaignId, onClose }: { campaignId: string; onClose: () =
           <Link to="/refund-policy" className="text-primary underline">refund policy</Link> — refunds are reviewed case by case.
         </span>
       </label>
-      <Button type="submit" className="w-full" size="lg" disabled={busy}>
+      <CaptchaGate onToken={onToken} />
+      {!SITE_KEY && (
+        <p className="text-[11px] text-muted-foreground">Security check disabled in preview.</p>
+      )}
+      <Button type="submit" className="w-full" size="lg" disabled={busy || (CAPTCHA_REQUIRED && !captchaToken)}>
         {busy ? "Redirecting…" : `Donate ${cad((Number(amount) || 0) + (Number(tip) || 0))}`}
       </Button>
     </form>

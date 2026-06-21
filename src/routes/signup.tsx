@@ -2,10 +2,17 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { supabase, supabaseConfigured } from "@/lib/supabase";
 import { toast } from "sonner";
 import { Honeypot } from "@/components/Honeypot";
+import { CaptchaGate } from "@/components/CaptchaGate";
+import { useServerFn } from "@tanstack/react-start";
+import { validateSignupSecurity } from "@/lib/auth-security.functions";
+
+const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
+const IS_PROD = import.meta.env.PROD;
+const CAPTCHA_REQUIRED = Boolean(SITE_KEY) && IS_PROD;
 
 export const Route = createFileRoute("/signup")({
   head: () => ({ meta: [{ title: "Sign up — REVERS CANADA" }] }),
@@ -14,17 +21,24 @@ export const Route = createFileRoute("/signup")({
 
 function SignupPage() {
   const navigate = useNavigate();
+  const precheck = useServerFn(validateSignupSecurity);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [hp, setHp] = useState("");
+  const [captchaToken, setCaptchaToken] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const onToken = useCallback((t: string) => setCaptchaToken(t), []);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (hp) return;
     if (!supabaseConfigured || !supabase) return toast.error("Auth not configured.");
+    if (CAPTCHA_REQUIRED && !captchaToken) return toast.error("Please complete the security check.");
     setLoading(true);
+    const pre = await precheck({ data: { email, hp, captcha_token: captchaToken } });
+    if (!pre.ok) { setLoading(false); return toast.error(pre.error); }
     const { error } = await supabase.auth.signUp({
       email, password,
       options: {
@@ -63,7 +77,13 @@ function SignupPage() {
         <div><Label>Full name</Label><Input required value={fullName} onChange={(e) => setFullName(e.target.value)} /></div>
         <div><Label>Email</Label><Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
         <div><Label>Password</Label><Input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} /></div>
-        <Button type="submit" className="w-full" disabled={loading}>{loading ? "Creating account..." : "Create account"}</Button>
+        <CaptchaGate onToken={onToken} />
+        {!SITE_KEY && (
+          <p className="text-[11px] text-muted-foreground">Security check disabled in preview.</p>
+        )}
+        <Button type="submit" className="w-full" disabled={loading || (CAPTCHA_REQUIRED && !captchaToken)}>
+          {loading ? "Creating account..." : "Create account"}
+        </Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Already have an account? <Link to="/login" className="text-primary font-medium">Log in</Link>
