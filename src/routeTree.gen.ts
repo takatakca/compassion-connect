@@ -44,6 +44,7 @@ import { Route as DashboardPayoutSecurityRouteImport } from './routes/dashboard.
 import { Route as DashboardNotificationsRouteImport } from './routes/dashboard.notifications'
 import { Route as DashboardDonationsRouteImport } from './routes/dashboard.donations'
 import { Route as AuthVerifyPhoneRouteImport } from './routes/auth.verify-phone'
+import { Route as AuthVerifyEmailRouteImport } from './routes/auth.verify-email'
 import { Route as AuthSmsRouteImport } from './routes/auth.sms'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-password'
 import { Route as AuthOtpRouteImport } from './routes/auth.otp'
@@ -237,6 +238,11 @@ const AuthVerifyPhoneRoute = AuthVerifyPhoneRouteImport.update({
   path: '/auth/verify-phone',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
+  id: '/auth/verify-email',
+  path: '/auth/verify-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthSmsRoute = AuthSmsRouteImport.update({
   id: '/auth/sms',
   path: '/auth/sms',
@@ -362,6 +368,7 @@ export interface FileRoutesByFullPath {
   '/auth/otp': typeof AuthOtpRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sms': typeof AuthSmsRoute
+  '/auth/verify-email': typeof AuthVerifyEmailRoute
   '/auth/verify-phone': typeof AuthVerifyPhoneRoute
   '/dashboard/donations': typeof DashboardDonationsRoute
   '/dashboard/notifications': typeof DashboardNotificationsRoute
@@ -414,6 +421,7 @@ export interface FileRoutesByTo {
   '/auth/otp': typeof AuthOtpRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sms': typeof AuthSmsRoute
+  '/auth/verify-email': typeof AuthVerifyEmailRoute
   '/auth/verify-phone': typeof AuthVerifyPhoneRoute
   '/dashboard/donations': typeof DashboardDonationsRoute
   '/dashboard/notifications': typeof DashboardNotificationsRoute
@@ -469,6 +477,7 @@ export interface FileRoutesById {
   '/auth/otp': typeof AuthOtpRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sms': typeof AuthSmsRoute
+  '/auth/verify-email': typeof AuthVerifyEmailRoute
   '/auth/verify-phone': typeof AuthVerifyPhoneRoute
   '/dashboard/donations': typeof DashboardDonationsRoute
   '/dashboard/notifications': typeof DashboardNotificationsRoute
@@ -525,6 +534,7 @@ export interface FileRouteTypes {
     | '/auth/otp'
     | '/auth/reset-password'
     | '/auth/sms'
+    | '/auth/verify-email'
     | '/auth/verify-phone'
     | '/dashboard/donations'
     | '/dashboard/notifications'
@@ -577,6 +587,7 @@ export interface FileRouteTypes {
     | '/auth/otp'
     | '/auth/reset-password'
     | '/auth/sms'
+    | '/auth/verify-email'
     | '/auth/verify-phone'
     | '/dashboard/donations'
     | '/dashboard/notifications'
@@ -631,6 +642,7 @@ export interface FileRouteTypes {
     | '/auth/otp'
     | '/auth/reset-password'
     | '/auth/sms'
+    | '/auth/verify-email'
     | '/auth/verify-phone'
     | '/dashboard/donations'
     | '/dashboard/notifications'
@@ -677,6 +689,7 @@ export interface RootRouteChildren {
   AuthOtpRoute: typeof AuthOtpRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
   AuthSmsRoute: typeof AuthSmsRoute
+  AuthVerifyEmailRoute: typeof AuthVerifyEmailRoute
   AuthVerifyPhoneRoute: typeof AuthVerifyPhoneRoute
   DonationCancelRoute: typeof DonationCancelRoute
   DonationSuccessRoute: typeof DonationSuccessRoute
@@ -931,6 +944,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthVerifyPhoneRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/verify-email': {
+      id: '/auth/verify-email'
+      path: '/auth/verify-email'
+      fullPath: '/auth/verify-email'
+      preLoaderRoute: typeof AuthVerifyEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/sms': {
       id: '/auth/sms'
       path: '/auth/sms'
@@ -1139,6 +1159,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthOtpRoute: AuthOtpRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
   AuthSmsRoute: AuthSmsRoute,
+  AuthVerifyEmailRoute: AuthVerifyEmailRoute,
   AuthVerifyPhoneRoute: AuthVerifyPhoneRoute,
   DonationCancelRoute: DonationCancelRoute,
   DonationSuccessRoute: DonationSuccessRoute,
