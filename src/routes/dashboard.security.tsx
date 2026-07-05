@@ -51,15 +51,23 @@ function SecurityPage() {
         <h2 className="text-sm font-semibold uppercase text-muted-foreground">Verification</h2>
         <Row ok={!!p?.email_verified} label="Email verified" action={!p?.email_verified && <Button asChild size="sm" variant="outline"><Link to="/auth/otp">Verify</Link></Button>} />
         <Row ok={!!p?.phone_verified} label="Phone verified" action={!p?.phone_verified && <Button asChild size="sm" variant="outline"><Link to="/auth/verify-phone">Verify</Link></Button>} />
-        <Row ok={false} label="Google account connected (placeholder)" />
-        <Row ok={false} label="Multi-factor authentication (coming soon)" />
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold uppercase text-muted-foreground">Account status</h2>
+        <div className="grid gap-2 rounded-md border p-3 text-sm sm:grid-cols-2">
+          <div><span className="text-muted-foreground">Security level: </span><span className="font-medium capitalize">{p?.security_level ?? "basic"}</span></div>
+          <div><span className="text-muted-foreground">Fraud score: </span><span className="font-medium">{Number(p?.fraud_score ?? 0).toFixed(0)}</span></div>
+          <div><span className="text-muted-foreground">Account: </span><span className={`font-medium ${p?.suspended ? "text-destructive" : ""}`}>{p?.suspended ? "Suspended" : "Active"}</span></div>
+          <div><span className="text-muted-foreground">Email: </span><span className="font-medium">{p?.email ?? "—"}</span></div>
+        </div>
+        <p className="text-xs text-muted-foreground">Additional MFA options will be added after provider setup.</p>
       </section>
 
       <section className="space-y-2">
         <h2 className="text-sm font-semibold uppercase text-muted-foreground">Recent activity</h2>
         <div className="rounded-md border p-3 text-sm text-muted-foreground">
           {p?.last_login_at ? `Last login: ${new Date(p.last_login_at).toLocaleString()}` : "No recent login recorded."}
-          <p className="mt-1">Active session monitoring is on the roadmap.</p>
         </div>
       </section>
 

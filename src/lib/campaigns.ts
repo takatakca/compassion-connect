@@ -61,13 +61,26 @@ export async function createCampaignUpdate(campaignId: string, title: string, co
   return data;
 }
 
-export async function uploadCoverImage(file: File, userId: string): Promise<string> {
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+
+export async function uploadCoverImage(file: File, userId: string, campaignId?: string): Promise<string> {
   if (!supabaseConfigured || !supabase) throw new Error("Storage not available in preview mode");
-  const ext = file.name.split(".").pop() || "jpg";
-  const path = `${userId}/${Date.now()}.${ext}`;
-  const { error } = await supabase.storage.from("campaign-images").upload(path, file, { upsert: false, contentType: file.type });
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    throw new Error("Unsupported file type. Use JPG, PNG, or WebP.");
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new Error("Image must be 8MB or less.");
+  }
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-40);
+  const scope = campaignId || "draft";
+  const path = `${userId}/${scope}/${Date.now()}-${safeName || `cover.${ext}`}`;
+  const { error } = await supabase.storage.from("campaign-media").upload(path, file, {
+    upsert: false, contentType: file.type,
+  });
   if (error) throw error;
-  const { data } = supabase.storage.from("campaign-images").getPublicUrl(path);
+  const { data } = supabase.storage.from("campaign-media").getPublicUrl(path);
   return data.publicUrl;
 }
 

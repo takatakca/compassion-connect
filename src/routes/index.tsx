@@ -1,11 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Search, Shield, Heart, Zap, Users, Sparkles } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Search, Shield, Heart, Zap, Users, Sparkles, Flame, Clock, Rocket, HandHeart, Lightbulb } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CampaignCard } from "@/components/CampaignCard";
 import { SEED_CAMPAIGNS, CATEGORY_META } from "@/lib/seed-data";
+import { getHomepageCampaigns } from "@/lib/homepage.functions";
+import type { Campaign } from "@/lib/types";
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -17,10 +19,45 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
+function Section({ title, subtitle, icon: Icon, campaigns }: { title: string; subtitle?: string; icon: React.ComponentType<{ className?: string }>; campaigns: Campaign[] }) {
+  if (!campaigns.length) return null;
+  return (
+    <section className="mx-auto max-w-7xl px-4 py-10">
+      <div className="mb-6 flex items-end justify-between gap-4">
+        <div>
+          <h2 className="flex items-center gap-2 text-2xl font-bold md:text-3xl">
+            <Icon className="h-6 w-6 text-primary" /> {title}
+          </h2>
+          {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
+        </div>
+        <Button asChild variant="ghost" size="sm"><Link to="/browse">View all →</Link></Button>
+      </div>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {campaigns.slice(0, 3).map((c) => <CampaignCard key={c.id} c={c} />)}
+      </div>
+    </section>
+  );
+}
+
 function HomePage() {
-  const featured = SEED_CAMPAIGNS.filter((c) => c.featured).slice(0, 3);
   const navigate = useNavigate();
   const [q, setQ] = useState("");
+
+  const { data } = useQuery({
+    queryKey: ["homepage-campaigns"],
+    queryFn: () => getHomepageCampaigns(),
+    staleTime: 60_000,
+  });
+
+  const fallbackFeatured = SEED_CAMPAIGNS.filter((c) => c.featured);
+  const fallbackRecent = [...SEED_CAMPAIGNS].sort((a, b) => (b.created_at > a.created_at ? 1 : -1));
+  const fallbackUrgent = SEED_CAMPAIGNS.filter((c) => c.urgency === "critical" || c.urgency === "urgent");
+
+  const usingLive = data?.configured && (data.featured.length + data.recent.length + data.trending.length + data.urgent.length) > 0;
+  const featured = usingLive ? data!.featured : fallbackFeatured;
+  const trending = usingLive ? data!.trending : [];
+  const urgent = usingLive ? data!.urgent : fallbackUrgent;
+  const recent = usingLive ? data!.recent : fallbackRecent;
 
   return (
     <>
@@ -75,19 +112,10 @@ function HomePage() {
         </div>
       </section>
 
-      {/* Featured */}
-      <section className="mx-auto max-w-7xl px-4 py-16">
-        <div className="mb-8 flex items-end justify-between">
-          <div>
-            <h2 className="text-3xl font-bold">Featured fundraisers</h2>
-            <p className="mt-1 text-muted-foreground">Causes Canadians are rallying around right now</p>
-          </div>
-          <Button asChild variant="ghost"><Link to="/browse">View all →</Link></Button>
-        </div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((c) => <CampaignCard key={c.id} c={c} />)}
-        </div>
-      </section>
+      <Section title="Featured fundraisers" subtitle="Causes Canadians are rallying around right now" icon={Sparkles} campaigns={featured} />
+      <Section title="Trending this week" subtitle="Most-supported fundraisers in the last 7 days" icon={Flame} campaigns={trending} />
+      <Section title="Urgent" subtitle="Time-sensitive causes that need help now" icon={Clock} campaigns={urgent} />
+      <Section title="Recently launched" subtitle="Fresh fundraisers from across Canada" icon={Rocket} campaigns={recent} />
 
       {/* Categories */}
       <section className="bg-muted/40 py-16">
@@ -152,21 +180,23 @@ function HomePage() {
         </div>
       </section>
 
-      {/* Stories */}
-      <section className="mx-auto max-w-7xl px-4 py-16">
-        <h2 className="mb-8 text-3xl font-bold">Success stories</h2>
-        <div className="grid gap-6 md:grid-cols-3">
-          {[
-            { name: "The Patel family", city: "Mississauga, ON", quote: "We raised more than we ever thought possible. Maya is doing better every day." },
-            { name: "Northside Pantry", city: "Winnipeg, MB", quote: "REVERS CANADA helped us feed 400 families a week through the worst of the winter." },
-            { name: "Okanagan Paws", city: "Kelowna, BC", quote: "Every dog from the rescue case is now in a loving foster home. Thank you, Canada." },
-          ].map((s) => (
-            <div key={s.name} className="rounded-2xl border p-6">
-              <p className="text-lg italic">"{s.quote}"</p>
-              <div className="mt-4 font-semibold">{s.name}</div>
-              <div className="text-xs text-muted-foreground">{s.city}</div>
-            </div>
-          ))}
+      {/* Donor protection + Tips CTAs */}
+      <section className="mx-auto grid max-w-7xl gap-6 px-4 py-16 md:grid-cols-2">
+        <div className="rounded-2xl border bg-card p-8">
+          <HandHeart className="h-10 w-10 text-primary" />
+          <h3 className="mt-4 text-2xl font-bold">Donor protection</h3>
+          <p className="mt-2 text-muted-foreground">
+            Every donation is protected. If funds are ever misused, our trust team steps in and refunds are available under our policy.
+          </p>
+          <Button asChild className="mt-5"><Link to="/donor-protection">Read the donor guarantee</Link></Button>
+        </div>
+        <div className="rounded-2xl border bg-card p-8">
+          <Lightbulb className="h-10 w-10 text-primary" />
+          <h3 className="mt-4 text-2xl font-bold">Fundraising tips</h3>
+          <p className="mt-2 text-muted-foreground">
+            Learn what makes a fundraiser successful — from writing your story to sharing with the right audiences at the right time.
+          </p>
+          <Button asChild variant="outline" className="mt-5"><Link to="/fundraising-tips">Read tips</Link></Button>
         </div>
       </section>
 

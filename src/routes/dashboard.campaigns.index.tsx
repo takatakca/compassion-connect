@@ -62,13 +62,19 @@ function MyCampaigns() {
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Button asChild size="sm" variant="outline"><Link to="/fundraiser/$id" params={{ id: c.id }}><Eye className="h-4 w-4" />View</Link></Button>
-                    <Button asChild size="sm" variant="outline"><Link to="/dashboard/campaigns/$id/edit" params={{ id: c.id }}><Edit className="h-4 w-4" />Edit</Link></Button>
-                    <Button asChild size="sm" variant="outline"><Link to="/dashboard/campaigns/$id/updates" params={{ id: c.id }}><MessageSquarePlus className="h-4 w-4" />Update</Link></Button>
-                    <Button size="sm" variant="ghost" onClick={() => {
-                      navigator.clipboard?.writeText(`${window.location.origin}/fundraiser/${c.id}`);
-                      toast.success("Share link copied");
-                    }}><Share2 className="h-4 w-4" />Share</Button>
+                    {c.status === "draft" ? (
+                      <Button asChild size="sm"><Link to="/start" search={{ draft: c.id } as never}><Edit className="h-4 w-4" />Resume</Link></Button>
+                    ) : (
+                      <>
+                        <Button asChild size="sm" variant="outline"><Link to="/fundraiser/$id" params={{ id: c.id }}><Eye className="h-4 w-4" />View</Link></Button>
+                        <Button asChild size="sm" variant="outline"><Link to="/dashboard/campaigns/$id/edit" params={{ id: c.id }}><Edit className="h-4 w-4" />Edit</Link></Button>
+                        <Button asChild size="sm" variant="outline"><Link to="/dashboard/campaigns/$id/updates" params={{ id: c.id }}><MessageSquarePlus className="h-4 w-4" />Update</Link></Button>
+                        <Button size="sm" variant="ghost" onClick={() => {
+                          navigator.clipboard?.writeText(`${window.location.origin}/fundraiser/${c.id}`);
+                          toast.success("Share link copied");
+                        }}><Share2 className="h-4 w-4" />Share</Button>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
