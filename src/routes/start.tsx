@@ -80,21 +80,62 @@ function emailValid(e: string) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
 
 function StartPage() {
   const navigate = useNavigate();
+  const { draft: draftId } = Route.useSearch();
   const { user, configured } = useAuth();
   const [step, setStep] = useState(0);
   const [data, setData] = useState<FormData>(empty);
+  const [currentDraftId, setCurrentDraftId] = useState<string | undefined>(draftId);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [savingDraft, setSavingDraft] = useState(false);
 
+  // Load a saved DB draft when ?draft=<id> is in the URL and user is signed in
   useEffect(() => {
+    let cancelled = false;
+    async function loadFromDb() {
+      if (!draftId || !user || !configured) return;
+      const res = await getDraftCampaignById({ data: { id: draftId } });
+      const row = res.row;
+      if (cancelled || !row) return;
+      setData({
+        beneficiary_type: row.beneficiary_type ?? "myself",
+        category: row.category ?? "",
+        title: row.title ?? "",
+        goal_amount: Number(row.goal_amount) || 5000,
+        city: row.city ?? "",
+        province: row.province ?? "ON",
+        urgency: (row.urgency as Urgency) ?? "normal",
+        deadline: row.deadline ?? "",
+        story: row.story ?? "",
+        organizer_name: row.organizer_name ?? "",
+        organizer_email: row.organizer_email ?? "",
+        organizer_phone: row.organizer_phone ?? "",
+        organizer_relationship: row.organizer_relationship ?? "",
+        beneficiary_name: row.beneficiary_name ?? "",
+        cover_image_url: row.cover_image_url ?? "",
+        consent_truthful: false,
+        consent_permission: false,
+        consent_verification: false,
+        consent_terms: false,
+      });
+      setCurrentDraftId(row.id);
+    }
+    void loadFromDb();
+    return () => { cancelled = true; };
+  }, [draftId, user, configured]);
+
+  // Local fallback (only when not editing a DB draft)
+  useEffect(() => {
+    if (draftId) return;
     try {
       const raw = localStorage.getItem(DRAFT_KEY);
       if (raw) setData({ ...empty, ...JSON.parse(raw) });
-    } catch {}
-  }, []);
+    } catch { /* noop */ }
+  }, [draftId]);
   useEffect(() => {
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); } catch {}
-  }, [data]);
+    if (currentDraftId) return; // once persisted, stop mirroring to localStorage
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); } catch { /* noop */ }
+  }, [data, currentDraftId]);
 
   const set = <K extends keyof FormData>(k: K, v: FormData[K]) =>
     setData((d) => ({ ...d, [k]: v }));
@@ -116,12 +157,12 @@ function StartPage() {
 
   async function handleImageUpload(file: File) {
     if (!configured || !user) {
-      toast.error("Sign in and connect Supabase to upload images. Use an image URL instead for now.");
+      toast.error("Sign in to upload images. You can paste an image URL for now.");
       return;
     }
     setUploading(true);
     try {
-      const url = await uploadCoverImage(file, user.id);
+      const url = await uploadCoverImage(file, user.id, currentDraftId);
       set("cover_image_url", url);
       toast.success("Image uploaded");
     } catch (e: unknown) {
@@ -130,48 +171,75 @@ function StartPage() {
     } finally { setUploading(false); }
   }
 
-  async function save(status: "draft" | "pending") {
-    if (status === "pending") {
-      const err = validateForPublish();
-      if (err) { toast.error(err); return; }
-      if (wordCount(data.story) < 100) {
-        if (!confirm("Your story is under 100 words. Publish anyway?")) return;
-      }
+  function toDraftPayload() {
+    return {
+      id: currentDraftId,
+      title: data.title,
+      story: data.story,
+      category: data.category,
+      goal_amount: Number(data.goal_amount) || 0,
+      city: data.city,
+      province: data.province,
+      urgency: data.urgency,
+      deadline: data.deadline || null,
+      cover_image_url: data.cover_image_url,
+      beneficiary_type: data.beneficiary_type,
+      beneficiary_name: data.beneficiary_name,
+      organizer_name: data.organizer_name,
+      organizer_email: data.organizer_email,
+      organizer_phone: data.organizer_phone,
+      organizer_relationship: data.organizer_relationship,
+    };
+  }
+
+  async function saveDraft() {
+    if (!configured || !user) {
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); } catch { /* noop */ }
+      toast.success("Draft saved locally. Sign in to save it to your account.");
+      return;
+    }
+    setSavingDraft(true);
+    try {
+      const res = await saveDraftCampaign({ data: toDraftPayload() });
+      if (!res.ok) { toast.error(res.error); return; }
+      setCurrentDraftId(res.id);
+      try { localStorage.removeItem(DRAFT_KEY); } catch { /* noop */ }
+      toast.success("Draft saved to your account");
+    } finally { setSavingDraft(false); }
+  }
+
+  async function publish() {
+    const err = validateForPublish();
+    if (err) { toast.error(err); return; }
+    if (wordCount(data.story) < 100) {
+      if (!confirm("Your story is under 100 words. Publish anyway?")) return;
     }
     if (!configured) {
-      toast.success("Preview mode only — connect Supabase to save campaigns.");
+      toast.success("Preview mode — connect Supabase to publish real fundraisers.");
       return;
     }
     if (!user) {
-      toast.error("Please sign in to save a campaign.");
+      toast.error("Please sign in to publish a campaign.");
       navigate({ to: "/signup" });
       return;
     }
     setSubmitting(true);
     try {
-      const payload = {
-        ...data,
-        cover_image_url: data.cover_image_url || PLACEHOLDER_COVER,
-        organizer_id: user.id,
-        raised_amount: 0,
-        donation_count: 0,
-        status,
-        deadline: data.deadline || null,
-      };
-      const created = await createCampaign(payload);
-      if (status === "draft") {
-        toast.success("Draft saved");
-        try { localStorage.removeItem(DRAFT_KEY); } catch {}
-      } else if (created) {
-        toast.success("Fundraiser submitted for review!");
-        try { localStorage.removeItem(DRAFT_KEY); } catch {}
-        navigate({ to: "/fundraiser/$id", params: { id: created.id } });
-      }
+      // Ensure draft exists in DB, then publish
+      const saved = await saveDraftCampaign({ data: toDraftPayload() });
+      if (!saved.ok) { toast.error(saved.error); return; }
+      const pub = await publishDraftCampaign({ data: { id: saved.id } });
+      if (!pub.ok) { toast.error(pub.error); return; }
+      try { localStorage.removeItem(DRAFT_KEY); } catch { /* noop */ }
+      toast.success("Fundraiser submitted for review!");
+      navigate({ to: "/fundraiser/$id", params: { id: pub.id } });
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : "Save failed";
+      const msg = e instanceof Error ? e.message : "Publish failed";
       toast.error(msg);
     } finally { setSubmitting(false); }
   }
+
+
 
   const wc = wordCount(data.story);
 
