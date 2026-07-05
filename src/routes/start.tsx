@@ -8,7 +8,8 @@ import { useEffect, useState } from "react";
 import { CATEGORIES, PROVINCES, BENEFICIARY_TYPES, PLACEHOLDER_COVER, type Urgency } from "@/lib/types";
 import { toast } from "sonner";
 import { supabase, supabaseConfigured } from "@/lib/supabase";
-import { createCampaign, uploadCoverImage } from "@/lib/campaigns";
+import { uploadCoverImage } from "@/lib/campaigns";
+import { saveDraftCampaign, getDraftCampaignById, publishDraftCampaign } from "@/lib/drafts.functions";
 import { useAuth } from "@/hooks/use-auth";
 import { cad, pct } from "@/lib/format";
 
