@@ -540,3 +540,25 @@ do $$ begin
   create policy "admins read rate_limit" on public.rate_limit_events
     for select to authenticated using (public.has_role(auth.uid(),'admin'));
 exception when duplicate_object then null; end $$;
+
+-- ============================================================
+-- Phase 7 — Public campaign media bucket
+-- ============================================================
+insert into storage.buckets (id, name, public) values ('campaign-media','campaign-media', true)
+on conflict (id) do nothing;
+
+drop policy if exists "campaign media public read" on storage.objects;
+create policy "campaign media public read" on storage.objects for select
+  using (bucket_id = 'campaign-media');
+
+drop policy if exists "campaign media owner insert" on storage.objects;
+create policy "campaign media owner insert" on storage.objects for insert to authenticated
+  with check (bucket_id = 'campaign-media' and auth.uid()::text = (storage.foldername(name))[1]);
+
+drop policy if exists "campaign media owner update" on storage.objects;
+create policy "campaign media owner update" on storage.objects for update to authenticated
+  using (bucket_id = 'campaign-media' and auth.uid()::text = (storage.foldername(name))[1]);
+
+drop policy if exists "campaign media owner delete" on storage.objects;
+create policy "campaign media owner delete" on storage.objects for delete to authenticated
+  using (bucket_id = 'campaign-media' and auth.uid()::text = (storage.foldername(name))[1]);
