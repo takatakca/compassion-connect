@@ -408,11 +408,13 @@ function StartPage() {
       <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
         <Button variant="outline" disabled={step === 0} onClick={() => setStep((s) => s - 1)}>Back</Button>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => save("draft")} disabled={submitting}>Save draft</Button>
+          <Button variant="outline" onClick={saveDraft} disabled={savingDraft || submitting}>
+            {savingDraft ? "Saving…" : "Save draft"}
+          </Button>
           {step < STEPS.length - 1 ? (
             <Button onClick={() => setStep((s) => s + 1)}>Next</Button>
           ) : (
-            <Button onClick={() => save("pending")} disabled={submitting}>{submitting ? "Publishing…" : "Publish for review"}</Button>
+            <Button onClick={publish} disabled={submitting}>{submitting ? "Publishing…" : "Publish for review"}</Button>
           )}
         </div>
       </div>
