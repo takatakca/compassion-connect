@@ -1,0 +1,63 @@
+// TAKATAK outbox writer (server-only).
+// RULE: only relationship/status/event METADATA leaves REVERS.
+// Confidential father-support case content, DPJ information, children's medical
+// records, legal documents, counsellor notes and verification uploads MUST NEVER
+// be placed in an outbox payload.
+import { supabaseAdmin } from "./supabase-admin.server";
+
+export const TAKATAK_EVENTS = [
+  "revers.father.enrolled",
+  "revers.support_case.created",
+  "revers.referral.completed",
+  "revers.event.registered",
+  "revers.event.attended",
+  "revers.campaign.created",
+  "revers.donation.completed",
+  "revers.housing.interest_registered",
+  "revers.goods_donation.received",
+  "revers.goods_donation.accepted",
+  "revers.shipment.completed",
+  "revers.volunteer.joined",
+] as const;
+
+export type TakatakEvent = (typeof TAKATAK_EVENTS)[number];
+
+/** Keys that are never allowed to leave the REVERS vertical. */
+const FORBIDDEN_KEYS = [
+  "note", "notes", "summary", "goals", "needs", "document", "documents",
+  "storage_path", "dpj", "medical", "legal", "evidence", "children_names",
+  "internal_notes", "case_notes", "diagnosis", "allegation",
+];
+
+function scrub(payload: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(payload)) {
+    if (FORBIDDEN_KEYS.some((f) => k.toLowerCase().includes(f))) continue;
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      out[k] = scrub(v as Record<string, unknown>);
+    } else {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+export async function emitTakatakEvent(
+  eventType: TakatakEvent,
+  subjectUserId: string | null,
+  payload: Record<string, unknown>,
+  idempotencyKey: string,
+): Promise<void> {
+  if (!supabaseAdmin) return;
+  try {
+    await supabaseAdmin.from("takatak_outbox").insert({
+      event_type: eventType,
+      idempotency_key: idempotencyKey,
+      subject_user_id: subjectUserId,
+      payload: scrub({ ...payload, program: "REVERS CANADA", emitted_at: new Date().toISOString() }),
+      status: "pending",
+    });
+  } catch {
+    // Outbox failures must never break the REVERS flow — TAKATAK may be down.
+  }
+}

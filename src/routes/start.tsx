@@ -14,7 +14,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { cad, pct } from "@/lib/format";
 
 export const Route = createFileRoute("/start")({
-  validateSearch: (s: Record<string, unknown>) => ({ draft: typeof s.draft === "string" ? s.draft : undefined }),
+  validateSearch: (s: Record<string, unknown>): { draft?: string } =>
+    typeof s.draft === "string" ? { draft: s.draft } : {},
   head: () => ({ meta: [{ title: "Start a fundraiser — REVERS CANADA" }] }),
   component: StartPage,
 });
