@@ -35,6 +35,9 @@ const FORBIDDEN_KEYS = [
   "note", "notes", "summary", "goals", "needs", "document", "documents",
   "storage_path", "dpj", "medical", "legal", "evidence", "children_names",
   "internal_notes", "case_notes", "diagnosis", "allegation",
+  "child", "children", "custody", "family_situation", "needs_summary",
+  "first_name", "school", "age_range",
+
 ];
 
 function scrub(payload: Record<string, unknown>): Record<string, unknown> {
