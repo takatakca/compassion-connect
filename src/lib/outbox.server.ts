@@ -6,19 +6,27 @@
 import { supabaseAdmin } from "./supabase-admin.server";
 
 export const TAKATAK_EVENTS = [
+  // REVERS FATHERS (father-anchored; metadata only)
   "revers.father.enrolled",
-  "revers.support_case.created",
-  "revers.referral.completed",
-  "revers.event.registered",
-  "revers.event.attended",
-  "revers.campaign.created",
-  "revers.donation.completed",
-  "revers.housing.interest_registered",
-  "revers.goods_donation.received",
-  "revers.goods_donation.accepted",
-  "revers.shipment.completed",
+  "revers.father.program_enrolled",
+  "revers.father.support_case.opened",
+  "revers.father.support_case.closed",
+  "revers.father.referral.completed",
+  "revers.father.appointment.scheduled",
+  "revers.father.event.registered",
+  "revers.father.event.attended",
+  "revers.father.campaign.created",
+  "revers.father.donation.completed",
+  "revers.father.housing.interest_registered",
+  "revers.father.employment.started",
+  "revers.father.mentorship.matched",
   "revers.volunteer.joined",
+  // REVERS HUMANITARIAN — Cuba Aid (separate program namespace)
+  "revers.humanitarian.goods_donation.received",
+  "revers.humanitarian.goods_donation.accepted",
+  "revers.humanitarian.shipment.completed",
 ] as const;
+
 
 export type TakatakEvent = (typeof TAKATAK_EVENTS)[number];
 
