@@ -1,82 +1,202 @@
-import { Link } from "@tanstack/react-router";
-import { Heart, Menu, LayoutDashboard, LogOut } from "lucide-react";
-import { useState } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { Menu, X, LayoutDashboard, LogOut, Globe } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth, signOut } from "@/hooks/use-auth";
+import { useI18n } from "@/lib/i18n";
+
+const NAV = [
+  { to: "/for-fathers", key: "nav.fathers" },
+  { to: "/how-we-help", key: "nav.howWeHelp" },
+  { to: "/browse", key: "nav.fundraising" },
+  { to: "/community", key: "nav.community" },
+  { to: "/events", key: "nav.events" },
+  { to: "/housing", key: "nav.housing" },
+  { to: "/ventures", key: "nav.ventures" },
+  { to: "/humanitarian/cuba", key: "nav.humanitarian" },
+  { to: "/get-involved", key: "nav.getInvolved" },
+] as const;
+
+export function Wordmark({ tone = "dark" }: { tone?: "dark" | "light" }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2.5">
+      <span
+        className={`grid h-9 w-9 shrink-0 place-items-center rounded-[10px] font-display text-[15px] font-bold ${
+          tone === "light" ? "bg-ink-foreground text-ink" : "bg-primary text-primary-foreground"
+        }`}
+      >
+        R
+      </span>
+      <span className="min-w-0 leading-none">
+        <span
+          className={`block font-display text-[17px] font-semibold tracking-[-0.01em] ${
+            tone === "light" ? "text-ink-foreground" : "text-foreground"
+          }`}
+        >
+          REVERS <span className="text-primary">CANADA</span>
+        </span>
+        <span
+          className={`mt-1 block text-[9px] uppercase tracking-[0.28em] ${
+            tone === "light" ? "text-ink-foreground/55" : "text-muted-foreground"
+          }`}
+        >
+          For fathers
+        </span>
+      </span>
+    </span>
+  );
+}
+
+function LangToggle({ tone }: { tone: "dark" | "light" }) {
+  const { lang, setLang } = useI18n();
+  return (
+    <button
+      type="button"
+      onClick={() => setLang(lang === "en" ? "fr" : "en")}
+      aria-label={lang === "en" ? "Passer en français" : "Switch to English"}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors ${
+        tone === "light"
+          ? "border-white/25 text-ink-foreground hover:bg-white/10"
+          : "border-border text-foreground/70 hover:bg-muted"
+      }`}
+    >
+      <Globe className="h-3.5 w-3.5" />
+      {lang === "en" ? "FR" : "EN"}
+    </button>
+  );
+}
 
 export function SiteHeader() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const links = [
-    { to: "/browse", label: "Browse" },
-    { to: "/categories", label: "Categories" },
-    { to: "/how-it-works", label: "How it works" },
-    { to: "/about", label: "About" },
-  ] as const;
+  const [scrolled, setScrolled] = useState(false);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const overHero = pathname === "/";
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  const transparent = overHero && !scrolled && !open;
+  const tone: "dark" | "light" = transparent ? "light" : "dark";
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-        <Link to="/" className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-md bg-primary text-primary-foreground">
-            <Heart className="h-4 w-4" fill="currentColor" />
-          </span>
-          <span className="text-lg font-bold tracking-tight">
-            REVERS <span className="text-primary">CANADA</span>
-          </span>
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+        transparent
+          ? "bg-transparent"
+          : "border-b border-border/70 bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70"
+      }`}
+    >
+      <div className="mx-auto grid max-w-[1500px] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 md:px-8">
+        <Link to="/" className="min-w-0">
+          <Wordmark tone={tone} />
         </Link>
-        <nav className="hidden items-center gap-6 md:flex">
-          {links.map((l) => (
-            <Link
-              key={l.to}
-              to={l.to}
-              className="text-sm font-medium text-foreground/70 transition-colors hover:text-foreground"
-              activeProps={{ className: "text-foreground" }}
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="hidden items-center gap-2 md:flex">
-          {user ? (
-            <>
-              <Button asChild variant="ghost" size="sm"><Link to="/dashboard"><LayoutDashboard className="h-4 w-4" />Dashboard</Link></Button>
-              <Button variant="ghost" size="sm" onClick={signOut}><LogOut className="h-4 w-4" />Log out</Button>
-            </>
-          ) : (
-            <Button asChild variant="ghost" size="sm"><Link to="/login">Log in</Link></Button>
-          )}
-          <Button asChild size="sm">
-            <Link to="/start">Start a fundraiser</Link>
-          </Button>
-        </div>
-        <button
-          className="md:hidden"
-          aria-label="Open menu"
-          onClick={() => setOpen((v) => !v)}
-        >
-          <Menu className="h-6 w-6" />
-        </button>
-      </div>
-      {open && (
-        <div className="border-t md:hidden">
-          <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-3">
-            {links.map((l) => (
+
+        <div className="flex items-center gap-2">
+          <nav className="hidden items-center gap-1 xl:flex">
+            {NAV.map((l) => (
               <Link
                 key={l.to}
                 to={l.to}
-                onClick={() => setOpen(false)}
-                className="rounded px-2 py-2 text-sm hover:bg-accent"
+                className={`rounded-full px-3 py-2 text-[13px] font-medium transition-colors ${
+                  transparent
+                    ? "text-ink-foreground/80 hover:bg-white/10 hover:text-ink-foreground"
+                    : "text-foreground/70 hover:bg-muted hover:text-foreground"
+                }`}
+                activeProps={{
+                  className: transparent ? "text-ink-foreground bg-white/10" : "text-foreground bg-muted",
+                }}
               >
-                {l.label}
+                {t(l.key)}
               </Link>
             ))}
-            <Link to="/login" onClick={() => setOpen(false)} className="rounded px-2 py-2 text-sm hover:bg-accent">
-              Log in
-            </Link>
-            <Button asChild size="sm" className="mt-2">
-              <Link to="/start" onClick={() => setOpen(false)}>Start a fundraiser</Link>
+          </nav>
+
+          <span className="hidden md:inline-flex">
+            <LangToggle tone={tone} />
+          </span>
+
+          <div className="hidden items-center gap-2 lg:flex">
+            {user ? (
+              <>
+                <Button asChild variant="ghost" size="sm" className={transparent ? "text-ink-foreground hover:bg-white/10" : ""}>
+                  <Link to="/dashboard">
+                    <LayoutDashboard className="h-4 w-4" />
+                    {t("nav.dashboard")}
+                  </Link>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={signOut}
+                  className={transparent ? "text-ink-foreground hover:bg-white/10" : ""}
+                >
+                  <LogOut className="h-4 w-4" />
+                  {t("nav.logout")}
+                </Button>
+              </>
+            ) : (
+              <Button asChild variant="ghost" size="sm" className={transparent ? "text-ink-foreground hover:bg-white/10" : ""}>
+                <Link to="/login">{t("nav.login")}</Link>
+              </Button>
+            )}
+            <Button asChild size="sm" className="btn-sweep rounded-full px-5">
+              <Link to="/get-help">{t("nav.getHelp")}</Link>
             </Button>
+          </div>
+
+          <button
+            className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors xl:hidden ${
+              transparent ? "text-ink-foreground hover:bg-white/10" : "text-foreground hover:bg-muted"
+            }`}
+            aria-label={open ? t("nav.closeMenu") : t("nav.openMenu")}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <div className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-border bg-background xl:hidden">
+          <div className="mx-auto flex max-w-[1500px] flex-col gap-1 px-4 py-4">
+            {NAV.map((l) => (
+              <Link
+                key={l.to}
+                to={l.to}
+                className="rounded-xl px-3 py-3 text-[15px] font-medium hover:bg-muted"
+              >
+                {t(l.key)}
+              </Link>
+            ))}
+            <div className="mt-2 flex items-center gap-2">
+              <LangToggle tone="dark" />
+              {user ? (
+                <Button asChild variant="outline" size="sm" className="flex-1">
+                  <Link to="/dashboard">{t("nav.dashboard")}</Link>
+                </Button>
+              ) : (
+                <Button asChild variant="outline" size="sm" className="flex-1">
+                  <Link to="/login">{t("nav.login")}</Link>
+                </Button>
+              )}
+            </div>
+            <div className="mt-2 grid gap-2">
+              <Button asChild className="rounded-full">
+                <Link to="/get-help">{t("nav.getHelp")}</Link>
+              </Button>
+              <Button asChild variant="outline" className="rounded-full">
+                <Link to="/start">{t("nav.startFundraiser")}</Link>
+              </Button>
+            </div>
           </div>
         </div>
       )}
@@ -85,40 +205,60 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
+  const { t } = useI18n();
   return (
-    <footer className="mt-24 border-t bg-secondary text-secondary-foreground">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-md bg-primary text-primary-foreground">
-              <Heart className="h-4 w-4" fill="currentColor" />
-            </span>
-            <span className="text-lg font-bold">REVERS CANADA</span>
+    <footer className="mt-0 bg-ink text-ink-foreground">
+      <div className="mx-auto max-w-[1500px] px-4 py-16 md:px-8">
+        <div className="grid gap-12 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+          <div className="max-w-md">
+            <Wordmark tone="light" />
+            <p className="mt-5 font-display text-xl leading-snug tracking-[-0.01em]">
+              {t("footer.tagline")}
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-ink-foreground/60">{t("footer.mission")}</p>
           </div>
-          <p className="mt-3 text-sm text-secondary-foreground/70">
-            Helping Canadians raise funds for the people and causes they love.
-          </p>
+          <FooterCol
+            title={t("footer.programs")}
+            links={[
+              { to: "/for-fathers", label: t("nav.fathers") },
+              { to: "/how-we-help", label: t("nav.howWeHelp") },
+              { to: "/community", label: t("nav.community") },
+              { to: "/events", label: t("nav.events") },
+              { to: "/housing", label: t("nav.housing") },
+              { to: "/ventures", label: t("nav.ventures") },
+              { to: "/humanitarian/cuba", label: t("nav.humanitarian") },
+            ]}
+          />
+          <FooterCol
+            title={t("footer.support")}
+            links={[
+              { to: "/get-help", label: t("nav.getHelp") },
+              { to: "/browse", label: t("nav.fundraising") },
+              { to: "/start", label: t("nav.startFundraiser") },
+              { to: "/get-involved", label: t("nav.getInvolved") },
+              { to: "/help", label: "Help Centre" },
+              { to: "/trust-safety", label: "Trust & Safety" },
+            ]}
+          />
+          <FooterCol
+            title={t("footer.legal")}
+            links={[
+              { to: "/terms", label: "Terms" },
+              { to: "/privacy", label: "Privacy" },
+              { to: "/refund-policy", label: "Refunds" },
+              { to: "/donor-protection", label: "Donor protection" },
+              { to: "/login", label: t("nav.login") },
+              { to: "/signup", label: t("footer.signup") },
+            ]}
+          />
         </div>
-        <FooterCol title="Platform" links={[
-          { to: "/browse", label: "Browse fundraisers" },
-          { to: "/categories", label: "Categories" },
-          { to: "/start", label: "Start a fundraiser" },
-          { to: "/how-it-works", label: "How it works" },
-        ]} />
-        <FooterCol title="Trust" links={[
-          { to: "/trust-safety", label: "Trust & Safety" },
-          { to: "/help", label: "Help Center" },
-          { to: "/terms", label: "Terms" },
-          { to: "/privacy", label: "Privacy" },
-        ]} />
-        <FooterCol title="Account" links={[
-          { to: "/login", label: "Log in" },
-          { to: "/signup", label: "Sign up" },
-          { to: "/dashboard", label: "Dashboard" },
-        ]} />
       </div>
-      <div className="border-t border-white/10 py-6 text-center text-xs text-secondary-foreground/60">
-        © {new Date().getFullYear()} REVERS CANADA. Made with ❤ across Canada.
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-[1500px] flex-col gap-2 px-4 py-6 text-xs text-ink-foreground/50 md:flex-row md:items-center md:justify-between md:px-8">
+          <span>© {new Date().getFullYear()} REVERS CANADA. {t("footer.rights")}</span>
+          <span>{t("footer.confidential")}</span>
+          <span>{t("footer.madeIn")}</span>
+        </div>
       </div>
     </footer>
   );
@@ -127,11 +267,16 @@ export function SiteFooter() {
 function FooterCol({ title, links }: { title: string; links: { to: string; label: string }[] }) {
   return (
     <div>
-      <h4 className="mb-3 text-sm font-semibold">{title}</h4>
-      <ul className="space-y-2">
+      <h4 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-foreground/45">
+        {title}
+      </h4>
+      <ul className="space-y-2.5">
         {links.map((l) => (
           <li key={l.to}>
-            <Link to={l.to} className="text-sm text-secondary-foreground/70 hover:text-secondary-foreground">
+            <Link
+              to={l.to}
+              className="text-sm text-ink-foreground/75 transition-colors hover:text-ink-foreground"
+            >
               {l.label}
             </Link>
           </li>
