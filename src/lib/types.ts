@@ -19,6 +19,13 @@ export interface Campaign {
   beneficiary_type?: string;
   beneficiary_name?: string | null;
   organizer_name?: string;
+  /** Portrait of the father / organizer for editorial cards. */
+  organizer_avatar_url?: string;
+  /** One-line human context: "Father of two · Montréal". */
+  organizer_context?: string;
+  /** Short plain-language need label: "Custody & legal costs". */
+  need_label?: string;
+
   organizer_email?: string | null;
   organizer_phone?: string | null;
   organizer_relationship?: string | null;
