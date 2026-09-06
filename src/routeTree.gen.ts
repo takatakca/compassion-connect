@@ -24,6 +24,7 @@ import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as FundraisingTipsRouteImport } from './routes/fundraising-tips'
 import { Route as FraudPreventionRouteImport } from './routes/fraud-prevention'
+import { Route as ForFathersRouteImport } from './routes/for-fathers'
 import { Route as DonorProtectionRouteImport } from './routes/donor-protection'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CommunityGuidelinesRouteImport } from './routes/community-guidelines'
@@ -136,6 +137,11 @@ const FundraisingTipsRoute = FundraisingTipsRouteImport.update({
 const FraudPreventionRoute = FraudPreventionRouteImport.update({
   id: '/fraud-prevention',
   path: '/fraud-prevention',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForFathersRoute = ForFathersRouteImport.update({
+  id: '/for-fathers',
+  path: '/for-fathers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DonorProtectionRoute = DonorProtectionRouteImport.update({
@@ -340,6 +346,7 @@ export interface FileRoutesByFullPath {
   '/community-guidelines': typeof CommunityGuidelinesRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/donor-protection': typeof DonorProtectionRoute
+  '/for-fathers': typeof ForFathersRoute
   '/fraud-prevention': typeof FraudPreventionRoute
   '/fundraising-tips': typeof FundraisingTipsRoute
   '/help': typeof HelpRoute
@@ -393,6 +400,7 @@ export interface FileRoutesByTo {
   '/categories': typeof CategoriesRoute
   '/community-guidelines': typeof CommunityGuidelinesRoute
   '/donor-protection': typeof DonorProtectionRoute
+  '/for-fathers': typeof ForFathersRoute
   '/fraud-prevention': typeof FraudPreventionRoute
   '/fundraising-tips': typeof FundraisingTipsRoute
   '/help': typeof HelpRoute
@@ -449,6 +457,7 @@ export interface FileRoutesById {
   '/community-guidelines': typeof CommunityGuidelinesRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/donor-protection': typeof DonorProtectionRoute
+  '/for-fathers': typeof ForFathersRoute
   '/fraud-prevention': typeof FraudPreventionRoute
   '/fundraising-tips': typeof FundraisingTipsRoute
   '/help': typeof HelpRoute
@@ -506,6 +515,7 @@ export interface FileRouteTypes {
     | '/community-guidelines'
     | '/dashboard'
     | '/donor-protection'
+    | '/for-fathers'
     | '/fraud-prevention'
     | '/fundraising-tips'
     | '/help'
@@ -559,6 +569,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/community-guidelines'
     | '/donor-protection'
+    | '/for-fathers'
     | '/fraud-prevention'
     | '/fundraising-tips'
     | '/help'
@@ -614,6 +625,7 @@ export interface FileRouteTypes {
     | '/community-guidelines'
     | '/dashboard'
     | '/donor-protection'
+    | '/for-fathers'
     | '/fraud-prevention'
     | '/fundraising-tips'
     | '/help'
@@ -670,6 +682,7 @@ export interface RootRouteChildren {
   CommunityGuidelinesRoute: typeof CommunityGuidelinesRoute
   DashboardRoute: typeof DashboardRouteWithChildren
   DonorProtectionRoute: typeof DonorProtectionRoute
+  ForFathersRoute: typeof ForFathersRoute
   FraudPreventionRoute: typeof FraudPreventionRoute
   FundraisingTipsRoute: typeof FundraisingTipsRoute
   HelpRoute: typeof HelpRoute
@@ -802,6 +815,13 @@ declare module '@tanstack/react-router' {
       path: '/fraud-prevention'
       fullPath: '/fraud-prevention'
       preLoaderRoute: typeof FraudPreventionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/for-fathers': {
+      id: '/for-fathers'
+      path: '/for-fathers'
+      fullPath: '/for-fathers'
+      preLoaderRoute: typeof ForFathersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/donor-protection': {
@@ -1140,6 +1160,7 @@ const rootRouteChildren: RootRouteChildren = {
   CommunityGuidelinesRoute: CommunityGuidelinesRoute,
   DashboardRoute: DashboardRouteWithChildren,
   DonorProtectionRoute: DonorProtectionRoute,
+  ForFathersRoute: ForFathersRoute,
   FraudPreventionRoute: FraudPreventionRoute,
   FundraisingTipsRoute: FundraisingTipsRoute,
   HelpRoute: HelpRoute,
