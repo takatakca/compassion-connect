@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useI18n } from "@/lib/i18n";
+import { isHeroRoute } from "@/lib/chrome";
 
 const NAV = [
   { to: "/for-fathers", key: "nav.fathers" },
@@ -18,6 +19,8 @@ const NAV = [
 ] as const;
 
 export function Wordmark({ tone = "dark" }: { tone?: "dark" | "light" }) {
+  const { lang } = useI18n();
+  const tagline = lang === "fr" ? "Pour les pères" : "For fathers";
   return (
     <span className="flex min-w-0 items-center gap-2.5">
       <span
@@ -40,7 +43,7 @@ export function Wordmark({ tone = "dark" }: { tone?: "dark" | "light" }) {
             tone === "light" ? "text-ink-foreground/55" : "text-muted-foreground"
           }`}
         >
-          For fathers
+          {tagline}
         </span>
       </span>
     </span>
@@ -72,7 +75,7 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const overHero = pathname === "/";
+  const overHero = isHeroRoute(pathname);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
