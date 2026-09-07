@@ -20,6 +20,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PayoutPolicyRouteImport } from './routes/payout-policy'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as HowWeHelpRouteImport } from './routes/how-we-help'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as FundraisingTipsRouteImport } from './routes/fundraising-tips'
@@ -117,6 +118,11 @@ const PayoutPolicyRoute = PayoutPolicyRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowWeHelpRoute = HowWeHelpRouteImport.update({
+  id: '/how-we-help',
+  path: '/how-we-help',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
@@ -351,6 +357,7 @@ export interface FileRoutesByFullPath {
   '/fundraising-tips': typeof FundraisingTipsRoute
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/how-we-help': typeof HowWeHelpRoute
   '/login': typeof LoginRoute
   '/payout-policy': typeof PayoutPolicyRoute
   '/pricing': typeof PricingRoute
@@ -405,6 +412,7 @@ export interface FileRoutesByTo {
   '/fundraising-tips': typeof FundraisingTipsRoute
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/how-we-help': typeof HowWeHelpRoute
   '/login': typeof LoginRoute
   '/payout-policy': typeof PayoutPolicyRoute
   '/pricing': typeof PricingRoute
@@ -462,6 +470,7 @@ export interface FileRoutesById {
   '/fundraising-tips': typeof FundraisingTipsRoute
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/how-we-help': typeof HowWeHelpRoute
   '/login': typeof LoginRoute
   '/payout-policy': typeof PayoutPolicyRoute
   '/pricing': typeof PricingRoute
@@ -520,6 +529,7 @@ export interface FileRouteTypes {
     | '/fundraising-tips'
     | '/help'
     | '/how-it-works'
+    | '/how-we-help'
     | '/login'
     | '/payout-policy'
     | '/pricing'
@@ -574,6 +584,7 @@ export interface FileRouteTypes {
     | '/fundraising-tips'
     | '/help'
     | '/how-it-works'
+    | '/how-we-help'
     | '/login'
     | '/payout-policy'
     | '/pricing'
@@ -630,6 +641,7 @@ export interface FileRouteTypes {
     | '/fundraising-tips'
     | '/help'
     | '/how-it-works'
+    | '/how-we-help'
     | '/login'
     | '/payout-policy'
     | '/pricing'
@@ -687,6 +699,7 @@ export interface RootRouteChildren {
   FundraisingTipsRoute: typeof FundraisingTipsRoute
   HelpRoute: typeof HelpRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  HowWeHelpRoute: typeof HowWeHelpRoute
   LoginRoute: typeof LoginRoute
   PayoutPolicyRoute: typeof PayoutPolicyRoute
   PricingRoute: typeof PricingRoute
@@ -787,6 +800,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-we-help': {
+      id: '/how-we-help'
+      path: '/how-we-help'
+      fullPath: '/how-we-help'
+      preLoaderRoute: typeof HowWeHelpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/how-it-works': {
@@ -1165,6 +1185,7 @@ const rootRouteChildren: RootRouteChildren = {
   FundraisingTipsRoute: FundraisingTipsRoute,
   HelpRoute: HelpRoute,
   HowItWorksRoute: HowItWorksRoute,
+  HowWeHelpRoute: HowWeHelpRoute,
   LoginRoute: LoginRoute,
   PayoutPolicyRoute: PayoutPolicyRoute,
   PricingRoute: PricingRoute,
