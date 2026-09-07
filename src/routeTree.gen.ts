@@ -23,6 +23,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as HowWeHelpRouteImport } from './routes/how-we-help'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as GetHelpRouteImport } from './routes/get-help'
 import { Route as FundraisingTipsRouteImport } from './routes/fundraising-tips'
 import { Route as FraudPreventionRouteImport } from './routes/fraud-prevention'
 import { Route as ForFathersRouteImport } from './routes/for-fathers'
@@ -133,6 +134,11 @@ const HowItWorksRoute = HowItWorksRouteImport.update({
 const HelpRoute = HelpRouteImport.update({
   id: '/help',
   path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GetHelpRoute = GetHelpRouteImport.update({
+  id: '/get-help',
+  path: '/get-help',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FundraisingTipsRoute = FundraisingTipsRouteImport.update({
@@ -355,6 +361,7 @@ export interface FileRoutesByFullPath {
   '/for-fathers': typeof ForFathersRoute
   '/fraud-prevention': typeof FraudPreventionRoute
   '/fundraising-tips': typeof FundraisingTipsRoute
+  '/get-help': typeof GetHelpRoute
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/how-we-help': typeof HowWeHelpRoute
@@ -410,6 +417,7 @@ export interface FileRoutesByTo {
   '/for-fathers': typeof ForFathersRoute
   '/fraud-prevention': typeof FraudPreventionRoute
   '/fundraising-tips': typeof FundraisingTipsRoute
+  '/get-help': typeof GetHelpRoute
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/how-we-help': typeof HowWeHelpRoute
@@ -468,6 +476,7 @@ export interface FileRoutesById {
   '/for-fathers': typeof ForFathersRoute
   '/fraud-prevention': typeof FraudPreventionRoute
   '/fundraising-tips': typeof FundraisingTipsRoute
+  '/get-help': typeof GetHelpRoute
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/how-we-help': typeof HowWeHelpRoute
@@ -527,6 +536,7 @@ export interface FileRouteTypes {
     | '/for-fathers'
     | '/fraud-prevention'
     | '/fundraising-tips'
+    | '/get-help'
     | '/help'
     | '/how-it-works'
     | '/how-we-help'
@@ -582,6 +592,7 @@ export interface FileRouteTypes {
     | '/for-fathers'
     | '/fraud-prevention'
     | '/fundraising-tips'
+    | '/get-help'
     | '/help'
     | '/how-it-works'
     | '/how-we-help'
@@ -639,6 +650,7 @@ export interface FileRouteTypes {
     | '/for-fathers'
     | '/fraud-prevention'
     | '/fundraising-tips'
+    | '/get-help'
     | '/help'
     | '/how-it-works'
     | '/how-we-help'
@@ -697,6 +709,7 @@ export interface RootRouteChildren {
   ForFathersRoute: typeof ForFathersRoute
   FraudPreventionRoute: typeof FraudPreventionRoute
   FundraisingTipsRoute: typeof FundraisingTipsRoute
+  GetHelpRoute: typeof GetHelpRoute
   HelpRoute: typeof HelpRoute
   HowItWorksRoute: typeof HowItWorksRoute
   HowWeHelpRoute: typeof HowWeHelpRoute
@@ -821,6 +834,13 @@ declare module '@tanstack/react-router' {
       path: '/help'
       fullPath: '/help'
       preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/get-help': {
+      id: '/get-help'
+      path: '/get-help'
+      fullPath: '/get-help'
+      preLoaderRoute: typeof GetHelpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fundraising-tips': {
@@ -1183,6 +1203,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForFathersRoute: ForFathersRoute,
   FraudPreventionRoute: FraudPreventionRoute,
   FundraisingTipsRoute: FundraisingTipsRoute,
+  GetHelpRoute: GetHelpRoute,
   HelpRoute: HelpRoute,
   HowItWorksRoute: HowItWorksRoute,
   HowWeHelpRoute: HowWeHelpRoute,
