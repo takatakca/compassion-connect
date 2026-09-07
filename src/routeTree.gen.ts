@@ -20,14 +20,17 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PayoutPolicyRouteImport } from './routes/payout-policy'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as HowWeHelpRouteImport } from './routes/how-we-help'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as GetHelpRouteImport } from './routes/get-help'
 import { Route as FundraisingTipsRouteImport } from './routes/fundraising-tips'
 import { Route as FraudPreventionRouteImport } from './routes/fraud-prevention'
 import { Route as ForFathersRouteImport } from './routes/for-fathers'
 import { Route as DonorProtectionRouteImport } from './routes/donor-protection'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CommunityGuidelinesRouteImport } from './routes/community-guidelines'
+import { Route as CommunityRouteImport } from './routes/community'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -119,6 +122,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HowWeHelpRoute = HowWeHelpRouteImport.update({
+  id: '/how-we-help',
+  path: '/how-we-help',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
@@ -127,6 +135,11 @@ const HowItWorksRoute = HowItWorksRouteImport.update({
 const HelpRoute = HelpRouteImport.update({
   id: '/help',
   path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GetHelpRoute = GetHelpRouteImport.update({
+  id: '/get-help',
+  path: '/get-help',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FundraisingTipsRoute = FundraisingTipsRouteImport.update({
@@ -157,6 +170,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const CommunityGuidelinesRoute = CommunityGuidelinesRouteImport.update({
   id: '/community-guidelines',
   path: '/community-guidelines',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityRoute = CommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoriesRoute = CategoriesRouteImport.update({
@@ -343,14 +361,17 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/browse': typeof BrowseRoute
   '/categories': typeof CategoriesRoute
+  '/community': typeof CommunityRoute
   '/community-guidelines': typeof CommunityGuidelinesRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/donor-protection': typeof DonorProtectionRoute
   '/for-fathers': typeof ForFathersRoute
   '/fraud-prevention': typeof FraudPreventionRoute
   '/fundraising-tips': typeof FundraisingTipsRoute
+  '/get-help': typeof GetHelpRoute
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/how-we-help': typeof HowWeHelpRoute
   '/login': typeof LoginRoute
   '/payout-policy': typeof PayoutPolicyRoute
   '/pricing': typeof PricingRoute
@@ -398,13 +419,16 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/browse': typeof BrowseRoute
   '/categories': typeof CategoriesRoute
+  '/community': typeof CommunityRoute
   '/community-guidelines': typeof CommunityGuidelinesRoute
   '/donor-protection': typeof DonorProtectionRoute
   '/for-fathers': typeof ForFathersRoute
   '/fraud-prevention': typeof FraudPreventionRoute
   '/fundraising-tips': typeof FundraisingTipsRoute
+  '/get-help': typeof GetHelpRoute
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/how-we-help': typeof HowWeHelpRoute
   '/login': typeof LoginRoute
   '/payout-policy': typeof PayoutPolicyRoute
   '/pricing': typeof PricingRoute
@@ -454,14 +478,17 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/browse': typeof BrowseRoute
   '/categories': typeof CategoriesRoute
+  '/community': typeof CommunityRoute
   '/community-guidelines': typeof CommunityGuidelinesRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/donor-protection': typeof DonorProtectionRoute
   '/for-fathers': typeof ForFathersRoute
   '/fraud-prevention': typeof FraudPreventionRoute
   '/fundraising-tips': typeof FundraisingTipsRoute
+  '/get-help': typeof GetHelpRoute
   '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/how-we-help': typeof HowWeHelpRoute
   '/login': typeof LoginRoute
   '/payout-policy': typeof PayoutPolicyRoute
   '/pricing': typeof PricingRoute
@@ -512,14 +539,17 @@ export interface FileRouteTypes {
     | '/admin'
     | '/browse'
     | '/categories'
+    | '/community'
     | '/community-guidelines'
     | '/dashboard'
     | '/donor-protection'
     | '/for-fathers'
     | '/fraud-prevention'
     | '/fundraising-tips'
+    | '/get-help'
     | '/help'
     | '/how-it-works'
+    | '/how-we-help'
     | '/login'
     | '/payout-policy'
     | '/pricing'
@@ -567,13 +597,16 @@ export interface FileRouteTypes {
     | '/about'
     | '/browse'
     | '/categories'
+    | '/community'
     | '/community-guidelines'
     | '/donor-protection'
     | '/for-fathers'
     | '/fraud-prevention'
     | '/fundraising-tips'
+    | '/get-help'
     | '/help'
     | '/how-it-works'
+    | '/how-we-help'
     | '/login'
     | '/payout-policy'
     | '/pricing'
@@ -622,14 +655,17 @@ export interface FileRouteTypes {
     | '/admin'
     | '/browse'
     | '/categories'
+    | '/community'
     | '/community-guidelines'
     | '/dashboard'
     | '/donor-protection'
     | '/for-fathers'
     | '/fraud-prevention'
     | '/fundraising-tips'
+    | '/get-help'
     | '/help'
     | '/how-it-works'
+    | '/how-we-help'
     | '/login'
     | '/payout-policy'
     | '/pricing'
@@ -679,14 +715,17 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   BrowseRoute: typeof BrowseRoute
   CategoriesRoute: typeof CategoriesRoute
+  CommunityRoute: typeof CommunityRoute
   CommunityGuidelinesRoute: typeof CommunityGuidelinesRoute
   DashboardRoute: typeof DashboardRouteWithChildren
   DonorProtectionRoute: typeof DonorProtectionRoute
   ForFathersRoute: typeof ForFathersRoute
   FraudPreventionRoute: typeof FraudPreventionRoute
   FundraisingTipsRoute: typeof FundraisingTipsRoute
+  GetHelpRoute: typeof GetHelpRoute
   HelpRoute: typeof HelpRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  HowWeHelpRoute: typeof HowWeHelpRoute
   LoginRoute: typeof LoginRoute
   PayoutPolicyRoute: typeof PayoutPolicyRoute
   PricingRoute: typeof PricingRoute
@@ -789,6 +828,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/how-we-help': {
+      id: '/how-we-help'
+      path: '/how-we-help'
+      fullPath: '/how-we-help'
+      preLoaderRoute: typeof HowWeHelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/how-it-works': {
       id: '/how-it-works'
       path: '/how-it-works'
@@ -801,6 +847,13 @@ declare module '@tanstack/react-router' {
       path: '/help'
       fullPath: '/help'
       preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/get-help': {
+      id: '/get-help'
+      path: '/get-help'
+      fullPath: '/get-help'
+      preLoaderRoute: typeof GetHelpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fundraising-tips': {
@@ -843,6 +896,13 @@ declare module '@tanstack/react-router' {
       path: '/community-guidelines'
       fullPath: '/community-guidelines'
       preLoaderRoute: typeof CommunityGuidelinesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community': {
+      id: '/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof CommunityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/categories': {
@@ -1157,14 +1217,17 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   BrowseRoute: BrowseRoute,
   CategoriesRoute: CategoriesRoute,
+  CommunityRoute: CommunityRoute,
   CommunityGuidelinesRoute: CommunityGuidelinesRoute,
   DashboardRoute: DashboardRouteWithChildren,
   DonorProtectionRoute: DonorProtectionRoute,
   ForFathersRoute: ForFathersRoute,
   FraudPreventionRoute: FraudPreventionRoute,
   FundraisingTipsRoute: FundraisingTipsRoute,
+  GetHelpRoute: GetHelpRoute,
   HelpRoute: HelpRoute,
   HowItWorksRoute: HowItWorksRoute,
+  HowWeHelpRoute: HowWeHelpRoute,
   LoginRoute: LoginRoute,
   PayoutPolicyRoute: PayoutPolicyRoute,
   PricingRoute: PricingRoute,
