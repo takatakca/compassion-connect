@@ -30,6 +30,7 @@ import { Route as ForFathersRouteImport } from './routes/for-fathers'
 import { Route as DonorProtectionRouteImport } from './routes/donor-protection'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CommunityGuidelinesRouteImport } from './routes/community-guidelines'
+import { Route as CommunityRouteImport } from './routes/community'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -169,6 +170,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const CommunityGuidelinesRoute = CommunityGuidelinesRouteImport.update({
   id: '/community-guidelines',
   path: '/community-guidelines',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityRoute = CommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoriesRoute = CategoriesRouteImport.update({
@@ -355,6 +361,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/browse': typeof BrowseRoute
   '/categories': typeof CategoriesRoute
+  '/community': typeof CommunityRoute
   '/community-guidelines': typeof CommunityGuidelinesRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/donor-protection': typeof DonorProtectionRoute
@@ -412,6 +419,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/browse': typeof BrowseRoute
   '/categories': typeof CategoriesRoute
+  '/community': typeof CommunityRoute
   '/community-guidelines': typeof CommunityGuidelinesRoute
   '/donor-protection': typeof DonorProtectionRoute
   '/for-fathers': typeof ForFathersRoute
@@ -470,6 +478,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/browse': typeof BrowseRoute
   '/categories': typeof CategoriesRoute
+  '/community': typeof CommunityRoute
   '/community-guidelines': typeof CommunityGuidelinesRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/donor-protection': typeof DonorProtectionRoute
@@ -530,6 +539,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/browse'
     | '/categories'
+    | '/community'
     | '/community-guidelines'
     | '/dashboard'
     | '/donor-protection'
@@ -587,6 +597,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/browse'
     | '/categories'
+    | '/community'
     | '/community-guidelines'
     | '/donor-protection'
     | '/for-fathers'
@@ -644,6 +655,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/browse'
     | '/categories'
+    | '/community'
     | '/community-guidelines'
     | '/dashboard'
     | '/donor-protection'
@@ -703,6 +715,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   BrowseRoute: typeof BrowseRoute
   CategoriesRoute: typeof CategoriesRoute
+  CommunityRoute: typeof CommunityRoute
   CommunityGuidelinesRoute: typeof CommunityGuidelinesRoute
   DashboardRoute: typeof DashboardRouteWithChildren
   DonorProtectionRoute: typeof DonorProtectionRoute
@@ -883,6 +896,13 @@ declare module '@tanstack/react-router' {
       path: '/community-guidelines'
       fullPath: '/community-guidelines'
       preLoaderRoute: typeof CommunityGuidelinesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community': {
+      id: '/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof CommunityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/categories': {
@@ -1197,6 +1217,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   BrowseRoute: BrowseRoute,
   CategoriesRoute: CategoriesRoute,
+  CommunityRoute: CommunityRoute,
   CommunityGuidelinesRoute: CommunityGuidelinesRoute,
   DashboardRoute: DashboardRouteWithChildren,
   DonorProtectionRoute: DonorProtectionRoute,
