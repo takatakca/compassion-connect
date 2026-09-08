@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VerificationPolicyRouteImport } from './routes/verification-policy'
+import { Route as VenturesRouteImport } from './routes/ventures'
 import { Route as TrustSafetyRouteImport } from './routes/trust-safety'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as StartRouteImport } from './routes/start'
@@ -22,11 +23,14 @@ import { Route as PayoutPolicyRouteImport } from './routes/payout-policy'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as HowWeHelpRouteImport } from './routes/how-we-help'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as HousingRouteImport } from './routes/housing'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as GetInvolvedRouteImport } from './routes/get-involved'
 import { Route as GetHelpRouteImport } from './routes/get-help'
 import { Route as FundraisingTipsRouteImport } from './routes/fundraising-tips'
 import { Route as FraudPreventionRouteImport } from './routes/fraud-prevention'
 import { Route as ForFathersRouteImport } from './routes/for-fathers'
+import { Route as EventsRouteImport } from './routes/events'
 import { Route as DonorProtectionRouteImport } from './routes/donor-protection'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CommunityGuidelinesRouteImport } from './routes/community-guidelines'
@@ -38,6 +42,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as HumanitarianCubaRouteImport } from './routes/humanitarian.cuba'
 import { Route as FundraiserIdRouteImport } from './routes/fundraiser.$id'
 import { Route as DonationSuccessRouteImport } from './routes/donation.success'
 import { Route as DonationCancelRouteImport } from './routes/donation.cancel'
@@ -70,6 +75,11 @@ import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/
 const VerificationPolicyRoute = VerificationPolicyRouteImport.update({
   id: '/verification-policy',
   path: '/verification-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VenturesRoute = VenturesRouteImport.update({
+  id: '/ventures',
+  path: '/ventures',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TrustSafetyRoute = TrustSafetyRouteImport.update({
@@ -132,9 +142,19 @@ const HowItWorksRoute = HowItWorksRouteImport.update({
   path: '/how-it-works',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HousingRoute = HousingRouteImport.update({
+  id: '/housing',
+  path: '/housing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HelpRoute = HelpRouteImport.update({
   id: '/help',
   path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GetInvolvedRoute = GetInvolvedRouteImport.update({
+  id: '/get-involved',
+  path: '/get-involved',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GetHelpRoute = GetHelpRouteImport.update({
@@ -155,6 +175,11 @@ const FraudPreventionRoute = FraudPreventionRouteImport.update({
 const ForFathersRoute = ForFathersRouteImport.update({
   id: '/for-fathers',
   path: '/for-fathers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DonorProtectionRoute = DonorProtectionRouteImport.update({
@@ -211,6 +236,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AdminRoute,
+} as any)
+const HumanitarianCubaRoute = HumanitarianCubaRouteImport.update({
+  id: '/humanitarian/cuba',
+  path: '/humanitarian/cuba',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const FundraiserIdRoute = FundraiserIdRouteImport.update({
   id: '/fundraiser/$id',
@@ -365,11 +395,14 @@ export interface FileRoutesByFullPath {
   '/community-guidelines': typeof CommunityGuidelinesRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/donor-protection': typeof DonorProtectionRoute
+  '/events': typeof EventsRoute
   '/for-fathers': typeof ForFathersRoute
   '/fraud-prevention': typeof FraudPreventionRoute
   '/fundraising-tips': typeof FundraisingTipsRoute
   '/get-help': typeof GetHelpRoute
+  '/get-involved': typeof GetInvolvedRoute
   '/help': typeof HelpRoute
+  '/housing': typeof HousingRoute
   '/how-it-works': typeof HowItWorksRoute
   '/how-we-help': typeof HowWeHelpRoute
   '/login': typeof LoginRoute
@@ -382,6 +415,7 @@ export interface FileRoutesByFullPath {
   '/start': typeof StartRoute
   '/terms': typeof TermsRoute
   '/trust-safety': typeof TrustSafetyRoute
+  '/ventures': typeof VenturesRoute
   '/verification-policy': typeof VerificationPolicyRoute
   '/admin/campaigns': typeof AdminCampaignsRoute
   '/admin/donations': typeof AdminDonationsRoute
@@ -407,6 +441,7 @@ export interface FileRoutesByFullPath {
   '/donation/cancel': typeof DonationCancelRoute
   '/donation/success': typeof DonationSuccessRoute
   '/fundraiser/$id': typeof FundraiserIdRoute
+  '/humanitarian/cuba': typeof HumanitarianCubaRoute
   '/admin/': typeof AdminIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/campaigns/': typeof DashboardCampaignsIndexRoute
@@ -422,11 +457,14 @@ export interface FileRoutesByTo {
   '/community': typeof CommunityRoute
   '/community-guidelines': typeof CommunityGuidelinesRoute
   '/donor-protection': typeof DonorProtectionRoute
+  '/events': typeof EventsRoute
   '/for-fathers': typeof ForFathersRoute
   '/fraud-prevention': typeof FraudPreventionRoute
   '/fundraising-tips': typeof FundraisingTipsRoute
   '/get-help': typeof GetHelpRoute
+  '/get-involved': typeof GetInvolvedRoute
   '/help': typeof HelpRoute
+  '/housing': typeof HousingRoute
   '/how-it-works': typeof HowItWorksRoute
   '/how-we-help': typeof HowWeHelpRoute
   '/login': typeof LoginRoute
@@ -439,6 +477,7 @@ export interface FileRoutesByTo {
   '/start': typeof StartRoute
   '/terms': typeof TermsRoute
   '/trust-safety': typeof TrustSafetyRoute
+  '/ventures': typeof VenturesRoute
   '/verification-policy': typeof VerificationPolicyRoute
   '/admin/campaigns': typeof AdminCampaignsRoute
   '/admin/donations': typeof AdminDonationsRoute
@@ -464,6 +503,7 @@ export interface FileRoutesByTo {
   '/donation/cancel': typeof DonationCancelRoute
   '/donation/success': typeof DonationSuccessRoute
   '/fundraiser/$id': typeof FundraiserIdRoute
+  '/humanitarian/cuba': typeof HumanitarianCubaRoute
   '/admin': typeof AdminIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/dashboard/campaigns': typeof DashboardCampaignsIndexRoute
@@ -482,11 +522,14 @@ export interface FileRoutesById {
   '/community-guidelines': typeof CommunityGuidelinesRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/donor-protection': typeof DonorProtectionRoute
+  '/events': typeof EventsRoute
   '/for-fathers': typeof ForFathersRoute
   '/fraud-prevention': typeof FraudPreventionRoute
   '/fundraising-tips': typeof FundraisingTipsRoute
   '/get-help': typeof GetHelpRoute
+  '/get-involved': typeof GetInvolvedRoute
   '/help': typeof HelpRoute
+  '/housing': typeof HousingRoute
   '/how-it-works': typeof HowItWorksRoute
   '/how-we-help': typeof HowWeHelpRoute
   '/login': typeof LoginRoute
@@ -499,6 +542,7 @@ export interface FileRoutesById {
   '/start': typeof StartRoute
   '/terms': typeof TermsRoute
   '/trust-safety': typeof TrustSafetyRoute
+  '/ventures': typeof VenturesRoute
   '/verification-policy': typeof VerificationPolicyRoute
   '/admin/campaigns': typeof AdminCampaignsRoute
   '/admin/donations': typeof AdminDonationsRoute
@@ -524,6 +568,7 @@ export interface FileRoutesById {
   '/donation/cancel': typeof DonationCancelRoute
   '/donation/success': typeof DonationSuccessRoute
   '/fundraiser/$id': typeof FundraiserIdRoute
+  '/humanitarian/cuba': typeof HumanitarianCubaRoute
   '/admin/': typeof AdminIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/campaigns/': typeof DashboardCampaignsIndexRoute
@@ -543,11 +588,14 @@ export interface FileRouteTypes {
     | '/community-guidelines'
     | '/dashboard'
     | '/donor-protection'
+    | '/events'
     | '/for-fathers'
     | '/fraud-prevention'
     | '/fundraising-tips'
     | '/get-help'
+    | '/get-involved'
     | '/help'
+    | '/housing'
     | '/how-it-works'
     | '/how-we-help'
     | '/login'
@@ -560,6 +608,7 @@ export interface FileRouteTypes {
     | '/start'
     | '/terms'
     | '/trust-safety'
+    | '/ventures'
     | '/verification-policy'
     | '/admin/campaigns'
     | '/admin/donations'
@@ -585,6 +634,7 @@ export interface FileRouteTypes {
     | '/donation/cancel'
     | '/donation/success'
     | '/fundraiser/$id'
+    | '/humanitarian/cuba'
     | '/admin/'
     | '/dashboard/'
     | '/dashboard/campaigns/'
@@ -600,11 +650,14 @@ export interface FileRouteTypes {
     | '/community'
     | '/community-guidelines'
     | '/donor-protection'
+    | '/events'
     | '/for-fathers'
     | '/fraud-prevention'
     | '/fundraising-tips'
     | '/get-help'
+    | '/get-involved'
     | '/help'
+    | '/housing'
     | '/how-it-works'
     | '/how-we-help'
     | '/login'
@@ -617,6 +670,7 @@ export interface FileRouteTypes {
     | '/start'
     | '/terms'
     | '/trust-safety'
+    | '/ventures'
     | '/verification-policy'
     | '/admin/campaigns'
     | '/admin/donations'
@@ -642,6 +696,7 @@ export interface FileRouteTypes {
     | '/donation/cancel'
     | '/donation/success'
     | '/fundraiser/$id'
+    | '/humanitarian/cuba'
     | '/admin'
     | '/dashboard'
     | '/dashboard/campaigns'
@@ -659,11 +714,14 @@ export interface FileRouteTypes {
     | '/community-guidelines'
     | '/dashboard'
     | '/donor-protection'
+    | '/events'
     | '/for-fathers'
     | '/fraud-prevention'
     | '/fundraising-tips'
     | '/get-help'
+    | '/get-involved'
     | '/help'
+    | '/housing'
     | '/how-it-works'
     | '/how-we-help'
     | '/login'
@@ -676,6 +734,7 @@ export interface FileRouteTypes {
     | '/start'
     | '/terms'
     | '/trust-safety'
+    | '/ventures'
     | '/verification-policy'
     | '/admin/campaigns'
     | '/admin/donations'
@@ -701,6 +760,7 @@ export interface FileRouteTypes {
     | '/donation/cancel'
     | '/donation/success'
     | '/fundraiser/$id'
+    | '/humanitarian/cuba'
     | '/admin/'
     | '/dashboard/'
     | '/dashboard/campaigns/'
@@ -719,11 +779,14 @@ export interface RootRouteChildren {
   CommunityGuidelinesRoute: typeof CommunityGuidelinesRoute
   DashboardRoute: typeof DashboardRouteWithChildren
   DonorProtectionRoute: typeof DonorProtectionRoute
+  EventsRoute: typeof EventsRoute
   ForFathersRoute: typeof ForFathersRoute
   FraudPreventionRoute: typeof FraudPreventionRoute
   FundraisingTipsRoute: typeof FundraisingTipsRoute
   GetHelpRoute: typeof GetHelpRoute
+  GetInvolvedRoute: typeof GetInvolvedRoute
   HelpRoute: typeof HelpRoute
+  HousingRoute: typeof HousingRoute
   HowItWorksRoute: typeof HowItWorksRoute
   HowWeHelpRoute: typeof HowWeHelpRoute
   LoginRoute: typeof LoginRoute
@@ -736,6 +799,7 @@ export interface RootRouteChildren {
   StartRoute: typeof StartRoute
   TermsRoute: typeof TermsRoute
   TrustSafetyRoute: typeof TrustSafetyRoute
+  VenturesRoute: typeof VenturesRoute
   VerificationPolicyRoute: typeof VerificationPolicyRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   AuthOtpRoute: typeof AuthOtpRoute
@@ -746,6 +810,7 @@ export interface RootRouteChildren {
   DonationCancelRoute: typeof DonationCancelRoute
   DonationSuccessRoute: typeof DonationSuccessRoute
   FundraiserIdRoute: typeof FundraiserIdRoute
+  HumanitarianCubaRoute: typeof HumanitarianCubaRoute
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
 }
 
@@ -756,6 +821,13 @@ declare module '@tanstack/react-router' {
       path: '/verification-policy'
       fullPath: '/verification-policy'
       preLoaderRoute: typeof VerificationPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ventures': {
+      id: '/ventures'
+      path: '/ventures'
+      fullPath: '/ventures'
+      preLoaderRoute: typeof VenturesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/trust-safety': {
@@ -842,11 +914,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HowItWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/housing': {
+      id: '/housing'
+      path: '/housing'
+      fullPath: '/housing'
+      preLoaderRoute: typeof HousingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/help': {
       id: '/help'
       path: '/help'
       fullPath: '/help'
       preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/get-involved': {
+      id: '/get-involved'
+      path: '/get-involved'
+      fullPath: '/get-involved'
+      preLoaderRoute: typeof GetInvolvedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/get-help': {
@@ -875,6 +961,13 @@ declare module '@tanstack/react-router' {
       path: '/for-fathers'
       fullPath: '/for-fathers'
       preLoaderRoute: typeof ForFathersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/donor-protection': {
@@ -953,6 +1046,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/humanitarian/cuba': {
+      id: '/humanitarian/cuba'
+      path: '/humanitarian/cuba'
+      fullPath: '/humanitarian/cuba'
+      preLoaderRoute: typeof HumanitarianCubaRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/fundraiser/$id': {
       id: '/fundraiser/$id'
@@ -1221,11 +1321,14 @@ const rootRouteChildren: RootRouteChildren = {
   CommunityGuidelinesRoute: CommunityGuidelinesRoute,
   DashboardRoute: DashboardRouteWithChildren,
   DonorProtectionRoute: DonorProtectionRoute,
+  EventsRoute: EventsRoute,
   ForFathersRoute: ForFathersRoute,
   FraudPreventionRoute: FraudPreventionRoute,
   FundraisingTipsRoute: FundraisingTipsRoute,
   GetHelpRoute: GetHelpRoute,
+  GetInvolvedRoute: GetInvolvedRoute,
   HelpRoute: HelpRoute,
+  HousingRoute: HousingRoute,
   HowItWorksRoute: HowItWorksRoute,
   HowWeHelpRoute: HowWeHelpRoute,
   LoginRoute: LoginRoute,
@@ -1238,6 +1341,7 @@ const rootRouteChildren: RootRouteChildren = {
   StartRoute: StartRoute,
   TermsRoute: TermsRoute,
   TrustSafetyRoute: TrustSafetyRoute,
+  VenturesRoute: VenturesRoute,
   VerificationPolicyRoute: VerificationPolicyRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   AuthOtpRoute: AuthOtpRoute,
@@ -1248,6 +1352,7 @@ const rootRouteChildren: RootRouteChildren = {
   DonationCancelRoute: DonationCancelRoute,
   DonationSuccessRoute: DonationSuccessRoute,
   FundraiserIdRoute: FundraiserIdRoute,
+  HumanitarianCubaRoute: HumanitarianCubaRoute,
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
 }
 export const routeTree = rootRouteImport
