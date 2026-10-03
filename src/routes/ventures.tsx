@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { PageHero, SectionHead } from "@/components/PageHero";
 import { Reveal } from "@/lib/motion";
@@ -182,10 +182,10 @@ function VenturesPage() {
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild size="lg" className="btn-sweep h-13 rounded-full px-7">
-              <a href="mailto:ventures@reverscanada.org">{c.ctaAsk}</a>
+              <Link to="/contact" search={{ topic: "ventures" }}>{c.ctaAsk}</Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="h-13 rounded-full px-7">
-              <a href="mailto:partners@reverscanada.org">{c.ctaEmployer}</a>
+              <Link to="/contact" search={{ topic: "partners" }}>{c.ctaEmployer}</Link>
             </Button>
           </div>
         </div>

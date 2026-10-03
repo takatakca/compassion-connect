@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHero, SectionHead } from "@/components/PageHero";
@@ -175,7 +175,7 @@ function CubaPage() {
                 <h3 className="font-display text-3xl font-medium tracking-[-0.02em]">{c.ctaDonate}</h3>
                 <p className="mt-3 max-w-md text-ink-foreground/75">{c.purposeText}</p>
                 <Button asChild size="lg" className="btn-sweep mt-7 h-13 rounded-full px-7">
-                  <a href="mailto:humanitarian@reverscanada.org">{c.ctaDonate}</a>
+                  <Link to="/contact" search={{ topic: "humanitarian" }}>{c.ctaDonate}</Link>
                 </Button>
               </div>
             </div>
@@ -185,7 +185,7 @@ function CubaPage() {
               <h3 className="font-display text-3xl font-medium tracking-[-0.02em]">{c.needsTitle}</h3>
               <p className="mt-3 max-w-md text-muted-foreground">{c.needsText}</p>
               <Button asChild size="lg" variant="outline" className="mt-7 h-13 rounded-full px-7">
-                <a href="mailto:humanitarian@reverscanada.org">{c.ctaNeeds}</a>
+                <Link to="/contact" search={{ topic: "humanitarian" }}>{c.ctaNeeds}</Link>
               </Button>
             </div>
           </Reveal>

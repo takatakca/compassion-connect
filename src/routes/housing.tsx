@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { PageHero, SectionHead } from "@/components/PageHero";
 import { Reveal } from "@/lib/motion";
@@ -165,7 +165,7 @@ function HousingPage() {
                 <h3 className="font-display text-3xl font-medium tracking-[-0.02em]">{c.interestTitle}</h3>
                 <p className="mt-3 max-w-md text-ink-foreground/75">{c.interestText}</p>
                 <Button asChild size="lg" className="btn-sweep mt-7 h-13 rounded-full px-7">
-                  <a href="mailto:housing@reverscanada.org">{c.interestCta}</a>
+                  <Link to="/contact" search={{ topic: "housing" }}>{c.interestCta}</Link>
                 </Button>
               </div>
             </div>
@@ -175,7 +175,7 @@ function HousingPage() {
               <h3 className="font-display text-3xl font-medium tracking-[-0.02em]">{c.partnerTitle}</h3>
               <p className="mt-3 max-w-md text-muted-foreground">{c.partnerText}</p>
               <Button asChild size="lg" variant="outline" className="mt-7 h-13 rounded-full px-7">
-                <a href="mailto:partners@reverscanada.org">{c.partnerCta}</a>
+                <Link to="/contact" search={{ topic: "partners" }}>{c.partnerCta}</Link>
               </Button>
             </div>
           </Reveal>
