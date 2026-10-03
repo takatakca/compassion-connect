@@ -9,212 +9,72 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as BrowseRouteImport } from './routes/browse'
-import { Route as CategoriesRouteImport } from './routes/categories'
-import { Route as CommunityRouteImport } from './routes/community'
-import { Route as CommunityGuidelinesRouteImport } from './routes/community-guidelines'
-import { Route as DashboardRouteImport } from './routes/dashboard'
-import { Route as DonorProtectionRouteImport } from './routes/donor-protection'
-import { Route as EventsRouteImport } from './routes/events'
-import { Route as ForFathersRouteImport } from './routes/for-fathers'
-import { Route as FraudPreventionRouteImport } from './routes/fraud-prevention'
-import { Route as FundraisingTipsRouteImport } from './routes/fundraising-tips'
-import { Route as GetHelpRouteImport } from './routes/get-help'
-import { Route as GetInvolvedRouteImport } from './routes/get-involved'
-import { Route as HelpRouteImport } from './routes/help'
-import { Route as HousingRouteImport } from './routes/housing'
-import { Route as HowItWorksRouteImport } from './routes/how-it-works'
-import { Route as HowWeHelpRouteImport } from './routes/how-we-help'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as PayoutPolicyRouteImport } from './routes/payout-policy'
-import { Route as PricingRouteImport } from './routes/pricing'
-import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
-import { Route as SecurityRouteImport } from './routes/security'
-import { Route as SignupRouteImport } from './routes/signup'
-import { Route as StartRouteImport } from './routes/start'
-import { Route as TermsRouteImport } from './routes/terms'
-import { Route as TrustSafetyRouteImport } from './routes/trust-safety'
-import { Route as VenturesRouteImport } from './routes/ventures'
 import { Route as VerificationPolicyRouteImport } from './routes/verification-policy'
-import { Route as AdminIndexRouteImport } from './routes/admin.index'
-import { Route as AdminCampaignsRouteImport } from './routes/admin.campaigns'
-import { Route as AdminDonationsRouteImport } from './routes/admin.donations'
-import { Route as AdminFraudRouteImport } from './routes/admin.fraud'
-import { Route as AdminRefundsRouteImport } from './routes/admin.refunds'
-import { Route as AdminReportsRouteImport } from './routes/admin.reports'
-import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
-import { Route as AdminUsersRouteImport } from './routes/admin.users'
-import { Route as AdminVerificationsRouteImport } from './routes/admin.verifications'
-import { Route as AdminWithdrawalsRouteImport } from './routes/admin.withdrawals'
-import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
-import { Route as AuthOtpRouteImport } from './routes/auth.otp'
-import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-password'
-import { Route as AuthSmsRouteImport } from './routes/auth.sms'
-import { Route as AuthVerifyEmailRouteImport } from './routes/auth.verify-email'
-import { Route as AuthVerifyPhoneRouteImport } from './routes/auth.verify-phone'
+import { Route as VenturesRouteImport } from './routes/ventures'
+import { Route as TrustSafetyRouteImport } from './routes/trust-safety'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as StartRouteImport } from './routes/start'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as SecurityRouteImport } from './routes/security'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as PayoutPolicyRouteImport } from './routes/payout-policy'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as HowWeHelpRouteImport } from './routes/how-we-help'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as HousingRouteImport } from './routes/housing'
+import { Route as HelpRouteImport } from './routes/help'
+import { Route as GetInvolvedRouteImport } from './routes/get-involved'
+import { Route as GetHelpRouteImport } from './routes/get-help'
+import { Route as FundraisingTipsRouteImport } from './routes/fundraising-tips'
+import { Route as FraudPreventionRouteImport } from './routes/fraud-prevention'
+import { Route as ForFathersRouteImport } from './routes/for-fathers'
+import { Route as EventsRouteImport } from './routes/events'
+import { Route as DonorProtectionRouteImport } from './routes/donor-protection'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as CommunityGuidelinesRouteImport } from './routes/community-guidelines'
+import { Route as CommunityRouteImport } from './routes/community'
+import { Route as CategoriesRouteImport } from './routes/categories'
+import { Route as BrowseRouteImport } from './routes/browse'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
-import { Route as DashboardDonationsRouteImport } from './routes/dashboard.donations'
-import { Route as DashboardNotificationsRouteImport } from './routes/dashboard.notifications'
-import { Route as DashboardPayoutSecurityRouteImport } from './routes/dashboard.payout-security'
-import { Route as DashboardSecurityRouteImport } from './routes/dashboard.security'
-import { Route as DashboardVerificationRouteImport } from './routes/dashboard.verification'
-import { Route as DashboardWithdrawalsRouteImport } from './routes/dashboard.withdrawals'
-import { Route as DonationCancelRouteImport } from './routes/donation.cancel'
-import { Route as DonationSuccessRouteImport } from './routes/donation.success'
-import { Route as FundraiserIdRouteImport } from './routes/fundraiser.$id'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as HumanitarianCubaRouteImport } from './routes/humanitarian.cuba'
+import { Route as FundraiserIdRouteImport } from './routes/fundraiser.$id'
+import { Route as DonationSuccessRouteImport } from './routes/donation.success'
+import { Route as DonationCancelRouteImport } from './routes/donation.cancel'
+import { Route as DashboardWithdrawalsRouteImport } from './routes/dashboard.withdrawals'
+import { Route as DashboardVerificationRouteImport } from './routes/dashboard.verification'
+import { Route as DashboardSecurityRouteImport } from './routes/dashboard.security'
+import { Route as DashboardPayoutSecurityRouteImport } from './routes/dashboard.payout-security'
+import { Route as DashboardNotificationsRouteImport } from './routes/dashboard.notifications'
+import { Route as DashboardDonationsRouteImport } from './routes/dashboard.donations'
+import { Route as AuthVerifyPhoneRouteImport } from './routes/auth.verify-phone'
+import { Route as AuthVerifyEmailRouteImport } from './routes/auth.verify-email'
+import { Route as AuthSmsRouteImport } from './routes/auth.sms'
+import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-password'
+import { Route as AuthOtpRouteImport } from './routes/auth.otp'
+import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as AdminWithdrawalsRouteImport } from './routes/admin.withdrawals'
+import { Route as AdminVerificationsRouteImport } from './routes/admin.verifications'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminReportsRouteImport } from './routes/admin.reports'
+import { Route as AdminRefundsRouteImport } from './routes/admin.refunds'
+import { Route as AdminFraudRouteImport } from './routes/admin.fraud'
+import { Route as AdminDonationsRouteImport } from './routes/admin.donations'
+import { Route as AdminCampaignsRouteImport } from './routes/admin.campaigns'
 import { Route as DashboardCampaignsIndexRouteImport } from './routes/dashboard.campaigns.index'
-import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe.webhook'
-import { Route as DashboardCampaignsIdEditRouteImport } from './routes/dashboard.campaigns.$id.edit'
 import { Route as DashboardCampaignsIdUpdatesRouteImport } from './routes/dashboard.campaigns.$id.updates'
+import { Route as DashboardCampaignsIdEditRouteImport } from './routes/dashboard.campaigns.$id.edit'
+import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe.webhook'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BrowseRoute = BrowseRouteImport.update({
-  id: '/browse',
-  path: '/browse',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CategoriesRoute = CategoriesRouteImport.update({
-  id: '/categories',
-  path: '/categories',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CommunityRoute = CommunityRouteImport.update({
-  id: '/community',
-  path: '/community',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CommunityGuidelinesRoute = CommunityGuidelinesRouteImport.update({
-  id: '/community-guidelines',
-  path: '/community-guidelines',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardRoute = DashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DonorProtectionRoute = DonorProtectionRouteImport.update({
-  id: '/donor-protection',
-  path: '/donor-protection',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EventsRoute = EventsRouteImport.update({
-  id: '/events',
-  path: '/events',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ForFathersRoute = ForFathersRouteImport.update({
-  id: '/for-fathers',
-  path: '/for-fathers',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FraudPreventionRoute = FraudPreventionRouteImport.update({
-  id: '/fraud-prevention',
-  path: '/fraud-prevention',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FundraisingTipsRoute = FundraisingTipsRouteImport.update({
-  id: '/fundraising-tips',
-  path: '/fundraising-tips',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GetHelpRoute = GetHelpRouteImport.update({
-  id: '/get-help',
-  path: '/get-help',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GetInvolvedRoute = GetInvolvedRouteImport.update({
-  id: '/get-involved',
-  path: '/get-involved',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HelpRoute = HelpRouteImport.update({
-  id: '/help',
-  path: '/help',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HousingRoute = HousingRouteImport.update({
-  id: '/housing',
-  path: '/housing',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HowItWorksRoute = HowItWorksRouteImport.update({
-  id: '/how-it-works',
-  path: '/how-it-works',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HowWeHelpRoute = HowWeHelpRouteImport.update({
-  id: '/how-we-help',
-  path: '/how-we-help',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PayoutPolicyRoute = PayoutPolicyRouteImport.update({
-  id: '/payout-policy',
-  path: '/payout-policy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PricingRoute = PricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RefundPolicyRoute = RefundPolicyRouteImport.update({
-  id: '/refund-policy',
-  path: '/refund-policy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SecurityRoute = SecurityRouteImport.update({
-  id: '/security',
-  path: '/security',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SignupRoute = SignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StartRoute = StartRouteImport.update({
-  id: '/start',
-  path: '/start',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TrustSafetyRoute = TrustSafetyRouteImport.update({
-  id: '/trust-safety',
-  path: '/trust-safety',
+const VerificationPolicyRoute = VerificationPolicyRouteImport.update({
+  id: '/verification-policy',
+  path: '/verification-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VenturesRoute = VenturesRouteImport.update({
@@ -222,89 +82,149 @@ const VenturesRoute = VenturesRouteImport.update({
   path: '/ventures',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VerificationPolicyRoute = VerificationPolicyRouteImport.update({
-  id: '/verification-policy',
-  path: '/verification-policy',
+const TrustSafetyRoute = TrustSafetyRouteImport.update({
+  id: '/trust-safety',
+  path: '/trust-safety',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminIndexRoute = AdminIndexRouteImport.update({
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StartRoute = StartRouteImport.update({
+  id: '/start',
+  path: '/start',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecurityRoute = SecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PayoutPolicyRoute = PayoutPolicyRouteImport.update({
+  id: '/payout-policy',
+  path: '/payout-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowWeHelpRoute = HowWeHelpRouteImport.update({
+  id: '/how-we-help',
+  path: '/how-we-help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HousingRoute = HousingRouteImport.update({
+  id: '/housing',
+  path: '/housing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GetInvolvedRoute = GetInvolvedRouteImport.update({
+  id: '/get-involved',
+  path: '/get-involved',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GetHelpRoute = GetHelpRouteImport.update({
+  id: '/get-help',
+  path: '/get-help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FundraisingTipsRoute = FundraisingTipsRouteImport.update({
+  id: '/fundraising-tips',
+  path: '/fundraising-tips',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FraudPreventionRoute = FraudPreventionRouteImport.update({
+  id: '/fraud-prevention',
+  path: '/fraud-prevention',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForFathersRoute = ForFathersRouteImport.update({
+  id: '/for-fathers',
+  path: '/for-fathers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DonorProtectionRoute = DonorProtectionRouteImport.update({
+  id: '/donor-protection',
+  path: '/donor-protection',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityGuidelinesRoute = CommunityGuidelinesRouteImport.update({
+  id: '/community-guidelines',
+  path: '/community-guidelines',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityRoute = CommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CategoriesRoute = CategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrowseRoute = BrowseRouteImport.update({
+  id: '/browse',
+  path: '/browse',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminCampaignsRoute = AdminCampaignsRouteImport.update({
-  id: '/campaigns',
-  path: '/campaigns',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminDonationsRoute = AdminDonationsRouteImport.update({
-  id: '/donations',
-  path: '/donations',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminFraudRoute = AdminFraudRouteImport.update({
-  id: '/fraud',
-  path: '/fraud',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminRefundsRoute = AdminRefundsRouteImport.update({
-  id: '/refunds',
-  path: '/refunds',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminReportsRoute = AdminReportsRouteImport.update({
-  id: '/reports',
-  path: '/reports',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminSettingsRoute = AdminSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminUsersRoute = AdminUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminVerificationsRoute = AdminVerificationsRouteImport.update({
-  id: '/verifications',
-  path: '/verifications',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminWithdrawalsRoute = AdminWithdrawalsRouteImport.update({
-  id: '/withdrawals',
-  path: '/withdrawals',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AuthCallbackRoute = AuthCallbackRouteImport.update({
-  id: '/auth/callback',
-  path: '/auth/callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthOtpRoute = AuthOtpRouteImport.update({
-  id: '/auth/otp',
-  path: '/auth/otp',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
-  id: '/auth/reset-password',
-  path: '/auth/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthSmsRoute = AuthSmsRouteImport.update({
-  id: '/auth/sms',
-  path: '/auth/sms',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
-  id: '/auth/verify-email',
-  path: '/auth/verify-email',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthVerifyPhoneRoute = AuthVerifyPhoneRouteImport.update({
-  id: '/auth/verify-phone',
-  path: '/auth/verify-phone',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -312,44 +232,14 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DashboardRoute,
 } as any)
-const DashboardDonationsRoute = DashboardDonationsRouteImport.update({
-  id: '/donations',
-  path: '/donations',
-  getParentRoute: () => DashboardRoute,
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
 } as any)
-const DashboardNotificationsRoute = DashboardNotificationsRouteImport.update({
-  id: '/notifications',
-  path: '/notifications',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardPayoutSecurityRoute = DashboardPayoutSecurityRouteImport.update({
-  id: '/payout-security',
-  path: '/payout-security',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardSecurityRoute = DashboardSecurityRouteImport.update({
-  id: '/security',
-  path: '/security',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardVerificationRoute = DashboardVerificationRouteImport.update({
-  id: '/verification',
-  path: '/verification',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardWithdrawalsRoute = DashboardWithdrawalsRouteImport.update({
-  id: '/withdrawals',
-  path: '/withdrawals',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DonationCancelRoute = DonationCancelRouteImport.update({
-  id: '/donation/cancel',
-  path: '/donation/cancel',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DonationSuccessRoute = DonationSuccessRouteImport.update({
-  id: '/donation/success',
-  path: '/donation/success',
+const HumanitarianCubaRoute = HumanitarianCubaRouteImport.update({
+  id: '/humanitarian/cuba',
+  path: '/humanitarian/cuba',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FundraiserIdRoute = FundraiserIdRouteImport.update({
@@ -357,33 +247,143 @@ const FundraiserIdRoute = FundraiserIdRouteImport.update({
   path: '/fundraiser/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const HumanitarianCubaRoute = HumanitarianCubaRouteImport.update({
-  id: '/humanitarian/cuba',
-  path: '/humanitarian/cuba',
+const DonationSuccessRoute = DonationSuccessRouteImport.update({
+  id: '/donation/success',
+  path: '/donation/success',
   getParentRoute: () => rootRouteImport,
+} as any)
+const DonationCancelRoute = DonationCancelRouteImport.update({
+  id: '/donation/cancel',
+  path: '/donation/cancel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardWithdrawalsRoute = DashboardWithdrawalsRouteImport.update({
+  id: '/withdrawals',
+  path: '/withdrawals',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardVerificationRoute = DashboardVerificationRouteImport.update({
+  id: '/verification',
+  path: '/verification',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardSecurityRoute = DashboardSecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardPayoutSecurityRoute = DashboardPayoutSecurityRouteImport.update({
+  id: '/payout-security',
+  path: '/payout-security',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardNotificationsRoute = DashboardNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardDonationsRoute = DashboardDonationsRouteImport.update({
+  id: '/donations',
+  path: '/donations',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const AuthVerifyPhoneRoute = AuthVerifyPhoneRouteImport.update({
+  id: '/auth/verify-phone',
+  path: '/auth/verify-phone',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
+  id: '/auth/verify-email',
+  path: '/auth/verify-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthSmsRoute = AuthSmsRouteImport.update({
+  id: '/auth/sms',
+  path: '/auth/sms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
+  id: '/auth/reset-password',
+  path: '/auth/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthOtpRoute = AuthOtpRouteImport.update({
+  id: '/auth/otp',
+  path: '/auth/otp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminWithdrawalsRoute = AdminWithdrawalsRouteImport.update({
+  id: '/withdrawals',
+  path: '/withdrawals',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminVerificationsRoute = AdminVerificationsRouteImport.update({
+  id: '/verifications',
+  path: '/verifications',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReportsRoute = AdminReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRefundsRoute = AdminRefundsRouteImport.update({
+  id: '/refunds',
+  path: '/refunds',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFraudRoute = AdminFraudRouteImport.update({
+  id: '/fraud',
+  path: '/fraud',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDonationsRoute = AdminDonationsRouteImport.update({
+  id: '/donations',
+  path: '/donations',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCampaignsRoute = AdminCampaignsRouteImport.update({
+  id: '/campaigns',
+  path: '/campaigns',
+  getParentRoute: () => AdminRoute,
 } as any)
 const DashboardCampaignsIndexRoute = DashboardCampaignsIndexRouteImport.update({
   id: '/campaigns/',
   path: '/campaigns/',
   getParentRoute: () => DashboardRoute,
 } as any)
-const ApiPublicStripeWebhookRoute = ApiPublicStripeWebhookRouteImport.update({
-  id: '/api/public/stripe/webhook',
-  path: '/api/public/stripe/webhook',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardCampaignsIdEditRoute =
-  DashboardCampaignsIdEditRouteImport.update({
-    id: '/campaigns/$id/edit',
-    path: '/campaigns/$id/edit',
-    getParentRoute: () => DashboardRoute,
-  } as any)
 const DashboardCampaignsIdUpdatesRoute =
   DashboardCampaignsIdUpdatesRouteImport.update({
     id: '/campaigns/$id/updates',
     path: '/campaigns/$id/updates',
     getParentRoute: () => DashboardRoute,
   } as any)
+const DashboardCampaignsIdEditRoute =
+  DashboardCampaignsIdEditRouteImport.update({
+    id: '/campaigns/$id/edit',
+    path: '/campaigns/$id/edit',
+    getParentRoute: () => DashboardRoute,
+  } as any)
+const ApiPublicStripeWebhookRoute = ApiPublicStripeWebhookRouteImport.update({
+  id: '/api/public/stripe/webhook',
+  path: '/api/public/stripe/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -816,207 +816,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/browse': {
-      id: '/browse'
-      path: '/browse'
-      fullPath: '/browse'
-      preLoaderRoute: typeof BrowseRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/categories': {
-      id: '/categories'
-      path: '/categories'
-      fullPath: '/categories'
-      preLoaderRoute: typeof CategoriesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/community': {
-      id: '/community'
-      path: '/community'
-      fullPath: '/community'
-      preLoaderRoute: typeof CommunityRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/community-guidelines': {
-      id: '/community-guidelines'
-      path: '/community-guidelines'
-      fullPath: '/community-guidelines'
-      preLoaderRoute: typeof CommunityGuidelinesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/donor-protection': {
-      id: '/donor-protection'
-      path: '/donor-protection'
-      fullPath: '/donor-protection'
-      preLoaderRoute: typeof DonorProtectionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/events': {
-      id: '/events'
-      path: '/events'
-      fullPath: '/events'
-      preLoaderRoute: typeof EventsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/for-fathers': {
-      id: '/for-fathers'
-      path: '/for-fathers'
-      fullPath: '/for-fathers'
-      preLoaderRoute: typeof ForFathersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/fraud-prevention': {
-      id: '/fraud-prevention'
-      path: '/fraud-prevention'
-      fullPath: '/fraud-prevention'
-      preLoaderRoute: typeof FraudPreventionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/fundraising-tips': {
-      id: '/fundraising-tips'
-      path: '/fundraising-tips'
-      fullPath: '/fundraising-tips'
-      preLoaderRoute: typeof FundraisingTipsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/get-help': {
-      id: '/get-help'
-      path: '/get-help'
-      fullPath: '/get-help'
-      preLoaderRoute: typeof GetHelpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/get-involved': {
-      id: '/get-involved'
-      path: '/get-involved'
-      fullPath: '/get-involved'
-      preLoaderRoute: typeof GetInvolvedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/help': {
-      id: '/help'
-      path: '/help'
-      fullPath: '/help'
-      preLoaderRoute: typeof HelpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/housing': {
-      id: '/housing'
-      path: '/housing'
-      fullPath: '/housing'
-      preLoaderRoute: typeof HousingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/how-it-works': {
-      id: '/how-it-works'
-      path: '/how-it-works'
-      fullPath: '/how-it-works'
-      preLoaderRoute: typeof HowItWorksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/how-we-help': {
-      id: '/how-we-help'
-      path: '/how-we-help'
-      fullPath: '/how-we-help'
-      preLoaderRoute: typeof HowWeHelpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/payout-policy': {
-      id: '/payout-policy'
-      path: '/payout-policy'
-      fullPath: '/payout-policy'
-      preLoaderRoute: typeof PayoutPolicyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pricing': {
-      id: '/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof PricingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/refund-policy': {
-      id: '/refund-policy'
-      path: '/refund-policy'
-      fullPath: '/refund-policy'
-      preLoaderRoute: typeof RefundPolicyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/security': {
-      id: '/security'
-      path: '/security'
-      fullPath: '/security'
-      preLoaderRoute: typeof SecurityRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/signup': {
-      id: '/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof SignupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/start': {
-      id: '/start'
-      path: '/start'
-      fullPath: '/start'
-      preLoaderRoute: typeof StartRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/trust-safety': {
-      id: '/trust-safety'
-      path: '/trust-safety'
-      fullPath: '/trust-safety'
-      preLoaderRoute: typeof TrustSafetyRouteImport
+    '/verification-policy': {
+      id: '/verification-policy'
+      path: '/verification-policy'
+      fullPath: '/verification-policy'
+      preLoaderRoute: typeof VerificationPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ventures': {
@@ -1026,123 +830,207 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VenturesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/verification-policy': {
-      id: '/verification-policy'
-      path: '/verification-policy'
-      fullPath: '/verification-policy'
-      preLoaderRoute: typeof VerificationPolicyRouteImport
+    '/trust-safety': {
+      id: '/trust-safety'
+      path: '/trust-safety'
+      fullPath: '/trust-safety'
+      preLoaderRoute: typeof TrustSafetyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/': {
-      id: '/admin/'
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/start': {
+      id: '/start'
+      path: '/start'
+      fullPath: '/start'
+      preLoaderRoute: typeof StartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/security': {
+      id: '/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof SecurityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/payout-policy': {
+      id: '/payout-policy'
+      path: '/payout-policy'
+      fullPath: '/payout-policy'
+      preLoaderRoute: typeof PayoutPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-we-help': {
+      id: '/how-we-help'
+      path: '/how-we-help'
+      fullPath: '/how-we-help'
+      preLoaderRoute: typeof HowWeHelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/housing': {
+      id: '/housing'
+      path: '/housing'
+      fullPath: '/housing'
+      preLoaderRoute: typeof HousingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/get-involved': {
+      id: '/get-involved'
+      path: '/get-involved'
+      fullPath: '/get-involved'
+      preLoaderRoute: typeof GetInvolvedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/get-help': {
+      id: '/get-help'
+      path: '/get-help'
+      fullPath: '/get-help'
+      preLoaderRoute: typeof GetHelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fundraising-tips': {
+      id: '/fundraising-tips'
+      path: '/fundraising-tips'
+      fullPath: '/fundraising-tips'
+      preLoaderRoute: typeof FundraisingTipsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fraud-prevention': {
+      id: '/fraud-prevention'
+      path: '/fraud-prevention'
+      fullPath: '/fraud-prevention'
+      preLoaderRoute: typeof FraudPreventionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/for-fathers': {
+      id: '/for-fathers'
+      path: '/for-fathers'
+      fullPath: '/for-fathers'
+      preLoaderRoute: typeof ForFathersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/donor-protection': {
+      id: '/donor-protection'
+      path: '/donor-protection'
+      fullPath: '/donor-protection'
+      preLoaderRoute: typeof DonorProtectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community-guidelines': {
+      id: '/community-guidelines'
+      path: '/community-guidelines'
+      fullPath: '/community-guidelines'
+      preLoaderRoute: typeof CommunityGuidelinesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community': {
+      id: '/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof CommunityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/categories': {
+      id: '/categories'
+      path: '/categories'
+      fullPath: '/categories'
+      preLoaderRoute: typeof CategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/browse': {
+      id: '/browse'
+      path: '/browse'
+      fullPath: '/browse'
+      preLoaderRoute: typeof BrowseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
       path: '/'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AdminIndexRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/campaigns': {
-      id: '/admin/campaigns'
-      path: '/campaigns'
-      fullPath: '/admin/campaigns'
-      preLoaderRoute: typeof AdminCampaignsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/donations': {
-      id: '/admin/donations'
-      path: '/donations'
-      fullPath: '/admin/donations'
-      preLoaderRoute: typeof AdminDonationsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/fraud': {
-      id: '/admin/fraud'
-      path: '/fraud'
-      fullPath: '/admin/fraud'
-      preLoaderRoute: typeof AdminFraudRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/refunds': {
-      id: '/admin/refunds'
-      path: '/refunds'
-      fullPath: '/admin/refunds'
-      preLoaderRoute: typeof AdminRefundsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/reports': {
-      id: '/admin/reports'
-      path: '/reports'
-      fullPath: '/admin/reports'
-      preLoaderRoute: typeof AdminReportsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/settings': {
-      id: '/admin/settings'
-      path: '/settings'
-      fullPath: '/admin/settings'
-      preLoaderRoute: typeof AdminSettingsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/users': {
-      id: '/admin/users'
-      path: '/users'
-      fullPath: '/admin/users'
-      preLoaderRoute: typeof AdminUsersRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/verifications': {
-      id: '/admin/verifications'
-      path: '/verifications'
-      fullPath: '/admin/verifications'
-      preLoaderRoute: typeof AdminVerificationsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/withdrawals': {
-      id: '/admin/withdrawals'
-      path: '/withdrawals'
-      fullPath: '/admin/withdrawals'
-      preLoaderRoute: typeof AdminWithdrawalsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/auth/callback': {
-      id: '/auth/callback'
-      path: '/auth/callback'
-      fullPath: '/auth/callback'
-      preLoaderRoute: typeof AuthCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/otp': {
-      id: '/auth/otp'
-      path: '/auth/otp'
-      fullPath: '/auth/otp'
-      preLoaderRoute: typeof AuthOtpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/reset-password': {
-      id: '/auth/reset-password'
-      path: '/auth/reset-password'
-      fullPath: '/auth/reset-password'
-      preLoaderRoute: typeof AuthResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/sms': {
-      id: '/auth/sms'
-      path: '/auth/sms'
-      fullPath: '/auth/sms'
-      preLoaderRoute: typeof AuthSmsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/verify-email': {
-      id: '/auth/verify-email'
-      path: '/auth/verify-email'
-      fullPath: '/auth/verify-email'
-      preLoaderRoute: typeof AuthVerifyEmailRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth/verify-phone': {
-      id: '/auth/verify-phone'
-      path: '/auth/verify-phone'
-      fullPath: '/auth/verify-phone'
-      preLoaderRoute: typeof AuthVerifyPhoneRouteImport
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/': {
@@ -1152,60 +1040,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/dashboard/donations': {
-      id: '/dashboard/donations'
-      path: '/donations'
-      fullPath: '/dashboard/donations'
-      preLoaderRoute: typeof DashboardDonationsRouteImport
-      parentRoute: typeof DashboardRoute
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
     }
-    '/dashboard/notifications': {
-      id: '/dashboard/notifications'
-      path: '/notifications'
-      fullPath: '/dashboard/notifications'
-      preLoaderRoute: typeof DashboardNotificationsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/payout-security': {
-      id: '/dashboard/payout-security'
-      path: '/payout-security'
-      fullPath: '/dashboard/payout-security'
-      preLoaderRoute: typeof DashboardPayoutSecurityRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/security': {
-      id: '/dashboard/security'
-      path: '/security'
-      fullPath: '/dashboard/security'
-      preLoaderRoute: typeof DashboardSecurityRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/verification': {
-      id: '/dashboard/verification'
-      path: '/verification'
-      fullPath: '/dashboard/verification'
-      preLoaderRoute: typeof DashboardVerificationRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/dashboard/withdrawals': {
-      id: '/dashboard/withdrawals'
-      path: '/withdrawals'
-      fullPath: '/dashboard/withdrawals'
-      preLoaderRoute: typeof DashboardWithdrawalsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/donation/cancel': {
-      id: '/donation/cancel'
-      path: '/donation/cancel'
-      fullPath: '/donation/cancel'
-      preLoaderRoute: typeof DonationCancelRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/donation/success': {
-      id: '/donation/success'
-      path: '/donation/success'
-      fullPath: '/donation/success'
-      preLoaderRoute: typeof DonationSuccessRouteImport
+    '/humanitarian/cuba': {
+      id: '/humanitarian/cuba'
+      path: '/humanitarian/cuba'
+      fullPath: '/humanitarian/cuba'
+      preLoaderRoute: typeof HumanitarianCubaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fundraiser/$id': {
@@ -1215,12 +1061,166 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FundraiserIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/humanitarian/cuba': {
-      id: '/humanitarian/cuba'
-      path: '/humanitarian/cuba'
-      fullPath: '/humanitarian/cuba'
-      preLoaderRoute: typeof HumanitarianCubaRouteImport
+    '/donation/success': {
+      id: '/donation/success'
+      path: '/donation/success'
+      fullPath: '/donation/success'
+      preLoaderRoute: typeof DonationSuccessRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/donation/cancel': {
+      id: '/donation/cancel'
+      path: '/donation/cancel'
+      fullPath: '/donation/cancel'
+      preLoaderRoute: typeof DonationCancelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/withdrawals': {
+      id: '/dashboard/withdrawals'
+      path: '/withdrawals'
+      fullPath: '/dashboard/withdrawals'
+      preLoaderRoute: typeof DashboardWithdrawalsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/verification': {
+      id: '/dashboard/verification'
+      path: '/verification'
+      fullPath: '/dashboard/verification'
+      preLoaderRoute: typeof DashboardVerificationRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/security': {
+      id: '/dashboard/security'
+      path: '/security'
+      fullPath: '/dashboard/security'
+      preLoaderRoute: typeof DashboardSecurityRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/payout-security': {
+      id: '/dashboard/payout-security'
+      path: '/payout-security'
+      fullPath: '/dashboard/payout-security'
+      preLoaderRoute: typeof DashboardPayoutSecurityRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/notifications': {
+      id: '/dashboard/notifications'
+      path: '/notifications'
+      fullPath: '/dashboard/notifications'
+      preLoaderRoute: typeof DashboardNotificationsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/donations': {
+      id: '/dashboard/donations'
+      path: '/donations'
+      fullPath: '/dashboard/donations'
+      preLoaderRoute: typeof DashboardDonationsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/auth/verify-phone': {
+      id: '/auth/verify-phone'
+      path: '/auth/verify-phone'
+      fullPath: '/auth/verify-phone'
+      preLoaderRoute: typeof AuthVerifyPhoneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/verify-email': {
+      id: '/auth/verify-email'
+      path: '/auth/verify-email'
+      fullPath: '/auth/verify-email'
+      preLoaderRoute: typeof AuthVerifyEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/sms': {
+      id: '/auth/sms'
+      path: '/auth/sms'
+      fullPath: '/auth/sms'
+      preLoaderRoute: typeof AuthSmsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/reset-password': {
+      id: '/auth/reset-password'
+      path: '/auth/reset-password'
+      fullPath: '/auth/reset-password'
+      preLoaderRoute: typeof AuthResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/otp': {
+      id: '/auth/otp'
+      path: '/auth/otp'
+      fullPath: '/auth/otp'
+      preLoaderRoute: typeof AuthOtpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/withdrawals': {
+      id: '/admin/withdrawals'
+      path: '/withdrawals'
+      fullPath: '/admin/withdrawals'
+      preLoaderRoute: typeof AdminWithdrawalsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/verifications': {
+      id: '/admin/verifications'
+      path: '/verifications'
+      fullPath: '/admin/verifications'
+      preLoaderRoute: typeof AdminVerificationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/reports': {
+      id: '/admin/reports'
+      path: '/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AdminReportsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/refunds': {
+      id: '/admin/refunds'
+      path: '/refunds'
+      fullPath: '/admin/refunds'
+      preLoaderRoute: typeof AdminRefundsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/fraud': {
+      id: '/admin/fraud'
+      path: '/fraud'
+      fullPath: '/admin/fraud'
+      preLoaderRoute: typeof AdminFraudRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/donations': {
+      id: '/admin/donations'
+      path: '/donations'
+      fullPath: '/admin/donations'
+      preLoaderRoute: typeof AdminDonationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/campaigns': {
+      id: '/admin/campaigns'
+      path: '/campaigns'
+      fullPath: '/admin/campaigns'
+      preLoaderRoute: typeof AdminCampaignsRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/dashboard/campaigns/': {
       id: '/dashboard/campaigns/'
@@ -1229,12 +1229,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardCampaignsIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/api/public/stripe/webhook': {
-      id: '/api/public/stripe/webhook'
-      path: '/api/public/stripe/webhook'
-      fullPath: '/api/public/stripe/webhook'
-      preLoaderRoute: typeof ApiPublicStripeWebhookRouteImport
-      parentRoute: typeof rootRouteImport
+    '/dashboard/campaigns/$id/updates': {
+      id: '/dashboard/campaigns/$id/updates'
+      path: '/campaigns/$id/updates'
+      fullPath: '/dashboard/campaigns/$id/updates'
+      preLoaderRoute: typeof DashboardCampaignsIdUpdatesRouteImport
+      parentRoute: typeof DashboardRoute
     }
     '/dashboard/campaigns/$id/edit': {
       id: '/dashboard/campaigns/$id/edit'
@@ -1243,12 +1243,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardCampaignsIdEditRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/dashboard/campaigns/$id/updates': {
-      id: '/dashboard/campaigns/$id/updates'
-      path: '/campaigns/$id/updates'
-      fullPath: '/dashboard/campaigns/$id/updates'
-      preLoaderRoute: typeof DashboardCampaignsIdUpdatesRouteImport
-      parentRoute: typeof DashboardRoute
+    '/api/public/stripe/webhook': {
+      id: '/api/public/stripe/webhook'
+      path: '/api/public/stripe/webhook'
+      fullPath: '/api/public/stripe/webhook'
+      preLoaderRoute: typeof ApiPublicStripeWebhookRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
