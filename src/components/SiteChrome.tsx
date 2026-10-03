@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { AccountMenu } from "@/components/AccountMenu";
 import { Menu, X, LayoutDashboard, LogOut, Globe } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -146,9 +147,7 @@ export function SiteHeader() {
                 </Button>
               </>
             ) : (
-              <Button asChild variant="ghost" size="sm" className={transparent ? "text-ink-foreground hover:bg-white/10" : ""}>
-                <Link to="/login">{t("nav.login")}</Link>
-              </Button>
+              <AccountMenu triggerClassName={transparent ? "text-ink-foreground hover:bg-white/10" : ""} />
             )}
             <Button asChild size="sm" className="btn-sweep rounded-full px-5">
               <Link to="/get-help">{t("nav.getHelp")}</Link>
