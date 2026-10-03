@@ -196,7 +196,7 @@ function GetInvolvedPage() {
               {c.closing}
             </p>
             <Button asChild size="lg" className="btn-sweep mt-9 h-13 rounded-full px-8">
-              <a href="mailto:hello@reverscanada.org">{c.closingCta}</a>
+              <a href="/contact?topic=general">{c.closingCta}</a>
             </Button>
           </Reveal>
         </div>
