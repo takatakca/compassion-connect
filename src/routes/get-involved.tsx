@@ -52,7 +52,7 @@ const WAYS: Way[] = [
     title: { en: "Walk beside one father for a year.", fr: "Marchez un an aux côtés d'un père." },
     text: { en: "Mentorship is the highest-impact hour you can give. Not advice from a distance — months of steady presence with a man rebuilding.", fr: "Le mentorat est l'heure la plus utile que vous puissiez offrir. Pas des conseils à distance — des mois de présence auprès d'un homme qui se reconstruit." },
     cta: { en: "Become a mentor", fr: "Devenir mentor" },
-    href: "mailto:mentorship@reverscanada.org",
+    href: "/contact?topic=mentorship",
   },
   {
     img: workshop,
@@ -60,7 +60,7 @@ const WAYS: Way[] = [
     title: { en: "Organizations and professionals.", fr: "Organisations et professionnels." },
     text: { en: "Lawyers, counsellors, trainers, community groups and service providers who can open capacity for fathers in your region.", fr: "Avocats, intervenants, formateurs, organismes communautaires et fournisseurs de services capables d'ouvrir des places pour les pères de votre région." },
     cta: { en: "Talk to us", fr: "Parlons-nous" },
-    href: "mailto:partners@reverscanada.org",
+    href: "/contact?topic=partners",
   },
   {
     img: legal,
@@ -92,7 +92,7 @@ const WAYS: Way[] = [
     title: { en: "A separate humanitarian effort.", fr: "Un effort humanitaire distinct." },
     text: { en: "Supply support for rescue partners — food, bedding, transport crates and care essentials. Run apart from father case work.", fr: "Soutien en fournitures pour nos partenaires de sauvetage — nourriture, litière, cages de transport et essentiels de soins. Géré séparément des dossiers de pères." },
     cta: { en: "Support animal rescue", fr: "Soutenir le sauvetage animalier" },
-    href: "mailto:humanitarian@reverscanada.org",
+    href: "/contact?topic=humanitarian",
   },
   {
     img: housing,

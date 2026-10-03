@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { CalendarDays, MapPin, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -215,7 +215,7 @@ function EventsPage() {
                       <div className="flex items-center gap-2"><Users className="h-4 w-4 text-primary" />{e.who[lang]}</div>
                     </dl>
                     <Button asChild variant="outline" className="mt-6 w-full rounded-full">
-                      <a href="mailto:events@reverscanada.org">{c.register}</a>
+                      <Link to="/contact" search={{ topic: "events" }}>{c.register}</Link>
                     </Button>
                   </div>
                 </article>
@@ -238,7 +238,7 @@ function EventsPage() {
           <div className="mt-14 flex flex-wrap items-center justify-between gap-6 border-t border-white/10 pt-10">
             <p className="font-display text-[clamp(1.5rem,3vw,2.4rem)] font-medium tracking-[-0.02em]">{c.hostTitle}</p>
             <Button asChild size="lg" className="btn-sweep h-13 rounded-full px-7">
-              <a href="mailto:events@reverscanada.org">{c.hostCta}</a>
+              <Link to="/contact" search={{ topic: "events" }}>{c.hostCta}</Link>
             </Button>
           </div>
         </div>
