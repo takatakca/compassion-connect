@@ -14,3 +14,7 @@ Line format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 ## Brand rule
 
 Everything visual or written for TAKATAK follows `BRAND.md` (logo, colours, tagline, services). Electric blue on deep navy; never the old gold "TK" logo; green is for status only.
+
+## Presentation architecture
+
+- REVERS public pages share semantic visual tokens, PageHero and SiteChrome; homepage presentation retains the existing campaign query and navigation so art-direction changes cannot alter financial or identity workflows.
