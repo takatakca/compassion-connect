@@ -82,6 +82,18 @@ export const updateVerification = createServerFn({ method: "POST" })
     const guard = await requireAdmin();
     if (!guard.ok) return { ok: false as const, error: guard.error };
     if (!supabaseAdmin) return { ok: false as const, error: "Not configured" };
+
+    if (data.status === "approved") {
+      // The trust team must inspect and explicitly approve evidence before
+      // an identity/payout/beneficiary verification is approved.
+      const { count, error: evidenceError } = await supabaseAdmin
+        .from("verification_documents")
+        .select("id", { count: "exact", head: true })
+        .eq("verification_request_id", data.id).eq("status", "approved");
+      if (evidenceError || !count) {
+        return { ok: false as const, error: "Review and approve at least one supporting document before approving verification" };
+      }
+    }
     const { error } = await supabaseAdmin.from("verification_requests").update({
       status: data.status, admin_notes: data.admin_notes,
       reviewed_by: guard.user.id, updated_at: new Date().toISOString(),
@@ -236,4 +248,74 @@ export const getCampaignVerificationStatus = createServerFn({ method: "POST" })
         business: pick(business.data),
       },
     };
+  });
+
+// Admin-only KYC document workflow. Never return storage paths or permanent URLs
+// from a public endpoint. Short-lived previews are generated after admin auth.
+export const listAdminVerificationDocuments = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ request_id: z.string().uuid() }).parse(d))
+  .handler(async ({ data }) => {
+    const guard = await requireAdmin();
+    if (!guard.ok) return { rows: [] as any[], error: guard.error };
+    if (!supabaseAdmin) return { rows: [] as any[], error: "Database unavailable" };
+    const { data: docs, error } = await supabaseAdmin.from("verification_documents")
+      .select("id,document_type,file_name,file_size,mime_type,status,created_at")
+      .eq("verification_request_id", data.request_id)
+      .order("created_at", { ascending: false }).limit(100);
+    if (error) return { rows: [] as any[], error: "Unable to load verification documents" };
+    return { rows: docs ?? [] };
+  });
+
+export const previewAdminVerificationDocument = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data }) => {
+    const guard = await requireAdmin();
+    if (!guard.ok) return { ok: false as const, error: guard.error };
+    if (!supabaseAdmin) return { ok: false as const, error: "Database unavailable" };
+    const { data: doc, error } = await supabaseAdmin.from("verification_documents")
+      .select("id,file_path,verification_request_id")
+      .eq("id", data.id).maybeSingle();
+    if (error || !doc?.file_path) return { ok: false as const, error: "Document not found" };
+    const { data: request } = await supabaseAdmin.from("verification_requests")
+      .select("id,user_id").eq("id", doc.verification_request_id).maybeSingle();
+    if (!request || !isScopedVerificationPath(doc.file_path, request.user_id, request.id)) {
+      return { ok: false as const, error: "Invalid private document scope" };
+    }
+    const { data: signed, error: signError } = await supabaseAdmin.storage
+      .from("verification-documents").createSignedUrl(doc.file_path, 60);
+    if (signError || !signed?.signedUrl) {
+      return { ok: false as const, error: "Unable to open verification document" };
+    }
+    return { ok: true as const, url: signed.signedUrl };
+  });
+
+export const reviewVerificationDocument = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({
+    id: z.string().uuid(),
+    status: z.enum(["approved","rejected"]),
+  }).strict().parse(d))
+  .handler(async ({ data }) => {
+    const guard = await requireAdmin();
+    if (!guard.ok) return { ok: false as const, error: guard.error };
+    if (!supabaseAdmin) return { ok: false as const, error: "Database unavailable" };
+    const { data: doc, error: lookupError } = await supabaseAdmin.from("verification_documents")
+      .select("id,verification_request_id").eq("id", data.id).maybeSingle();
+    if (lookupError || !doc) return { ok: false as const, error: "Document not found" };
+    const { data: request } = await supabaseAdmin.from("verification_requests")
+      .select("status").eq("id", doc.verification_request_id).maybeSingle();
+    if (!request || !["pending","needs_more_info"].includes(request.status)) {
+      return { ok: false as const, error: "Verification request cannot be reviewed in its current state" };
+    }
+    const { data: updated, error } = await supabaseAdmin.from("verification_documents")
+      .update({ status: data.status }).eq("id", data.id).select("id").maybeSingle();
+    if (error || !updated) return { ok: false as const, error: "Unable to review document" };
+    const { error: auditError } = await supabaseAdmin.from("admin_audit_logs").insert({
+      admin_user_id: guard.user.id,
+      action: "verification.document.review",
+      target_type: "verification_document",
+      target_id: data.id,
+      metadata: { status: data.status, verification_request_id: doc.verification_request_id },
+    });
+    if (auditError) console.error("[kyc] Failed to write document review audit event", auditError.message);
+    return { ok: true as const };
   });
