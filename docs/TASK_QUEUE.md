@@ -86,3 +86,10 @@ Principe : protéger la production et la confidentialité avant toute activation
 - [ ] Exécuter l'audit SQL sur le **seul** projet Supabase REVERS après confirmation de sa référence.
 - [ ] Tester avec vrais comptes test : documents absents, propriétaires différents, doublons, expirations d'URL, approbations, règles RLS et téléchargement des pièces.
 - [ ] Définir et appliquer une politique de rétention/suppression des pièces KYC selon le cadre légal et les obligations du fournisseur.
+
+
+## Incident CI externe détecté en clôture
+- [x] Vérifier code KYC / document admin / test MIME sur SHA `2fe5f680`, GitHub Actions `38625412468` : success.
+- [x] Constater et relancer **une fois** les jobs échoués du run `38625674805` pour le SHA `5610a94dcd813d83bd31a0f18ac07656cc4583b0`; échec identique sans aucune étape exécutée ni logs récupérables.
+- [ ] Examiner les annotations de la page du run, les quotas/minutes ou facturation d'Actions, et la disponibilité des runners de l'organisation, puis relancer après correction de la cause.
+- [ ] Confirmer par un workflow réussi le nouveau SHA documentaire final, sans le déclarer validé prématurément.

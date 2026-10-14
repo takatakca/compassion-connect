@@ -91,3 +91,7 @@ The code commit `b4dcc3ace3859155bb0bac6124b3584bcb6cd249` passed GitHub Actions
 ## KYC evidence approval and database audit (2026-10-14)
 Server-side verification requests now bind optional campaign IDs to the requesting organizer. Uploaded evidence must exist in private Supabase Storage and match a strictly scoped user/request file path, size and MIME. Admin-only RPCs expose short-lived signed previews and record audited document review decisions. Approving a verification request requires an approved document, checked against Storage again. Unpublished campaigns do not expose KYC statuses through public RPCs.
 A read-only audit script `supabase/read-only-predeploy-audit.sql` is available for the **verified** REVERS database to inspect grants, RLS and Stripe event duplicates. It has NOT been executed; no production Supabase or Node target has been verified.
+
+
+## Final runner incident (2026-10-14)
+Application and KYC/security audit SHA `2fe5f680314f724d6fad87d2df6f3b84fcb1c915` built and passed checks in Actions `38625412468`. Later documentation-only SHA `5610a94dcd813d83bd31a0f18ac07656cc4583b0` did NOT get a successful CI: run `38625674805` failed before allocating a functioning runner, with no job steps or usable logs, including a single targeted re-run. Runner quota/permissions/provider status remain unverified. No actual deployment or DB change occurred.

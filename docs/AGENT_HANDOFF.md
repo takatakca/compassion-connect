@@ -1,5 +1,17 @@
 # AGENT HANDOFF — REVERS CANADA
 
+## Dernier contrôle GitHub Actions — incident de runner (2026-10-14)
+
+- `main` avant cette mise à jour : `5610a94dcd813d83bd31a0f18ac07656cc4583b0`.
+- **Dernier pipeline réussi** : [38625412468](https://github.com/takatakca/compassion-connect/actions/runs/38625412468) pour `2fe5f680314f724d6fad87d2df6f3b84fcb1c915`, qui comprend tout le code KYC et `supabase/read-only-predeploy-audit.sql`. Compilation, TypeScript, tests et HTTP OK ; déploiement ignoré.
+- **Pipeline ultérieur** : [38625674805](https://github.com/takatakca/compassion-connect/actions/runs/38625674805) sur `5610a94dcd813d83bd31a0f18ac07656cc4583b0`, `failure` sur la tentative 1 et la tentative 2 après une seule relance des jobs échoués. Les jobs ont `steps=[]`, `runner_id=0` et aucun journal décodable (réponse BlobNotFound), ce qui signifie qu'aucune erreur de code ou de compilation n'a pu être observée. La cause (attribution runner, limites de minutes/budget, panne Actions ou configuration) **n'est pas déterminée**.
+- **Prochaine action CI** : consulter dans GitHub Actions les annotations de l'exécution échouée et les paramètres/quotas de l'organisation ; relancer uniquement après établissement d'une cause ou restauration du service. Ne pas masquer l'incident par un nouveau commit présenté comme build réussi.
+- **Déploiement réel** : toujours NON réalisé. Le job de déploiement du dernier pipeline a été `skipped`. Aucun Supabase identifié comme REVERS, aucune migration appliquée.
+- **Instruction de relève** : repartir de `AGENTS.md`, de cette section, puis des tâches P0 ; retrouver le véritable `main` et ne pas réexécuter les scripts sur des bases appartenant à d'autres applications.
+
+---
+
+
 ## Relève prioritaire — protections KYC (14 octobre 2026)
 
 **Dépôt** : `takatakca/compassion-connect` ; branche `main`. **SHA de code au début de cette mise à jour** : `2fe5f680314f724d6fad87d2df6f3b84fcb1c915`. Lire [les commits main](https://github.com/takatakca/compassion-connect/commits/main) pour le SHA final incluant cette documentation. Aucun PR ni issue ouverte au début du cycle.

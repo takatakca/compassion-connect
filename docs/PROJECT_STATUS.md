@@ -73,3 +73,9 @@ Lire `docs/TASK_QUEUE.md`, `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, `docs/
 - Sécurité : rejets des preuves fictives/absentes ou des dossiers déjà clôturés ; pas de statut KYC privé retourné pour campagne non publiée.
 - Régression : tests purs sur chemin de document, MIME et taille; le cycle applicatif [38625233998](https://github.com/takatakca/compassion-connect/actions/runs/38625233998) a réussi.
 - Audit SQL lecture seule ajouté : `supabase/read-only-predeploy-audit.sql`; **non exécuté sur une base**, et toutes les migrations réelles restent bloquées sans instance REVERS vérifiée.
+
+
+## CI finale en anomalie de provisionnement — 2026-10-14
+- Dernier commit incluant le code et l'audit SQL `2fe5f680` : workflow `38625412468` **success**.
+- Commit uniquement documentaire `5610a94dcd813d83bd31a0f18ac07656cc4583b0` : run `38625674805` **failure avant toute étape** sur deux tentatives ; pas de runner identifié et pas de logs de build. Il ne s'agit pas d'une preuve d'échec TypeScript ou Node, ni d'une preuve de build réussi du dernier SHA.
+- Inspecter annotations/quotas/attribution des runners GitHub Actions avant une nouvelle relance. Publication et base réelles inchangées.

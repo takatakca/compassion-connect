@@ -1,5 +1,6 @@
 # Work log
 
+- 2026-10-14 | GPT-6 | main | blocked | CI on documentation-only SHA 5610a94d failed before job steps twice, runner_id 0 and no logs; last application/audit SHA 2fe5f680 had a successful build | investigate GitHub Actions annotations and runner allocation/quotas; do not retry blindly or claim production deployed
 - 2026-10-14 | GPT-6 | main | done | Enforce KYC campaign ownership and private object checks; add admin document preview, review/audit, approved-evidence guard and read-only SQL preflight | CI 38625233998 success on KYC; confirm final docs CI; live Supabase/hosting still unverified
 - 2026-10-14 | GPT-6 | main | done | Enforce cent-exact donation/tip/withdrawal amounts, align PostgreSQL reservation, add regression test; verified CI 38623298207 | blocked: identify live REVERS Supabase and host, apply migrations after backup, run live integration tests, deploy and verify SHA
 - 2026-10-14 | GPT-6 | main | done | Confirm async Stripe donation email, validate refund state and remove PII logging; CI build/test/health success 38622862591 | Await verified REVERS Supabase project/host; apply staged migrations and validate live provider flows

@@ -69,3 +69,7 @@ Le fichier `supabase/read-only-predeploy-audit.sql` ne modifie aucune donnée : 
 Les cinq scripts SQL de protection déjà préparés ne sont toujours pas appliqués. Après leur application sur une base correctement sauvegardée, tester la vérification KYC de bout en bout avec comptes utilisateurs réels de test : stockage privé, chemin <utilisateur>/<demande>/<fichier>, téléchargement temporaire de 60 secondes limité au rôle admin, examen puis approbation de demande bloquée sans pièce acceptée.
 
 Le build seul ne prouve pas le respect des permissions Storage/RLS en production. Le pipeline Node SSR et le déploiement SSH à contrôle SHA restent sous le verrou `REVERS_ENABLE_AUTO_DEPLOY`.
+
+
+## Problème GitHub Actions sans étape exécutée
+Le run `38625674805` du SHA `5610a94dcd813d83bd31a0f18ac07656cc4583b0` a échoué dès la provision du job, avant `actions/checkout` et sans `steps`, deux fois. Sa cause réelle est non déterminée ; consulter les annotations GitHub et les quotas/permis runner avant relance. Le dernier CI d'application et de préflight SQL confirmé réussi reste `38625412468` (`2fe5f680`). Ne pas activer le déploiement en contournant les contrôles, et ne pas toucher à la base REVERS tant qu'elle n'est pas identifiée.
