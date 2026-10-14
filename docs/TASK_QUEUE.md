@@ -11,7 +11,7 @@ Principe : protéger la production et la confidentialité avant toute activation
 - [x] Produire scripts de permissions campagnes, dons et événements Stripe.
 - [ ] Identifier avec preuve le projet Supabase et l'environnement de production REVERS.
 - [ ] Auditer la base existante, faire sauvegarde et examiner les doublons `transaction_logs.reference_id`.
-- [ ] Exécuter les trois correctifs SQL sur la base REVERS **seulement**, vérifier privilèges et RLS par tests de rôles anonymes/authentifiés.
+- [ ] Exécuter les cinq correctifs SQL sur la base REVERS **seulement**, vérifier privilèges/RLS et exécution de réserve atomique : dons, campagne, événements Stripe, finances et retrait.
 - [ ] Vérifier flux Stripe test : paiements, événements répétés, échecs, remboursements, retraits et emails; aucun transfert réel tant que les contrôles échouent.
 - [ ] Configurer les variables/secrets GitHub + cPanel Node, vérifier SSH/fingerprint, démarrage, TLS et domaine, puis activer le job de déploiement.
 - [ ] Vérifier l'empreinte du commit livré et toutes les routes critiques en production.
@@ -40,3 +40,17 @@ Principe : protéger la production et la confidentialité avant toute activation
 - [x] Vérifier le smoke test Node SSR : workflow GitHub Actions n° 38615303445, commit 9688547a, résultat success.
 - [ ] Tester les paiements simultanés, réservations de retraits et remboursements partiels en environnement de test; établir un ledger monétaire atomique et un prestataire réel de payouts avant encaissement et versements.
 - [ ] Autoriser les demandes de remboursement invité via support vérifié; ne pas inventer d'identité pour une transaction anonyme.
+
+
+## Cycle suivant terminé au niveau du code
+- [x] Exiger la réservation transactionnelle des retraits via `reserve_withdrawal`, avec verrouillage de campagne.
+- [x] Inclure les montants des retraits `pending` dans les soldes encore disponibles.
+- [x] Protéger les dons contre les événements Stripe `succeeded`/`failed` rejoués après remboursement.
+- [x] Rechercher la situation réelle du PaymentIntent lorsque l'événement Checkout arrive dans le désordre.
+- [x] Exécuter les tests de transitions Stripe à chaque build CI.
+- [x] Publier un endpoint de santé public minimal avec révision SHA et l'utiliser dans les vérifications CI.
+- [x] Modifier le job de déploiement pour charger les fichiers dans un dossier provisoire, préserver l'ancienne version et revenir en arrière si le SHA live ne correspond pas.
+- [x] Confirmer le succès du workflow `38622312723` sur SHA `e9170bd9b47f12ff25e2ee70d10c0859c1a4dc63`.
+- [ ] Identifier la bonne base Supabase REVERS. Une liste de projets connectés ne suffit pas à valider TAKATAK STAGING comme base de l'application.
+- [ ] Après sauvegarde, appliquer et vérifier `supabase/withdrawal-reservation.sql`; la demande de retrait doit **échouer fermement** jusqu'à ce moment.
+- [ ] Exécuter des tests réels de concurrence, versements/remboursements partiels et failback sur environnement de staging autorisé; un pipeline vert sans données n'est pas un test financier.

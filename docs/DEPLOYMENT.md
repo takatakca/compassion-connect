@@ -40,3 +40,14 @@ IMPORTANT : aucun mécanisme Stripe Connect de virement de fonds n'est vérifié
 - URL du job : https://github.com/takatakca/compassion-connect/actions/runs/38615303445
 - `typecheck`, `build`, `GET /`, `GET /browse`, artefact : success.
 - `deploy` : skipped; impossible de déclarer le site de production à jour sans SSH et contrôle de version en ligne.
+
+
+## Pipeline à partir du cycle e9170bd (2026-10-14)
+
+- Valeur de build publique additionnelle : `VITE_RELEASE_SHA=${{ github.sha }}`. Elle est incluse dans le serveur compilé et accessible via `GET /api/health` sous la forme `{"status":"ok","revision":"<SHA>"}` sans secrets.
+- L'étape GitHub Actions compile d'abord pour générer les routes TanStack typées, effectue ensuite `bun run typecheck` puis `bun run test`, démarre le serveur local et valide le JSON de santé avec `jq`.
+- Le déploiement, toujours bloqué si `REVERS_ENABLE_AUTO_DEPLOY != true`, transfère vers `$APP_ROOT/.output.stage.<SHA>`, renomme le bundle actuel en `.output.backup.<GITHUB_RUN_ID>`, active `.output` et touche `tmp/restart.txt`.
+- Sur absence de réponse du SHA exact à `$REVERS_PRODUCTION_URL/api/health`, il restaure le bundle précédent s'il existe et échoue explicitement; la copie défaillante reste sous `.output.failed.<GITHUB_RUN_ID>` pour examen. Si aucune ancienne version n'existe, restauration automatique impossible : intervention manuelle.
+- Conserver suffisamment d'espace disque pour la version courante, provisoire et sauvegardée. Nettoyer les vieux bundles uniquement après validation humaine. Le test `/api/health` est un contrôle de liveness/version, pas une preuve de services Supabase/Stripe réellement opérationnels.
+- Migrations SQL, sur **le bon projet REVERS exclusivement**, après inspection et sauvegarde : `supabase/donations-privacy-hotfix.sql`, `supabase/campaign-privacy-hotfix.sql`, `supabase/stripe-event-idempotency-hotfix.sql`, `supabase/financial-rls-hotfix.sql`, `supabase/withdrawal-reservation.sql`. Tester les grants et l'impossibilité de deux réservations de montant total excessif avant d'autoriser les retraits.
+- Preuve CI dernière génération : [workflow 38622312723](https://github.com/takatakca/compassion-connect/actions/runs/38622312723) sur `e9170bd9b47f12ff25e2ee70d10c0859c1a4dc63`, **build success, deploy skipped**.

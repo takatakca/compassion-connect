@@ -22,3 +22,10 @@
 - Ne pas marquer une demande de retrait « paid » tant que l'intégration bancaire/Stripe Connect n'est pas vérifiée.
 - Bloquer les demandes de retrait en présence d'une réconciliation partielle et corriger la double soustraction de dons remboursés.
 - Interdire les écritures directes aux tables de retraits et de remboursements via PostgREST; réserver celles-ci aux fonctions serveur authentifiées, dans le cadre de la migration sur le bon projet.
+
+
+## Décisions du cycle de réservation et publication — 2026-10-14
+- Les demandes en attente réservent déjà le montant afin que deux demandes concurrentes ne puissent pas allouer plus que les dons confirmés; le verrouillage s'effectue dans une fonction PostgreSQL service-role-only `reserve_withdrawal`.
+- Tant que la migration de réserve n'est pas exécutée sur la base vérifiée, la fonction de demande de retrait retourne une erreur sans créer de demande.
+- Un webhook Stripe signé mais tardif ne peut remettre `refunded` à `succeeded`; la page de succès Checkout réconcilie l'état le plus récent du PaymentIntent.
+- Les mises en ligne futures doivent présenter la révision Git exacte via `/api/health`, être activées après chargement sur un dossier provisoire et préserver une version de retour arrière; pas de publication présumée réussie sur simple code HTTP 200.

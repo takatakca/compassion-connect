@@ -1,4 +1,29 @@
 # AGENT HANDOFF — REVERS CANADA
+
+## Relève courante validée — 2026-10-14
+
+**Dépôt** : `takatakca/compassion-connect`, branche `main`.
+**Dernier SHA de code poussé et testé** : `e9170bd9b47f12ff25e2ee70d10c0859c1a4dc63`.
+**Dernière tâche terminée** : réservation atomique des retraits, protection contre les webhooks Stripe réordonnés, tests de régression, point `/api/health` versionné, activation de bundle avec sauvegarde et restauration sur échec.
+**Tâche actuelle** : environnement de production NON confirmé; la prochaine étape est la découverte vérifiée de l'instance REVERS, sa sauvegarde et les migrations SQL nécessaires. Aucune modification d'une base étrangère n'est autorisée.
+**Contrôles exécutés par GitHub Actions** : workflow [38622312723](https://github.com/takatakca/compassion-connect/actions/runs/38622312723) — `bun install --frozen-lockfile`, `bun run build`, `bun run typecheck`, `bun run test`, démarrage `.output/server/index.mjs`, `GET /`, `GET /browse`, `GET /api/health` et comparaison de `revision` au SHA; **success**. Artefact Node publié. Le déploiement : **skipped**, NON effectué.
+
+**Fichiers modifiés dans ce cycle** :
+- `src/lib/withdrawals.functions.ts`, `src/lib/auth.server.ts`, `src/routes/api/public/stripe.webhook.ts`, `src/lib/payment-state.ts`, `tests/payment-state.test.ts`.
+- `supabase/schema.sql`, `supabase/financial-rls-hotfix.sql`, `supabase/withdrawal-reservation.sql`.
+- `src/routes/api/health.ts`, `.github/workflows/revers-node.yml`, `package.json`, `WORKLOG.md`, documentation `docs/*`.
+
+**Blocages / risques connus** : aucune base Supabase REVERS clairement identifiée parmi les projets connectés (TAKATAK STAGING, FESTI ICE, TAKATAK Dashboard, takatak-foodhub, ALKAO). Les cinq scripts de sécurité/données n'ont PAS été exécutés sur la base REVERS; l'API de retrait échoue volontairement si `reserve_withdrawal` n'est pas disponible. Le moteur de versement bancaire n'est pas connecté; le montant remboursé partiellement nécessite une réconciliation avant le virement; concurrents Stripe et conditions réelles doivent être testés sur une vraie base. Aucun hôte, chemin Node, URL ou secret REVERS vérifié, donc job `deploy` non activé. Aucun orchestrateur externe de réactivation établi.
+
+**Accès manquants** : identifiant du projet Supabase REVERS, autorisation et procédure de sauvegarde, environnement Node effectif et chemin racine, domaine SSL, clés Stripe (test puis production), clés serveur/SSH (stockage secrets uniquement). Ne jamais publier les valeurs.
+
+**Prochaine action exacte** : lire ce bloc et `AGENTS.md`, vérifier GitHub `main` et dernière CI, identifier la bonne instance Supabase et examiner doublons/permissions, sauvegarder, puis appliquer et tester les cinq migrations listées dans `docs/DEPLOYMENT.md`; valider Stripe en test, configurer les variables d'hébergement, déclencher le workflow et vérifier que `/api/health` en production renvoie le SHA publié. Si premier déploiement échoue sans ancien bundle, intervention manuelle nécessaire.
+
+**Dernier commit poussé** : pour un SHA exact incluant les commits de documentation, lire <https://github.com/takatakca/compassion-connect/commits/main>; le dernier commit *applicatif vérifié* est indiqué ci-dessus. Les notes anciennes suivent à titre d'historique.
+
+---
+
+
 Date : 2026-10-14. Repository : `takatakca/compassion-connect`. Branch : `main`.
 
 ## Dernière tâche terminée

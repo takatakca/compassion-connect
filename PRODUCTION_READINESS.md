@@ -72,3 +72,9 @@ Stripe's `transaction_logs.reference_id` must be UNIQUE for `onConflict: "refere
 
 ## CI observation — October 14, 2026
 GitHub Actions run **38615303445** succeeded on commit `9688547a21705b504e67332cc904609be73c3f6d` for typechecking, building the Nitro Node server, starting it, fetching `/` and `/browse`, and publishing the build artifact. The gated production deployment job was skipped. Live database migrations, payment-provider validation and verified hosting deployment remain outstanding.
+
+
+## October 14 next-session readiness
+GitHub Actions run **38622312723** passed for code revision `e9170bd9b47f12ff25e2ee70d10c0859c1a4dc63`: Bun frozen install, Nitro build, TypeScript, payment-state regression tests, HTTP page smoke, and health response matching the exact build SHA. Deployment was skipped.
+Atomic withdrawal reservations are implemented in `supabase/withdrawal-reservation.sql`, and the updated server API intentionally fails closed if the verified REVERS database has not yet applied it. Public `GET /api/health` is a liveness and release identity check, not a guarantee that Stripe or Supabase credentials work.
+The gated deploy workflow now stages a bundle, backs up the previous output, activates, checks the live SHA and reverts if health fails and an earlier bundle exists. No production environment or live payments were validated in this session.

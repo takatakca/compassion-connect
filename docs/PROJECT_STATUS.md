@@ -44,3 +44,11 @@ Lire `docs/TASK_QUEUE.md`, `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, `docs/
 - Date : 2026-10-14 ; dernier commit du code et documents testé : `9688547a21705b504e67332cc904609be73c3f6d`.
 - [CI GitHub Actions #38615303445](https://github.com/takatakca/compassion-connect/actions/runs/38615303445) : succès compilation TypeScript/Node, démarrage HTTP SSR, `/`, `/browse`, artefact.
 - Job SSH production ignoré : **aucune application externe mise en ligne ni base de données migrée dans cette session**.
+
+
+## Cycle GitHub confirmé — 2026-10-14, session suivante
+- Build SHA `e9170bd9b47f12ff25e2ee70d10c0859c1a4dc63`, GitHub Actions `38622312723`, conclusion **success** : compilation Nitro SSR, TypeScript, tests de paiement, HTTP `/`, `/browse` et `/api/health` avec SHA exact, archivage du bundle.
+- `reserve_withdrawal` : réservation SQL transactionnelle et verrouillage de campagne pour ne pas surengager les fonds si deux demandes simultanées arrivent; demandes `pending` désormais comptées dans le solde libre. `supabase/withdrawal-reservation.sql` **non appliqué** à une base.
+- Paiement Stripe : défenses contre événements arrivés dans le désordre, annulation d'un retour involontaire au statut payé après remboursement, séparation des remboursements partiels et complets. Tests automatisés ajoutés.
+- Point de contrôle `GET /api/health` sans secrets, donnant `status` et `revision` construite avec le SHA Git; nouvelle stratégie de déploiement par staging, sauvegarde du bundle précédent, contrôle de SHA live et rollback.
+- L'hébergement et les données réelles ne sont toujours pas vérifiés : **déploiement SSH ignoré**, zéro migration réelle, aucun paiement ou retrait live validé.

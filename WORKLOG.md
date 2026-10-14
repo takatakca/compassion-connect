@@ -1,6 +1,6 @@
 # Work log
 
-- 2026-10-14 | GPT-6 | main | active | Atomically reserve withdrawals and protect Stripe donation payment state against reordered webhooks | update schema migration, test CI and handoff; keep production gated
+- 2026-10-14 | GPT-6 | main | done | Atomic withdrawal reservations, reordered Stripe event reconciliation, unit tests, revision-aware health and rollback release deployment | CI run 38622312723 success; blocked on confirmed REVERS database, credentials and domain
 - 2026-10-14 | GPT-6 | main | done | Secure campaign moderation, donor refund and payout states; verified Node build, SSR HTTP smoke and artifact on 9688547a | blocked: verify actual REVERS Supabase project and hosting then apply reviewed migrations and deploy
 - 2026-10-14 | GPT-6 | main | done | Migrate campaign public reads and editor to safe allowlisted server workflows; provide RLS and webhook index SQL | verify CI; complete docs handoff and keep live migrations gated
 - 2026-10-14 | GPT-6 | main | done | Node SSR compilation validated; fixed hidden artifact upload; isolated notification server helpers; implemented optional idempotent Resend confirmations | Confirm latest GitHub build/artifact, configure REVERS production secrets, verify RLS on correct database, validate deployment and live payments
