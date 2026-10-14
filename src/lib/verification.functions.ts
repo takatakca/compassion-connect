@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin, supabaseAdminConfigured } from "./supabase-admin.server";
 import { getAuthedUser, requireAdmin } from "./auth.server";
-import { isScopedVerificationPath, isValidVerificationMime, isValidVerificationFileSize } from "./verification-policy";
+import { isScopedVerificationPath, isValidVerificationMime, isValidVerificationFileSize, normalizeVerificationMime } from "./verification-policy";
 
 const SubmitInput = z.object({
   type: z.enum(["identity", "beneficiary", "nonprofit", "business", "payout"]),
@@ -169,8 +169,8 @@ export const recordVerificationDocument = createServerFn({ method: "POST" })
     if (storageError || !objectInfo || Number(objectInfo.size) !== data.file_size) {
       return { ok: false as const, error: "Uploaded document not found or size mismatch" };
     }
-    const actualMime = objectInfo.contentType?.toLowerCase();
-    if (actualMime && (!isValidVerificationMime(actualMime) || actualMime !== data.mime_type.toLowerCase())) {
+    const actualMime = normalizeVerificationMime(objectInfo.contentType ?? "");
+    if (!isValidVerificationMime(actualMime) || actualMime !== normalizeVerificationMime(data.mime_type)) {
       return { ok: false as const, error: "Uploaded document type does not match" };
     }
     const { error } = await supabaseAdmin.from("verification_documents").insert({

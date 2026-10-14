@@ -11,8 +11,13 @@ export function isScopedVerificationPath(path: string, userId: string, requestId
     && /^[a-zA-Z0-9._-]+$/.test(parts[2]);
 }
 
+export function normalizeVerificationMime(mime: string): string {
+  const value = mime.split(";")[0].trim().toLowerCase();
+  return value === "image/jpg" ? "image/jpeg" : value;
+}
+
 export function isValidVerificationMime(mime: string): boolean {
-  return MIME_TYPES.has(mime.toLowerCase());
+  return MIME_TYPES.has(normalizeVerificationMime(mime));
 }
 
 export function isValidVerificationFileSize(size: number): boolean {
