@@ -72,7 +72,7 @@ function SuccessPage() {
 
         {!loading && !state?.donation && (
           <p className="mt-6 text-sm text-muted-foreground">
-            We're still confirming your payment. You'll receive an email receipt shortly.
+            We're still confirming your payment. Check this page again or contact support if the payment remains pending.
           </p>
         )}
 
@@ -85,7 +85,11 @@ function SuccessPage() {
           <Button variant="outline" onClick={() => { navigator.clipboard?.writeText(window.location.origin); toast.success("Link copied"); }}>
             <Share2 className="h-4 w-4" /> Share REVERS
           </Button>
-          <Button variant="ghost" disabled>Email receipt (coming soon)</Button>
+          {state?.donation?.payment_status === "succeeded" && (
+            <p className="w-full text-xs text-muted-foreground">
+              Save your confirmation reference above. An email confirmation is sent when email delivery is enabled.
+            </p>
+          )}
         </div>
       </div>
     </div>
