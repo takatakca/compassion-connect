@@ -204,7 +204,7 @@ export const Route = createFileRoute("/api/public/stripe/webhook")({
           } else if (event.type === "charge.refunded") {
             await handleRefund(event.data.object as Stripe.Charge);
           }
-          await logEvent(event.type, event.id, null, { object_id: event.data.object.id, created: event.created });
+          await logEvent(event.type, event.id, null, { object_id: "id" in event.data.object ? event.data.object.id : null, created: event.created });
           return new Response("ok");
         } catch (e) {
           const msg = (e as Error).message;
