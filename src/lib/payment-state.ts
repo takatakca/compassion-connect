@@ -17,3 +17,9 @@ export function canSetPaid(paymentStatus: string | null | undefined, refundStatu
 export function canSetFailed(paymentStatus: string | null | undefined): boolean {
   return paymentStatus === "pending" || paymentStatus === "failed";
 }
+
+/** Stripe CAD amounts are always expressed in cents. Reject fractional cents. */
+export function isCadCents(value: number): boolean {
+  return Number.isFinite(value)
+    && Math.abs(value * 100 - Math.round(value * 100)) < 0.0000001;
+}

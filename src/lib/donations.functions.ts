@@ -9,11 +9,12 @@ import {
 } from "./fraud.server";
 import { verifyCaptchaToken } from "./captcha.server";
 import { getRequestIP } from "@tanstack/react-start/server";
+import { isCadCents } from "./payment-state";
 
 const CheckoutInput = z.object({
   campaign_id: z.string().uuid(),
-  amount: z.number().min(1).max(100000),
-  platform_tip: z.number().min(0).max(100000).default(0),
+  amount: z.number().finite().min(1).max(100000).refine(isCadCents, "Donation must have at most two decimal places"),
+  platform_tip: z.number().finite().min(0).max(100000).refine(isCadCents, "Tip must have at most two decimal places").default(0),
   donor_name: z.string().trim().min(1).max(120),
   donor_email: z.string().trim().email().max(255),
   message: z.string().trim().max(1000).optional().default(""),

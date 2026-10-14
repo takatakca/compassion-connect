@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canSetPaid, canSetFailed, classifyRefund } from "../src/lib/payment-state";
+import { canSetPaid, canSetFailed, classifyRefund, isCadCents } from "../src/lib/payment-state";
 
 test("full and partial Stripe refunds are not conflated", () => {
   assert.equal(classifyRefund(0, 10000), "none");
@@ -22,4 +22,14 @@ test("late payment failures cannot downgrade a success or refund", () => {
   assert.equal(canSetFailed("refunded"), false);
   assert.equal(canSetFailed("pending"), true);
   assert.equal(canSetFailed("failed"), true);
+});
+
+test("CAD amounts reject fractional cents", () => {
+  assert.equal(isCadCents(10), true);
+  assert.equal(isCadCents(10.01), true);
+  assert.equal(isCadCents(1.99), true);
+  assert.equal(isCadCents(10.005), false);
+  assert.equal(isCadCents(-1.999), false);
+  assert.equal(isCadCents(Number.NaN), false);
+  assert.equal(isCadCents(Infinity), false);
 });

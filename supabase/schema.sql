@@ -175,7 +175,7 @@ declare
   v_available numeric;
   v_request_id uuid;
 begin
-  if p_amount is null or p_amount < 10 or p_amount > 1000000
+  if p_amount is null or p_amount < 10 or p_amount > 1000000 or p_amount <> round(p_amount, 2)
      or p_payout_method is null or length(trim(p_payout_method)) < 1
      or length(p_payout_method) > 120 then
     raise exception 'Invalid withdrawal request';

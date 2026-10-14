@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin, supabaseAdminConfigured } from "./supabase-admin.server";
 import { getAuthedUser, requireAdmin } from "./auth.server";
+import { isCadCents } from "./payment-state";
 import {
   recordFraudEventInternal, scoreWithdrawal,
   hasOpenHighRisk, hasOpenRefund, hasUnresolvedSevereReports,
@@ -11,7 +12,7 @@ import {
 const RequestInput = z.object({
   campaign_id: z.string().uuid(),
   organizer_id: z.string().uuid(),
-  amount: z.number().min(10).max(1000000),
+  amount: z.number().finite().min(10).max(1000000).refine(isCadCents, "Withdrawal must have at most two decimal places"),
   payout_method: z.string().trim().min(1).max(120),
 });
 
