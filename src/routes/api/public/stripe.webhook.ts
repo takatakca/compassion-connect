@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { stripe, stripeConfigured, STRIPE_WEBHOOK_SECRET } from "@/lib/stripe.server";
 import { supabaseAdmin, supabaseAdminConfigured } from "@/lib/supabase-admin.server";
 import { sendDonationReceipt } from "@/lib/emails.server";
+import { classifyRefund, canSetPaid, canSetFailed } from "@/lib/payment-state";
 
 const HANDLED_EVENTS = new Set([
   "checkout.session.completed",
@@ -66,16 +67,26 @@ async function handleCheckoutCompleted(s: Stripe.Checkout.Session) {
 
   const { data: existing, error: lookupError } = await supabaseAdmin
     .from("donations")
-    .select("id,payment_status")
+    .select("id,payment_status,refund_status,receipt_number")
     .eq("stripe_checkout_session_id", s.id)
     .maybeSingle();
   if (lookupError) throw new Error(`Donation lookup failed: ${lookupError.message}`);
-  if (existing?.payment_status === "succeeded") return;
+  // Never replay a checkout snapshot over a payment that has since succeeded
+  // or been refunded. Refund webhook delivery can precede this callback.
+  if (existing && !canSetPaid(existing.payment_status, existing.refund_status)) return;
 
   const piId = typeof s.payment_intent === "string" ? s.payment_intent : null;
-  const isPaid = s.payment_status === "paid";
+  // Stripe delivery order is not guaranteed; a payment_intent.succeeded can
+  // arrive before checkout.session.completed. Reconcile with Stripe itself.
+  const intent = piId && stripe ? await stripe.paymentIntents.retrieve(piId, { expand: ["latest_charge"] }) : null;
+  const isPaid = s.payment_status === "paid" || intent?.status === "succeeded";
+  const lastCharge = intent?.latest_charge && typeof intent.latest_charge !== "string"
+    ? intent.latest_charge : null;
+  const refundState = lastCharge
+    ? classifyRefund(lastCharge.amount_refunded, lastCharge.amount)
+    : "none";
   const fees = isPaid ? await fetchStripeFee(piId) : null;
-  const receipt = isPaid ? await nextReceiptNumber() : null;
+  const receipt = isPaid && refundState !== "full" ? await nextReceiptNumber() : null;
 
   const { data: inserted, error } = await supabaseAdmin.from("donations").upsert({
     campaign_id,
@@ -86,7 +97,9 @@ async function handleCheckoutCompleted(s: Stripe.Checkout.Session) {
     amount,
     platform_tip: tip,
     message: md.message ?? null,
-    payment_status: isPaid ? "succeeded" : "pending",
+    payment_status: refundState === "full" ? "refunded" : isPaid ? "succeeded" : "pending",
+    refund_status: refundState === "partial" ? "partial" : refundState === "full" ? "processed" : null,
+    ...(refundState === "full" ? { refunded_at: new Date().toISOString() } : {}),
     stripe_payment_intent_id: piId,
     stripe_checkout_session_id: s.id,
     stripe_fee: fees?.fee ?? 0,
@@ -97,7 +110,7 @@ async function handleCheckoutCompleted(s: Stripe.Checkout.Session) {
   if (error) {
     throw new Error(`Donation upsert failed: ${error.message}`);
   }
-  if (isPaid && inserted?.donor_email) {
+  if (isPaid && refundState !== "full" && inserted?.donor_email) {
     await sendDonationReceipt({
       to: inserted.donor_email,
       donor_name: inserted.donor_name ?? "Donor",
@@ -112,33 +125,39 @@ async function handleCheckoutCompleted(s: Stripe.Checkout.Session) {
 
 async function handlePaymentSucceeded(pi: Stripe.PaymentIntent) {
   if (!supabaseAdmin) return;
+  const { data: donation, error: lookupError } = await supabaseAdmin.from("donations")
+    .select("id,payment_status,refund_status,receipt_number")
+    .eq("stripe_payment_intent_id", pi.id).maybeSingle();
+  if (lookupError) throw new Error("Could not look up payment donation");
+  // No donation yet? Checkout handler will reconcile from Stripe when it arrives.
+  if (!donation || !canSetPaid(donation.payment_status, donation.refund_status)) return;
+
   const fees = await fetchStripeFee(pi.id);
-  const receipt = await nextReceiptNumber();
-  await supabaseAdmin.from("donations").update({
+  const receipt = donation.receipt_number ?? await nextReceiptNumber();
+  const { error } = await supabaseAdmin.from("donations").update({
     payment_status: "succeeded",
     ...(fees ? { stripe_fee: fees.fee, net_amount: fees.net } : {}),
     ...(receipt ? { receipt_number: receipt } : {}),
-  }).eq("stripe_payment_intent_id", pi.id).is("receipt_number", null);
-  // Also flip status without overwriting an existing receipt
-  await supabaseAdmin.from("donations").update({ payment_status: "succeeded" })
-    .eq("stripe_payment_intent_id", pi.id);
+  }).eq("id", donation.id).in("payment_status", ["pending", "failed"]);
+  if (error) throw new Error("Unable to reconcile successful payment");
 }
 
 async function handlePaymentFailed(pi: Stripe.PaymentIntent) {
   if (!supabaseAdmin) return;
-  await supabaseAdmin.from("donations").update({ payment_status: "failed" })
-    .eq("stripe_payment_intent_id", pi.id);
-  // Look up donation campaign for fraud event
+  // Old failure events must not downgrade successful or refunded payments.
+  const { error } = await supabaseAdmin.from("donations").update({ payment_status: "failed" })
+    .eq("stripe_payment_intent_id", pi.id).in("payment_status", ["pending", "failed"]);
+  if (error) throw new Error("Unable to record failed payment");
   const { data: d } = await supabaseAdmin.from("donations")
-    .select("campaign_id,id,donor_email").eq("stripe_payment_intent_id", pi.id).maybeSingle();
-  if (d) {
+    .select("campaign_id,id,donor_email,payment_status")
+    .eq("stripe_payment_intent_id", pi.id).maybeSingle();
+  if (d && canSetFailed(d.payment_status)) {
     const { recordFraudEventInternal, openRiskReviewIfNeeded } = await import("@/lib/fraud.server");
     await recordFraudEventInternal({
       campaign_id: d.campaign_id, donation_id: d.id,
       event_type: "payment.failed", score: 25,
-      metadata: { pi: pi.id, last_error: pi.last_payment_error?.code, email: d.donor_email },
+      metadata: { pi: pi.id, last_error: pi.last_payment_error?.code },
     });
-    // Repeated payment failures on same campaign → risk review
     const since = new Date(Date.now() - 3600 * 1000).toISOString();
     const { count } = await supabaseAdmin.from("donations")
       .select("id", { count: "exact", head: true })
@@ -156,14 +175,18 @@ async function handleRefund(charge: Stripe.Charge) {
   if (!supabaseAdmin) return;
   const piId = typeof charge.payment_intent === "string" ? charge.payment_intent : null;
   if (!piId) return;
-  const fullyRefunded = charge.refunded === true || charge.amount_refunded >= charge.amount;
-  // Stripe sends charge.refunded on partial refunds too. Do not zero out an
-  // entire donation after a partial refund; instead freeze payout reconciliation.
+  const state = classifyRefund(charge.amount_refunded, charge.amount);
+  // Stripe emits charge.refunded for partial and full refunds. Never allow an
+  // older partial event to change a donation already fully refunded.
+  if (state === "none") return;
+  const fullyRefunded = state === "full";
   const change = fullyRefunded
     ? { payment_status: "refunded", refund_status: "processed", refunded_at: new Date().toISOString() }
     : { refund_status: "partial" };
-  const { error: refundUpdateError } = await supabaseAdmin.from("donations").update(change)
+  let update = supabaseAdmin.from("donations").update(change)
     .eq("stripe_payment_intent_id", piId);
+  if (!fullyRefunded) update = update.neq("payment_status", "refunded");
+  const { error: refundUpdateError } = await update;
   if (refundUpdateError) throw new Error("Unable to reconcile Stripe refund");
   const { data: d } = await supabaseAdmin.from("donations")
     .select("campaign_id,id,amount").eq("stripe_payment_intent_id", piId).maybeSingle();

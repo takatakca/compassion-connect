@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "verify": "tsc --noEmit && vite build",
     "format": "prettier --write .",
-    "start": "node .output/server/index.mjs"
+    "start": "node .output/server/index.mjs",
+    "test": "bun test tests"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "^1.25.5",

@@ -38,6 +38,8 @@ jobs:
           done
       - name: Typecheck
         run: bun run typecheck
+      - name: Payment-state regression tests
+        run: bun run test
       - name: Compile TanStack Start for Node
         run: bun run build
       - name: Validate SSR entrypoint
