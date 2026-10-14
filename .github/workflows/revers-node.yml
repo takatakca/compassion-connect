@@ -42,6 +42,29 @@ jobs:
         run: bun run build
       - name: Validate SSR entrypoint
         run: test -f .output/server/index.mjs
+      - name: Smoke-test Node SSR and public routes
+        shell: bash
+        env:
+          PORT: "4173"
+        run: |
+          set -euo pipefail
+          node .output/server/index.mjs > /tmp/revers-ssr.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ok=0
+          for attempt in {1..25}; do
+            if curl --fail --silent --show-error --max-time 3 --output /dev/null "http://127.0.0.1:$PORT/"; then
+              ok=1
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              cat /tmp/revers-ssr.log
+              exit 1
+            fi
+            sleep 1
+          done
+          if [[ "$ok" != "1" ]]; then cat /tmp/revers-ssr.log; exit 1; fi
+          curl --fail --silent --show-error --max-time 10 --output /dev/null "http://127.0.0.1:$PORT/browse"
       - uses: actions/upload-artifact@v4
         with:
           name: revers-node-output
