@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { listAllVerifications, updateVerification } from "@/lib/verification.functions";
+import { AdminVerificationDocuments } from "@/components/AdminVerificationDocuments";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -58,6 +59,7 @@ function Row({ r, onSave }: { r: any; onSave: (id: string, status: string, notes
             {r.address_line1 && <>{r.address_line1}, </>}{r.city} {r.province} {r.postal_code} {r.country}
           </div>
           {r.notes && <p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">{r.notes}</p>}
+          <AdminVerificationDocuments requestId={r.id} requestStatus={r.status} />
         </div>
         <div className="w-full max-w-sm space-y-2">
           <Select value={s} onValueChange={setS}>
