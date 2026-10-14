@@ -1,5 +1,6 @@
 # Work log
 
+- 2026-10-14 | GPT-6 | main | done | Node SSR compilation validated; fixed hidden artifact upload; isolated notification server helpers; implemented optional idempotent Resend confirmations | Confirm latest GitHub build/artifact, configure REVERS production secrets, verify RLS on correct database, validate deployment and live payments
 - 2026-10-14 | GPT-6 | main | done | Repair CI JSX and CSV escaping; wire production build vars; add donation RLS hotfix script | Validate build run and apply SQL only to verified REVERS project
 
 - 2026-10-14 | GPT-6 | main | done | Secure donation RPCs and signed Stripe webhooks; configure Node SSR build and gated GitHub auto-deploy | Set production deployment vars/secrets and verify GitHub Actions, database RLS, Stripe test payments and live domain
