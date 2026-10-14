@@ -14,9 +14,11 @@ create or replace function public.calculate_available_balance(_campaign_id uuid)
 returns numeric language sql stable security definer set search_path = public as $$
   select greatest(0,
     coalesce((select sum(amount) from public.donations where campaign_id = _campaign_id and payment_status = 'succeeded'), 0)
-    - coalesce((select sum(amount) from public.withdrawal_requests where campaign_id = _campaign_id and status in ('approved','paid')), 0)
+    - coalesce((select sum(amount) from public.withdrawal_requests where campaign_id = _campaign_id and status in ('pending','approved','paid')), 0)
   )
 $$;
+revoke all on function public.calculate_available_balance(uuid) from public, anon, authenticated;
+grant execute on function public.calculate_available_balance(uuid) to service_role;
 commit;
 
 -- Verify authenticated users cannot INSERT/UPDATE withdrawal_requests or refund_requests.

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin, supabaseAdminConfigured } from "./supabase-admin.server";
-import { calculateAvailableBalance, getAuthedUser, requireAdmin } from "./auth.server";
+import { getAuthedUser, requireAdmin } from "./auth.server";
 import {
   recordFraudEventInternal, scoreWithdrawal,
   hasOpenHighRisk, hasOpenRefund, hasUnresolvedSevereReports,
@@ -79,19 +79,20 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
       return { ok: false as const, error: "Withdrawal flagged for manual review. You will be contacted." };
     }
 
-    const available = await calculateAvailableBalance(data.campaign_id);
-    if (data.amount > available) {
-      return { ok: false as const, error: `Requested amount exceeds available balance (${available.toFixed(2)} CAD).` };
-    }
-    const { error } = await supabaseAdmin.from("withdrawal_requests").insert({
-      campaign_id: data.campaign_id,
-      organizer_id: data.organizer_id,
-      amount: data.amount,
-      payout_method: data.payout_method,
-      status: "pending",
+    // This database transaction locks the campaign and reserves all pending
+    // requests, preventing concurrent requests from oversubscribing donations.
+    // Fail closed until the migration has been applied to the verified DB.
+    const { data: requestId, error } = await supabaseAdmin.rpc("reserve_withdrawal", {
+      p_campaign_id: data.campaign_id,
+      p_organizer_id: user.id,
+      p_amount: data.amount,
+      p_payout_method: data.payout_method,
     });
-    if (error) return { ok: false as const, error: error.message };
-    return { ok: true as const };
+    if (error) {
+      console.error("[withdrawals] atomic reservation rejected", error.code);
+      return { ok: false as const, error: "Withdrawal cannot be reserved. Check available funds, verification and unresolved refunds." };
+    }
+    return { ok: true as const, id: requestId as string };
   });
 
 const ListInput = z.object({ organizer_id: z.string().uuid() });
