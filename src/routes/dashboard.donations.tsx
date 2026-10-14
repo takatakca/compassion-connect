@@ -17,20 +17,32 @@ function Page() {
   const [rows, setRows] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
     fetchFn({ data: { organizer_id: user.id } })
-      .then((r) => { setRows(r.donations); setTotal(r.total_amount); })
-      .catch(() => {})
+      .then((r) => {
+        if ("error" in r && r.error) { setError(r.error); return; }
+        setError(null);
+        setRows(r.donations);
+        setTotal(r.total_amount);
+      })
+      .catch(() => setError("Unable to load donations. Please try again."))
       .finally(() => setLoading(false));
   }, [user, fetchFn]);
 
   function exportCsv() {
+    // Spreadsheet-safe CSV escaping: untrusted donor text must not be evaluated as a formula.
+    const csvCell = (value: unknown) => {
+      const raw = String(value ?? "");
+      const safe = /^[\\s]*[=+@\\-\\t\\r]/.test(raw) ? "'" + raw : raw;
+      return '"' + safe.replaceAll('"', '""') + '"';
+    };
     const header = "Date,Campaign,Donor,Email,Amount,Message,Anonymous\n";
     const body = rows.map((r) =>
-      [r.created_at, r.campaign_title, r.anonymous ? "Anonymous" : r.donor_name, r.donor_email, r.amount, JSON.stringify(r.message ?? ""), r.anonymous]
-        .map((v) => `"${String(v ?? "").replaceAll('"', '""')}"`).join(",")
+      [r.created_at, r.campaign_title, r.donor_name, r.donor_email, r.amount, r.message ?? "", r.anonymous]
+        .map(csvCell).join(",")
     ).join("\n");
     const blob = new Blob([header + body], { type: "text/csv" });
     const a = document.createElement("a");
@@ -48,6 +60,8 @@ function Page() {
       </div>
       {loading ? (
         <div className="mt-6 rounded-xl border p-10 text-center text-muted-foreground">Loading…</div>
+      ) : error ? (
+        <div role="alert" className="mt-6 rounded-xl border p-10 text-center text-destructive">{error}</div>
       ) : rows.length === 0 ? (
         <div className="mt-6 rounded-xl border p-10 text-center text-muted-foreground">No donations yet.</div>
       ) : (

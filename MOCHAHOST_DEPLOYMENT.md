@@ -1,3 +1,5 @@
+> **Update (2026-10-14):** This is the historical Cloudflare export plan, not the current build configuration. The default `vite.config.ts` now targets Node via Nitro. Consult [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) for the build, deployment gate, production secrets, and verification steps. No live server migration has been confirmed yet.
+
 # REVERS CANADA — MochaHost Deployment Guide
 
 ## Phase 4 Final Decision: Option D — Export branch + documented conversion

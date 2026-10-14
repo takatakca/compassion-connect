@@ -1,0 +1,48 @@
+# REVERS CANADA — production readiness and GitHub handoff
+
+Last updated: 2026-10-14. This file supersedes the *architecture* portion of `MOCHAHOST_DEPLOYMENT.md`. Current product name in code: **REVERS CANADA** (repository `takatakca/compassion-connect`). Confirm any REVEPERE rename separately rather than changing payment domains blindly.
+
+## What changed
+
+- Default `vite.config.ts` uses **TanStack Start + Nitro (Node server)**. Keep SSR, server functions, Supabase service-role boundaries and Stripe webhook routing. Run `bun run build`; expected server entry `.output/server/index.mjs`; startup command `node .output/server/index.mjs`.
+- GitHub workflow `.github/workflows/revers-node.yml` builds and typechecks on each push to main and uploads the built output. **Deploy is intentionally gated** by `REVERS_ENABLE_AUTO_DEPLOY=true` until the correct cPanel application and SSH identity are configured.
+- Public donation and organizer RPC privacy guards and webhook signature verification are mandatory.
+- Sample fundraiser cards are labeled as demo data when Supabase is not configured; production must not display sample donations as real.
+
+## One-time GitHub Actions configuration
+
+Create these **repository variables** in Settings → Secrets and variables → Actions → Variables:
+
+| Variable | Value |
+| --- | --- |
+| `REVERS_ENABLE_AUTO_DEPLOY` | `true` only **after** reviewing the target environment |
+| `REVERS_PRODUCTION_SSH_PORT` | SSH port (for example `22`) |
+| `REVERS_PRODUCTION_APP_ROOT` | Existing **absolute** cPanel Node app root (do not guess it) |
+| `REVERS_PRODUCTION_URL` | Real HTTPS production website URL |
+
+Create these **repository secrets** in Actions → Secrets:
+
+- `REVERS_PRODUCTION_HOST` (actual SSH server)
+- `REVERS_PRODUCTION_USER` (actual SSH account)
+- `REVERS_PRODUCTION_SSH_PRIVATE_KEY` (deployment key with minimum required access)
+- `REVERS_PRODUCTION_KNOWN_HOSTS` (verified known_hosts entry; verify fingerprint independently)
+
+The deploy job only writes `$APP_ROOT/.output/` using rsync, touches `$APP_ROOT/tmp/restart.txt`, and checks the HTTPS site. It does **not** modify a database, create Stripe payments, write production secrets, change DNS, or recreate the cPanel Node application. No claim that production is live can be made solely from a green build.
+
+## cPanel Node application setup
+
+- Use Node.js 20+ (22 recommended where available). Point startup to `.output/server/index.mjs`, using the `PORT` supplied by hosting. Configure the application's root consistently with the GitHub variable.
+- Server environment variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `TURNSTILE_SECRET_KEY`, `APP_URL`, `NODE_ENV=production`. Keep these outside GitHub build logs and browser code.
+- Build-time public variables (set in GitHub Actions **before** build, if required by your environment): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_TURNSTILE_SITE_KEY`, `VITE_APP_URL`. They are public values, never service-role or Stripe secret keys.
+- The build job intentionally does not contain production public Supabase values until a real project is identified; configure CI environment variables appropriately before switching on deploy.
+- Production Stripe must register `https://YOUR-VERIFIED-DOMAIN/api/public/stripe/webhook`; the webhook requires a valid Stripe signature and fails closed without the secret.
+- Preserve the existing live site/database until the new deployment is confirmed. Database schema and RLS migrations must be independently verified and backed up.
+
+## Checks still required before accepting real donations
+
+1. Confirm active domain, DNS, server, cPanel Node app startup, configured runtime vars and SSL.
+2. Confirm required tables, donation status triggers, RLS, storage policy, admin grants, payout permissions, idempotency and refund accounting.
+3. Confirm GitHub workflow **build** and **deploy** jobs succeed and inspect the application logs.
+4. Verify sign-in, campaign approval, donors' anonymity, Stripe *test* checkout and signed webhook events, receipts, refunds, withdrawal approval and security limits. Then separately plan live-mode cutover.
+
+Never claim that donations, payouts or production are fully functional until these checks are completed.

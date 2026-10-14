@@ -14,10 +14,11 @@ const HANDLED_EVENTS = new Set([
 async function logEvent(type: string, refId: string | null, amount: number | null, metadata: unknown) {
   if (!supabaseAdmin) return;
   // upsert keyed by reference_id so duplicate webhook deliveries don't double-insert
-  await supabaseAdmin.from("transaction_logs").upsert(
+  const { error } = await supabaseAdmin.from("transaction_logs").upsert(
     { type, reference_id: refId, amount, metadata: metadata as any },
     { onConflict: "reference_id" }
   );
+  if (error) throw new Error(`Stripe event logging failed: ${error.message}`);
 }
 
 async function nextReceiptNumber(): Promise<string | null> {
@@ -85,8 +86,7 @@ async function handleCheckoutCompleted(s: Stripe.Checkout.Session) {
   }, { onConflict: "stripe_checkout_session_id" }).select("id,donor_email,donor_name,receipt_number,amount,platform_tip").maybeSingle();
 
   if (error) {
-    console.error("[stripe webhook] donation upsert failed:", error.message);
-    return;
+    throw new Error(`Donation upsert failed: ${error.message}`);
   }
   if (isPaid && inserted?.donor_email) {
     await sendDonationReceiptPlaceholder({
@@ -168,17 +168,17 @@ export const Route = createFileRoute("/api/public/stripe/webhook")({
       POST: async ({ request }) => {
         if (!stripeConfigured || !stripe) return new Response("Stripe not configured", { status: 503 });
         if (!supabaseAdminConfigured || !supabaseAdmin) return new Response("DB not configured", { status: 503 });
+        // Never accept unsigned Stripe events, including on production misconfiguration.
+        if (!STRIPE_WEBHOOK_SECRET) return new Response("Webhook verification not configured", { status: 503 });
 
         const sig = request.headers.get("stripe-signature");
         const body = await request.text();
         let event: Stripe.Event;
         try {
-          event = STRIPE_WEBHOOK_SECRET
-            ? stripe.webhooks.constructEvent(body, sig ?? "", STRIPE_WEBHOOK_SECRET)
-            : (JSON.parse(body) as Stripe.Event);
+          event = stripe.webhooks.constructEvent(body, sig ?? "", STRIPE_WEBHOOK_SECRET);
         } catch (e) {
           console.error("[stripe webhook] bad signature:", (e as Error).message);
-          return new Response(`Bad signature: ${(e as Error).message}`, { status: 400 });
+          return new Response("Invalid webhook signature", { status: 400 });
         }
 
         console.log("[stripe webhook] event:", event.type, event.id);
@@ -204,14 +204,13 @@ export const Route = createFileRoute("/api/public/stripe/webhook")({
           } else if (event.type === "charge.refunded") {
             await handleRefund(event.data.object as Stripe.Charge);
           }
-          await logEvent(event.type, event.id, null, event.data.object);
+          await logEvent(event.type, event.id, null, { object_id: event.data.object.id, created: event.created });
           return new Response("ok");
         } catch (e) {
           const msg = (e as Error).message;
           console.error(`[stripe webhook] handler error for ${event.type}:`, msg);
-          await logEvent(`error:${event.type}`, event.id, null, { error: msg });
-          // Return 500 so Stripe retries
-          return new Response(msg, { status: 500 });
+          // Do not mark the event id processed after a failure: Stripe must retry.
+          return new Response("Webhook processing failed", { status: 500 });
         }
       },
     },

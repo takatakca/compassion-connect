@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { stripe, stripeConfigured, APP_URL } from "./stripe.server";
 import { supabaseAdmin, supabaseAdminConfigured } from "./supabase-admin.server";
-import { requireAdmin } from "./auth.server";
+import { getAuthedUser, requireAdmin } from "./auth.server";
 import {
   recordFraudEventInternal, scoreCampaign, scoreDonation,
   hasOpenCriticalRisk, checkRateLimit,
@@ -152,7 +152,7 @@ export const getDonationBySession = createServerFn({ method: "POST" })
     // Look up donation by checkout session id
     const { data: donation } = await supabaseAdmin
       .from("donations")
-      .select("id,amount,platform_tip,donor_name,donor_email,anonymous,message,payment_status,created_at,campaign_id,receipt_number,stripe_fee,net_amount")
+      .select("id,amount,platform_tip,payment_status,created_at,campaign_id,receipt_number")
       .eq("stripe_checkout_session_id", data.session_id)
       .maybeSingle();
 
@@ -174,6 +174,12 @@ export const getCampaignDonations = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => CampaignDonationsInput.parse(d))
   .handler(async ({ data }) => {
     if (!supabaseAdminConfigured || !supabaseAdmin) return { donations: [], total: 0 };
+    // This public endpoint must never reveal donations for a private campaign.
+    const { data: campaign } = await supabaseAdmin
+      .from("campaigns").select("status").eq("id", data.campaign_id).maybeSingle();
+    if (!campaign || !["active", "completed"].includes(campaign.status)) {
+      return { donations: [], total: 0 };
+    }
     const { data: rows, count } = await supabaseAdmin
       .from("donations")
       .select("id,amount,donor_name,anonymous,message,created_at", { count: "exact" })
@@ -181,7 +187,12 @@ export const getCampaignDonations = createServerFn({ method: "POST" })
       .eq("payment_status", "succeeded")
       .order("created_at", { ascending: false })
       .range(data.offset, data.offset + data.limit - 1);
-    return { donations: rows ?? [], total: count ?? 0 };
+    // Enforce anonymity at the server boundary, not just in the React UI.
+    const donations = (rows ?? []).map((row) => ({
+      ...row,
+      donor_name: row.anonymous ? "Anonymous" : row.donor_name,
+    }));
+    return { donations, total: count ?? 0 };
   });
 
 const OrganizerDonationsInput = z.object({ organizer_id: z.string().uuid() });
@@ -189,6 +200,11 @@ const OrganizerDonationsInput = z.object({ organizer_id: z.string().uuid() });
 export const getOrganizerDonations = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => OrganizerDonationsInput.parse(d))
   .handler(async ({ data }) => {
+    // Service-role queries bypass RLS: authenticate and authorize BEFORE querying.
+    const viewer = await getAuthedUser();
+    if (!viewer || viewer.id !== data.organizer_id) {
+      return { donations: [], total_amount: 0, error: "Unauthorized" };
+    }
     if (!supabaseAdminConfigured || !supabaseAdmin) return { donations: [], total_amount: 0 };
     const { data: campaigns } = await supabaseAdmin
       .from("campaigns").select("id,title").eq("organizer_id", data.organizer_id);
@@ -202,7 +218,12 @@ export const getOrganizerDonations = createServerFn({ method: "POST" })
       .order("created_at", { ascending: false })
       .limit(500);
     const map = new Map(campaigns!.map((c) => [c.id, c.title]));
-    const donations = (rows ?? []).map((r) => ({ ...r, campaign_title: map.get(r.campaign_id) ?? "" }));
+    const donations = (rows ?? []).map((r) => ({
+      ...r,
+      campaign_title: map.get(r.campaign_id) ?? "",
+      donor_name: r.anonymous ? "Anonymous" : r.donor_name,
+      donor_email: r.anonymous ? null : r.donor_email,
+    }));
     const total = donations.reduce((s, d) => s + Number(d.amount || 0), 0);
     return { donations, total_amount: total };
   });

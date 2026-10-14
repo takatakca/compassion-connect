@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
 import { getCampaigns } from "@/lib/campaigns";
+import { supabaseConfigured } from "@/lib/supabase";
 
 type SearchParams = { q?: string; category?: string; province?: string; sort?: string };
 
@@ -67,6 +68,11 @@ function BrowsePage() {
     <div className="mx-auto max-w-7xl px-4 py-10">
       <h1 className="text-3xl font-bold">Browse fundraisers</h1>
       <p className="mt-1 text-muted-foreground">{loading ? "Loading…" : `${filtered.length} fundraisers`}</p>
+      {!supabaseConfigured && (
+        <p role="status" className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+          Demo preview: campaign profiles, funds raised and donation counts are illustrative.
+        </p>
+      )
 
       <div className="mt-6 grid gap-3 rounded-xl border bg-card p-4 md:grid-cols-[1fr_auto_auto_auto_auto]">
         <form onSubmit={(e) => { e.preventDefault(); update({ q }); }} className="relative">

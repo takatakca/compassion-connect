@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CampaignCard } from "@/components/CampaignCard";
 import { SEED_CAMPAIGNS, CATEGORY_META } from "@/lib/seed-data";
+import { supabaseConfigured } from "@/lib/supabase";
 import { getHomepageCampaigns } from "@/lib/homepage.functions";
 import type { Campaign } from "@/lib/types";
 import { useState } from "react";
@@ -53,14 +54,20 @@ function HomePage() {
   const fallbackRecent = [...SEED_CAMPAIGNS].sort((a, b) => (b.created_at > a.created_at ? 1 : -1));
   const fallbackUrgent = SEED_CAMPAIGNS.filter((c) => c.urgency === "critical" || c.urgency === "urgent");
 
-  const usingLive = data?.configured && (data.featured.length + data.recent.length + data.trending.length + data.urgent.length) > 0;
-  const featured = usingLive ? data!.featured : fallbackFeatured;
-  const trending = usingLive ? data!.trending : [];
-  const urgent = usingLive ? data!.urgent : fallbackUrgent;
-  const recent = usingLive ? data!.recent : fallbackRecent;
+  // Never present sample donations or invented balances when production is configured.
+  const demoMode = !supabaseConfigured;
+  const featured = demoMode ? fallbackFeatured : (data?.featured ?? []);
+  const trending = demoMode ? [] : (data?.trending ?? []);
+  const urgent = demoMode ? fallbackUrgent : (data?.urgent ?? []);
+  const recent = demoMode ? fallbackRecent : (data?.recent ?? []);
 
   return (
     <>
+      {demoMode && (
+        <div role="status" className="border-b border-amber-300 bg-amber-50 px-4 py-3 text-center text-sm text-amber-950">
+          Demo preview — the fundraisers, donation counts and amounts below are illustrative, not live.
+        </div>
+      )}
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-b from-accent/40 to-background">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 md:grid-cols-2 md:py-24">
@@ -105,8 +112,8 @@ function HomePage() {
               />
             </div>
             <div className="absolute -bottom-6 -left-6 hidden rounded-xl border bg-card p-4 shadow-lg md:block">
-              <div className="text-2xl font-bold text-primary">$2.4M+</div>
-              <div className="text-xs text-muted-foreground">raised by Canadians</div>
+              <div className="text-xl font-bold text-primary">Community first</div>
+              <div className="text-xs text-muted-foreground">Built for Canadians</div>
             </div>
           </div>
         </div>
@@ -116,6 +123,12 @@ function HomePage() {
       <Section title="Trending this week" subtitle="Most-supported fundraisers in the last 7 days" icon={Flame} campaigns={trending} />
       <Section title="Urgent" subtitle="Time-sensitive causes that need help now" icon={Clock} campaigns={urgent} />
       <Section title="Recently launched" subtitle="Fresh fundraisers from across Canada" icon={Rocket} campaigns={recent} />
+      {!demoMode && !data?.featured.length && !data?.recent.length && !data?.trending.length && !data?.urgent.length && (
+        <section className="mx-auto max-w-7xl px-4 py-12 text-center" aria-live="polite">
+          <h2 className="text-2xl font-bold">Fundraisers are coming soon</h2>
+          <p className="mt-2 text-muted-foreground">Verified public fundraisers will appear here when available.</p>
+        </section>
+      )
 
       {/* Categories */}
       <section className="bg-muted/40 py-16">
@@ -173,7 +186,7 @@ function HomePage() {
             </Button>
           </div>
           <ul className="grid gap-4 sm:grid-cols-2">
-            {["Verified organizers", "Encrypted donations", "Refund support", "Canadian-owned", "24/7 trust team", "Transparent fees"].map((t) => (
+            {["Verified organizers", "Encrypted donations", "Refund support", "Canadian-owned", "Report a concern", "Transparent fees"].map((t) => (
               <li key={t} className="rounded-lg border border-white/10 bg-white/5 p-4 text-sm font-medium">✓ {t}</li>
             ))}
           </ul>
