@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { cad, pct } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
-import { supabase, supabaseConfigured } from "@/lib/supabase";
-import { SEED_CAMPAIGNS } from "@/lib/seed-data";
+import { useServerFn } from "@tanstack/react-start";
+import { listModerationCampaigns, moderateCampaign } from "@/lib/moderation.functions";
 import type { Campaign, CampaignStatus } from "@/lib/types";
 import { toast } from "sonner";
 
@@ -14,30 +14,42 @@ export const Route = createFileRoute("/admin/campaigns")({
 const STATUSES: (CampaignStatus | "all")[] = ["all", "pending", "active", "suspended", "completed"];
 
 function AdminCampaigns() {
+  const list = useServerFn(listModerationCampaigns);
+  const moderate = useServerFn(moderateCampaign);
   const [items, setItems] = useState<Campaign[]>([]);
   const [filter, setFilter] = useState<CampaignStatus | "all">("all");
   const [loading, setLoading] = useState(true);
 
   async function load() {
     setLoading(true);
-    if (!supabaseConfigured || !supabase) {
-      setItems(SEED_CAMPAIGNS); setLoading(false); return;
+    try {
+      const result = await list({});
+      if ("error" in result && result.error) {
+        toast.error(result.error);
+        setItems([]);
+      } else {
+        setItems(result.rows as Campaign[]);
+      }
+    } catch {
+      setItems([]);
+      toast.error("Unable to load campaigns.");
+    } finally {
+      setLoading(false);
     }
-    const { data, error } = await supabase.from("campaigns").select("*").order("created_at", { ascending: false });
-    if (error) toast.error(error.message);
-    setItems((data ?? []) as Campaign[]);
-    setLoading(false);
   }
-  useEffect(() => { load(); }, []);
+  useEffect(() => { void load(); }, []);
 
   const filtered = filter === "all" ? items : items.filter((c) => c.status === filter);
 
-  async function patch(id: string, p: Partial<Campaign>) {
-    if (!supabaseConfigured || !supabase) { toast.info("Preview mode — connect Supabase to update."); return; }
-    const { error } = await supabase.from("campaigns").update(p).eq("id", id);
-    if (error) return toast.error(error.message);
-    toast.success("Updated");
-    load();
+  async function patch(id: string, update: { status?: "active" | "suspended"; featured?: boolean }) {
+    try {
+      const result = await moderate({ data: { id, ...update } });
+      if (!result.ok) { toast.error(result.error); return; }
+      toast.success("Updated");
+      await load();
+    } catch {
+      toast.error("Unable to update campaign.");
+    }
   }
 
   return (
