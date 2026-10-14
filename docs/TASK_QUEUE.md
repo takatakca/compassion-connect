@@ -37,6 +37,6 @@ Principe : protéger la production et la confidentialité avant toute activation
 - [x] Corriger la double soustraction des remboursements au calcul de solde.
 - [x] Différencier remboursements partiels et totaux et bloquer le retrait lors d'une réconciliation partielle.
 - [x] Préparer `supabase/financial-rls-hotfix.sql` pour retirer les écritures directes client.
-- [ ] Vérifier le smoke test Node SSR sur le nouveau commit.
+- [x] Vérifier le smoke test Node SSR : workflow GitHub Actions n° 38615303445, commit 9688547a, résultat success.
 - [ ] Tester les paiements simultanés, réservations de retraits et remboursements partiels en environnement de test; établir un ledger monétaire atomique et un prestataire réel de payouts avant encaissement et versements.
 - [ ] Autoriser les demandes de remboursement invité via support vérifié; ne pas inventer d'identité pour une transaction anonyme.

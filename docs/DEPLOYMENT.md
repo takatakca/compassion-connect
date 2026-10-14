@@ -34,3 +34,9 @@ Le workflow inclut désormais un test HTTP après compilation Node : lancement d
 Scripts SQL à appliquer sur la seule base REVERS après sauvegarde/audit : `donations-privacy-hotfix.sql`, `campaign-privacy-hotfix.sql`, `stripe-event-idempotency-hotfix.sql` et `financial-rls-hotfix.sql`. La simple présence de ces scripts sur GitHub ne modifie pas une base existante.
 
 IMPORTANT : aucun mécanisme Stripe Connect de virement de fonds n'est vérifié. Les administrateurs peuvent approuver ou rejeter les demandes, mais ne peuvent pas déclarer un versement « payé » depuis l'interface actuelle.
+
+## Preuve de compilation validée
+- SHA du build testé : `9688547a21705b504e67332cc904609be73c3f6d`.
+- URL du job : https://github.com/takatakca/compassion-connect/actions/runs/38615303445
+- `typecheck`, `build`, `GET /`, `GET /browse`, artefact : success.
+- `deploy` : skipped; impossible de déclarer le site de production à jour sans SSH et contrôle de version en ligne.

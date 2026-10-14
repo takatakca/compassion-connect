@@ -41,3 +41,12 @@ Validation GitHub Actions du code de cette session. Identifier et corriger toute
 - Dernière vérification CI complètement confirmée au moment de cette modification documentaire : workflow `38614159972` sur `6e25d06e5bc8f1ca26d506df42c495d76e012113`, état `success`. La version de ce cycle est en file CI; vérifier la **dernière** exécution GitHub, ne pas réutiliser cette preuve pour un SHA ultérieur.
 - Prochaine action exacte : consulter le job build/smoke du SHA actuel et corriger l'erreur si échec; si succès, vérifier stockage des artefacts, puis identifier la vraie base REVERS, et appliquer les SQL **après sauvegarde et audit**. Ne pas activer les payouts réels sans provider et réconciliation atomique.
 - Déploiement réel : non confirmé; `REVERS_ENABLE_AUTO_DEPLOY` reste le verrou.
+
+## Validation CI du cycle — constat final
+
+- Dernier commit applicatif **compilé et contrôlé** : `9688547a21705b504e67332cc904609be73c3f6d` (`main` au moment de ce constat).
+- GitHub Actions run **38615303445** : `build=success`, `typecheck=success`, `vite/Nitro build=success`, `Smoke-test Node SSR and public routes=success`, `upload-artifact=success`; `deploy=skipped`.
+- Tests HTTP locaux au runner : `GET /` et `GET /browse` sur `PORT=4173`; succès. Ceci n'est **pas** une preuve de déploiement live.
+- Statut dernière tâche : terminé pour les changements de code et le CI. Travail actuellement **bloqué sur l'environnement externe** : la base Supabase REVERS et les paramètres cPanel/Stripe ne sont pas confirmés.
+- Suite précise : vérifier les éléments `docs/TASK_QUEUE.md` de priorité P0; identifier le bon projet Supabase, sauvegarder, auditer les doublons Stripe, appliquer les quatre scripts hotfix dans un ordre relu, vérifier RLS et flux financiers de test; ensuite seulement renseigner les secrets/variables, activer le job SSH et comparer la version effective en ligne.
+- Les commits purement documentaires postérieurs peuvent porter un SHA différent; la commande de référence pour récupérer le vrai HEAD reste `git rev-parse origin/main` et le lien `https://github.com/takatakca/compassion-connect/commits/main`.

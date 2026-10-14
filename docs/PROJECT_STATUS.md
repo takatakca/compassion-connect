@@ -39,3 +39,8 @@ Lire `docs/TASK_QUEUE.md`, `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, `docs/
 - Versements : il n'existe pas encore de prestataire de payouts confirmé; la fonction admin ne peut pas marquer `paid` sans preuve.
 - Fichier `supabase/financial-rls-hotfix.sql` à appliquer **uniquement** après identification de la base, pour révoquer les écritures directes sur les tables financières.
 - Nouveau contrôle GitHub : démarrer le serveur Node SSR et effectuer des requêtes HTTP sur `/` et `/browse` avant archivage. Son succès doit encore être vérifié sur le SHA courant.
+
+## Résultat du contrôle automatisé
+- Date : 2026-10-14 ; dernier commit du code et documents testé : `9688547a21705b504e67332cc904609be73c3f6d`.
+- [CI GitHub Actions #38615303445](https://github.com/takatakca/compassion-connect/actions/runs/38615303445) : succès compilation TypeScript/Node, démarrage HTTP SSR, `/`, `/browse`, artefact.
+- Job SSH production ignoré : **aucune application externe mise en ligne ni base de données migrée dans cette session**.

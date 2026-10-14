@@ -69,3 +69,6 @@ Stripe's `transaction_logs.reference_id` must be UNIQUE for `onConflict: "refere
 - `supabase/financial-rls-hotfix.sql` removes browser write permissions to payout/refund tables. **Never run it on an unrelated TAKATAK project.**
 - CI now includes the built application's startup plus HTTP smoke checks of home/browse. Confirm run result, not merely that YAML exists.
 - Real payout provider/Stripe Connect is not configured; marking withdrawals `paid` is intentionally unavailable.
+
+## CI observation — October 14, 2026
+GitHub Actions run **38615303445** succeeded on commit `9688547a21705b504e67332cc904609be73c3f6d` for typechecking, building the Nitro Node server, starting it, fetching `/` and `/browse`, and publishing the build artifact. The gated production deployment job was skipped. Live database migrations, payment-provider validation and verified hosting deployment remain outstanding.
