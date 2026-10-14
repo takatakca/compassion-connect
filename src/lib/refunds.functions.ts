@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "./supabase-admin.server";
 import { getAuthedUser, requireAdmin } from "./auth.server";
+import { stripe } from "./stripe.server";
 
 export const requestRefund = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
@@ -16,6 +17,9 @@ export const requestRefund = createServerFn({ method: "POST" })
     const { data: d } = await supabaseAdmin.from("donations")
       .select("id,campaign_id,donor_user_id,donor_email").eq("id", data.donation_id).maybeSingle();
     if (!d) return { ok: false as const, error: "Donation not found" };
+    if (!d.donor_user_id || d.donor_user_id !== user.id) {
+      return { ok: false as const, error: "Only the donating account can request a refund. For guest donations, contact support." };
+    }
     const { data: existing } = await supabaseAdmin.from("refund_requests")
       .select("id,status").eq("donation_id", data.donation_id)
       .in("status", ["pending", "approved"]).maybeSingle();
@@ -107,20 +111,43 @@ export const updateRefundRequest = createServerFn({ method: "POST" })
     const guard = await requireAdmin();
     if (!guard.ok) return { ok: false as const, error: guard.error };
     if (!supabaseAdmin) return { ok: false as const, error: "Not configured" };
+    const { data: request, error: requestError } = await supabaseAdmin.from("refund_requests")
+      .select("id,donation_id,status").eq("id", data.id).maybeSingle();
+    if (requestError || !request) return { ok: false as const, error: "Refund request not found" };
+
+    if (data.status === "processed") {
+      if (!stripe) return { ok: false as const, error: "Stripe is not configured" };
+      if (!/^re_[a-zA-Z0-9]+$/.test(data.stripe_refund_id))
+        return { ok: false as const, error: "A valid Stripe refund ID is required" };
+      const { data: donation } = await supabaseAdmin.from("donations")
+        .select("id,amount,platform_tip,stripe_payment_intent_id,payment_status")
+        .eq("id", request.donation_id).maybeSingle();
+      if (!donation?.stripe_payment_intent_id)
+        return { ok: false as const, error: "Donation has no verified Stripe payment" };
+      try {
+        const providerRefund = await stripe.refunds.retrieve(data.stripe_refund_id);
+        const intentId = typeof providerRefund.payment_intent === "string"
+          ? providerRefund.payment_intent : providerRefund.payment_intent?.id;
+        const chargedCents = Math.round((Number(donation.amount) + Number(donation.platform_tip ?? 0)) * 100);
+        if (providerRefund.status !== "succeeded" || intentId !== donation.stripe_payment_intent_id
+            || providerRefund.amount < chargedCents) {
+          return { ok: false as const, error: "Stripe has not confirmed a full refund for this donation" };
+        }
+      } catch {
+        return { ok: false as const, error: "Stripe refund could not be verified" };
+      }
+      const { error: donationError } = await supabaseAdmin.from("donations").update({
+        payment_status: "refunded", refund_status: "processed", refunded_at: new Date().toISOString(),
+      }).eq("id", request.donation_id);
+      if (donationError) return { ok: false as const, error: "Unable to record verified refund" };
+    }
+
     const { error } = await supabaseAdmin.from("refund_requests").update({
       status: data.status, admin_notes: data.admin_notes,
       stripe_refund_id: data.stripe_refund_id || null,
       updated_at: new Date().toISOString(),
     }).eq("id", data.id);
-    if (error) return { ok: false as const, error: error.message };
-    if (data.status === "processed") {
-      const { data: r } = await supabaseAdmin.from("refund_requests").select("donation_id").eq("id", data.id).maybeSingle();
-      if (r?.donation_id) {
-        await supabaseAdmin.from("donations").update({
-          payment_status: "refunded", refund_status: "processed", refunded_at: new Date().toISOString(),
-        }).eq("id", r.donation_id);
-      }
-    }
+    if (error) return { ok: false as const, error: "Unable to update refund request" };
     await supabaseAdmin.from("admin_audit_logs").insert({
       admin_user_id: guard.user.id, action: "refund.update",
       target_type: "refund_request", target_id: data.id, metadata: { status: data.status },

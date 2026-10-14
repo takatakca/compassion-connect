@@ -27,7 +27,7 @@ function Page() {
   return (
     <div>
       <h1 className="text-2xl font-bold">Refund requests</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Approve or reject refund requests. Stripe refund ID is recorded for audit.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Approve or reject requests. To mark one processed, provide a completed full refund ID verified directly against Stripe.</p>
       <div className="mt-6 space-y-3">
         {loading && <p className="text-sm text-muted-foreground">Loading…</p>}
         {!loading && rows.length === 0 && <p className="text-sm text-muted-foreground">No refund requests.</p>}

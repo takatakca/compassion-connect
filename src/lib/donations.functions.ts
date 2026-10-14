@@ -120,6 +120,8 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
       });
     }
 
+    // Link an authenticated donor account; guest checkouts stay unlinked.
+    const donor = await getAuthedUser();
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       payment_method_types: ["card"],
@@ -131,6 +133,7 @@ export const createDonationCheckout = createServerFn({ method: "POST" })
         campaign_id: c.id,
         donor_name: data.donor_name,
         donor_email: data.donor_email,
+        donor_user_id: donor?.id ?? "",
         amount: String(data.amount),
         platform_tip: String(data.platform_tip),
         message: data.message ?? "",

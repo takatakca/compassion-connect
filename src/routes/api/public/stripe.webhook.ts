@@ -81,6 +81,7 @@ async function handleCheckoutCompleted(s: Stripe.Checkout.Session) {
     campaign_id,
     donor_name: md.donor_name ?? "Anonymous",
     donor_email: md.donor_email ?? s.customer_email ?? null,
+    donor_user_id: md.donor_user_id || null,
     anonymous: md.anonymous === "1",
     amount,
     platform_tip: tip,

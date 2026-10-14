@@ -30,6 +30,7 @@ function Page() {
   return (
     <div>
       <h1 className="text-2xl font-bold">Withdrawal requests</h1>
+      <p className="mt-2 text-sm text-muted-foreground">Approval records an authorization, not a bank transfer. Paid status requires a verified payout integration and cannot be set here.</p>
       {loading ? <div className="mt-6 rounded-xl border p-10 text-center text-muted-foreground">Loading…</div>
         : rows.length === 0 ? <div className="mt-6 rounded-xl border p-10 text-center text-muted-foreground">No requests.</div>
         : (
@@ -57,7 +58,6 @@ function Row({ r, onUpdate }: { r: any; onUpdate: (id: string, status: string, n
             <SelectContent>
               <SelectItem value="pending">pending</SelectItem>
               <SelectItem value="approved">approved</SelectItem>
-              <SelectItem value="paid">paid</SelectItem>
               <SelectItem value="rejected">rejected</SelectItem>
             </SelectContent>
           </Select>

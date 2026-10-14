@@ -115,7 +115,7 @@ export const listAllWithdrawals = createServerFn({ method: "POST" }).handler(asy
 
 const UpdateInput = z.object({
   id: z.string().uuid(),
-  status: z.enum(["pending", "approved", "paid", "rejected"]),
+  status: z.enum(["pending", "approved", "rejected"]),
   admin_notes: z.string().max(1000).optional().default(""),
 });
 export const updateWithdrawalStatus = createServerFn({ method: "POST" })
@@ -124,10 +124,16 @@ export const updateWithdrawalStatus = createServerFn({ method: "POST" })
     const guard = await requireAdmin();
     if (!guard.ok) return { ok: false as const, error: guard.error };
     if (!supabaseAdminConfigured || !supabaseAdmin) return { ok: false as const, error: "Not configured" };
-    const { error } = await supabaseAdmin.from("withdrawal_requests").update({
+    // No verified bank/Stripe Connect payout: prevent invented paid states.
+    const { data: current, error: lookupError } = await supabaseAdmin.from("withdrawal_requests")
+      .select("status").eq("id", data.id).maybeSingle();
+    if (lookupError || !current) return { ok: false as const, error: "Withdrawal not found" };
+    if (current.status !== "pending" && current.status !== data.status)
+      return { ok: false as const, error: "An approved or paid withdrawal cannot be reset" };
+    const { data: updated, error } = await supabaseAdmin.from("withdrawal_requests").update({
       status: data.status, admin_notes: data.admin_notes,
-    }).eq("id", data.id);
-    if (error) return { ok: false as const, error: error.message };
+    }).eq("id", data.id).eq("status", current.status).select("id").maybeSingle();
+    if (error || !updated) return { ok: false as const, error: "Withdrawal was changed concurrently" };
     await supabaseAdmin.from("admin_audit_logs").insert({
       admin_user_id: guard.user.id, action: "withdrawal.update",
       target_type: "withdrawal_request", target_id: data.id,
