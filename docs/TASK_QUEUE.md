@@ -72,3 +72,17 @@ Principe : protéger la production et la confidentialité avant toute activation
 - [x] Ajouter et exécuter un test de précision CAD avec succès, GitHub Actions [38623298207](https://github.com/takatakca/compassion-connect/actions/runs/38623298207), SHA `b4dcc3ace3859155bb0bac6124b3584bcb6cd249`.
 - [ ] Tester les contraintes monétaires contre la vraie base REVERS une fois identifiée et sauvegardée.
 - [ ] Exécuter des essais de bout en bout pour paiement réel test, remboursement et réservations simultanées, y compris des erreurs de réseau et doublons.
+
+
+## Protection des documents KYC (cycle suivant)
+- [x] Vérifier qu'une campagne ajoutée à un dossier de vérification appartient au demandeur authentifié.
+- [x] Refuser les documents dont le chemin n'est pas exactement dans le dossier de la requête de vérification.
+- [x] Vérifier l'objet réel dans Supabase Storage, sa taille et son type MIME, sans publier d'URL permanente.
+- [x] Ajouter l'examen administratif des pièces privées avec lien signé de 60 secondes et audit.
+- [x] Exiger au moins une pièce explicitement validée avant approbation d'une vérification.
+- [x] Contrôler encore le fichier au moment de la validation de la pièce, y compris contre les anciens enregistrements.
+- [x] Ajouter tests des chemins, tailles, MIME et alias JPEG.
+- [x] Créer `supabase/read-only-predeploy-audit.sql` pour tester droits RLS, colonnes privées, RPC et doublons Stripe, sans modification.
+- [ ] Exécuter l'audit SQL sur le **seul** projet Supabase REVERS après confirmation de sa référence.
+- [ ] Tester avec vrais comptes test : documents absents, propriétaires différents, doublons, expirations d'URL, approbations, règles RLS et téléchargement des pièces.
+- [ ] Définir et appliquer une politique de rétention/suppression des pièces KYC selon le cadre légal et les obligations du fournisseur.

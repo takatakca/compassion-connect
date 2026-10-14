@@ -61,3 +61,11 @@ L'exploration en lecture seule de Render My Workspace et des projets Supabase co
 - Dernier SHA applicatif confirmé par CI : `b4dcc3ace3859155bb0bac6124b3584bcb6cd249`, run [38623298207](https://github.com/takatakca/compassion-connect/actions/runs/38623298207) **success**.
 - Le script `supabase/withdrawal-reservation.sql` doit être exécuté sur la seule base vérifiée REVERS **après sauvegarde**, avec les autres migrations. Il impose un montant en CAD exact à deux décimales au maximum. L'application bloque volontairement les demandes tant que ce RPC n'existe pas.
 - État réel de production : `deploy=skipped`, faute de preuve du serveur/domaine/configuration REVERS. Aucune correspondance certaine trouvée dans les projets Supabase ou les services Render actuellement connectés.
+
+
+## Audit REVERS préalable et KYC — 2026-10-14
+Le fichier `supabase/read-only-predeploy-audit.sql` ne modifie aucune donnée : il produit des indicateurs de permissions RLS, privilèges de colonnes, état du RPC de réservation, doublons des identifiants d'événements Stripe et existence d'index. **Ne le lancer que contre un projet REVERS identifié, sous une connexion autorisée** ; il ne suffit pas de voir un compte TAKATAK partagé.
+
+Les cinq scripts SQL de protection déjà préparés ne sont toujours pas appliqués. Après leur application sur une base correctement sauvegardée, tester la vérification KYC de bout en bout avec comptes utilisateurs réels de test : stockage privé, chemin <utilisateur>/<demande>/<fichier>, téléchargement temporaire de 60 secondes limité au rôle admin, examen puis approbation de demande bloquée sans pièce acceptée.
+
+Le build seul ne prouve pas le respect des permissions Storage/RLS en production. Le pipeline Node SSR et le déploiement SSH à contrôle SHA restent sous le verrou `REVERS_ENABLE_AUTO_DEPLOY`.

@@ -39,3 +39,11 @@
 
 ## Précision monétaire validée
 - Pour les montants Stripe en cents canadiens, toute somme ayant une fraction de cent est rejetée côté serveur et dans le RPC PostgreSQL de réservation, avant tout enregistrement financier. Une mise en production des retraits reste conditionnée à la migration et à ses tests contre la bonne base.
+
+
+## Décisions KYC — 2026-10-14
+- Les pièces d'identité restent dans un bucket privé. Aucune URL durable ni chemin Storage n'est renvoyé par la liste publique ; un administrateur vérifié obtient, à la demande, un lien temporaire signé valable 60 secondes.
+- Le serveur refuse toute pièce hors du dossier exact `user_uuid/verification_request_uuid/filename` et vérifie le fichier dans Storage à l'inscription **et** à l'acceptation.
+- L'approbation d'un dossier de vérification est bloquée tant qu'au moins une pièce n'a pas été examinée et approuvée par le rôle admin.
+- Ne pas dévoiler le statut de vérification d'une campagne non publiée; éviter toute assertion de sécurité KYC réelle sans tests sur le vrai projet.
+- Produire un script d'audit Supabase en lecture seule; toute migration d'une base nécessite une cible prouvée, une sauvegarde et une validation manuelle des risques financiers.

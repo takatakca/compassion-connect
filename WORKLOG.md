@@ -1,6 +1,6 @@
 # Work log
 
-- 2026-10-14 | GPT-6 | main | active | Validate KYC campaign ownership and verification document storage before accepting metadata | add tests, check CI, update project handoff; no unrelated production changes
+- 2026-10-14 | GPT-6 | main | done | Enforce KYC campaign ownership and private object checks; add admin document preview, review/audit, approved-evidence guard and read-only SQL preflight | CI 38625233998 success on KYC; confirm final docs CI; live Supabase/hosting still unverified
 - 2026-10-14 | GPT-6 | main | done | Enforce cent-exact donation/tip/withdrawal amounts, align PostgreSQL reservation, add regression test; verified CI 38623298207 | blocked: identify live REVERS Supabase and host, apply migrations after backup, run live integration tests, deploy and verify SHA
 - 2026-10-14 | GPT-6 | main | done | Confirm async Stripe donation email, validate refund state and remove PII logging; CI build/test/health success 38622862591 | Await verified REVERS Supabase project/host; apply staged migrations and validate live provider flows
 - 2026-10-14 | GPT-6 | main | done | Atomic withdrawal reservations, reordered Stripe event reconciliation, unit tests, revision-aware health and rollback release deployment | CI run 38622312723 success; blocked on confirmed REVERS database, credentials and domain

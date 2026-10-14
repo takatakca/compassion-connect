@@ -1,5 +1,28 @@
 # AGENT HANDOFF — REVERS CANADA
 
+## Relève prioritaire — protections KYC (14 octobre 2026)
+
+**Dépôt** : `takatakca/compassion-connect` ; branche `main`. **SHA de code au début de cette mise à jour** : `2fe5f680314f724d6fad87d2df6f3b84fcb1c915`. Lire [les commits main](https://github.com/takatakca/compassion-connect/commits/main) pour le SHA final incluant cette documentation. Aucun PR ni issue ouverte au début du cycle.
+
+**Dernière tâche achevée :** consolidation de la vérification d'identité, des liens entre demandes et campagnes, et des justificatifs dans Supabase Storage privé. Les demandes contenant `campaign_id` doivent être liées à une campagne appartenant à l'utilisateur connecté. L'enregistrement d'un document exige un chemin `<user_uuid>/<verification_request_uuid>/<filename>`, un vrai objet Storage avec taille et type compatibles, et un dossier encore révisable. Un endpoint public ne révèle plus les statuts KYC de campagnes non publiées. Les administrateurs peuvent lister, consulter par URL signée de 60 secondes, accepter ou refuser des pièces, avec journal d'audit. L'approbation d'une demande exige au moins une pièce approuvée ; le serveur revérifie la présence, la taille et le MIME au moment de l'approbation de la pièce.
+
+**Fichiers modifiés / créés** : `src/lib/verification.functions.ts`, `src/lib/verification-policy.ts`, `tests/verification-policy.test.ts`, `src/components/AdminVerificationDocuments.tsx`, `src/routes/admin.verifications.tsx`, `supabase/read-only-predeploy-audit.sql`, `WORKLOG.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`, `PRODUCTION_READINESS.md`.
+
+**Tests et commandes** : GitHub Actions `bun install --frozen-lockfile`, `bun run build`, `bun run typecheck`, `bun run test`, contrôle HTTP du serveur Node `/`, `/browse`, `/api/health` avec SHA. Dernier code KYC vérifié : `1801ad161296d21decaa14148489e91102976227`, [run 38625233998](https://github.com/takatakca/compassion-connect/actions/runs/38625233998), `success`. Le contrôle du script de pré-déploiement est au [run 38625412468](https://github.com/takatakca/compassion-connect/actions/runs/38625412468) ; vérifier son résultat exact et le CI du SHA de documentation après push. Aucun test de KYC avec une vraie base n'a été exécuté.
+
+**Déploiement réel** : **NON effectué / NON vérifié**. Les applications Render et projets Supabase visibles ne montrent aucun environnement attribué de façon certaine à REVERS. Aucun script SQL n'a été exécuté sur une base réelle. Le job SSH est toujours désactivé via `REVERS_ENABLE_AUTO_DEPLOY`. Les fonds, documents réels, comptes KYC et paiements Stripe de production n'ont pas été testés.
+
+**Accès manquants** : référence et sauvegarde du bon projet Supabase REVERS, cible Node et racine d'application vérifiées, domaine HTTPS, clés SSH sécurisées, clés Stripe (test puis production), expéditeur Resend facultatif. Aucun secret dans le dépôt.
+
+**Erreurs / risques connus** : le parcours KYC manque de tests d'intégration Storage/DB avec utilisateurs/admins réels ; approbation de dossier sans pièce validée doit rester impossible ; le stockage sensible réclame une politique de rétention opérationnelle ; cinq hotfix SQL et le RPC de réservation doivent être vérifiés puis appliqués sur la bonne base avant tout versement. Le système de payout réel demeure absent. Ne pas supposer que CI vert signifie production prête.
+
+**Prochaine action exacte** : comparer ce bloc au SHA de `main` et au dernier workflow. Identifier l'environnement REVERS à partir de données d'administration prouvées, sauvegarder la base et exécuter uniquement `supabase/read-only-predeploy-audit.sql` en lecture seule ; inspecter doublons Stripe et permissions ; appliquer et revérifier les cinq migrations sous transaction contrôlée, tester les droits anonymes/organisateur/admin et la consultation KYC privée, tester Stripe en mode test et la réservation concurrente, renseigner les secrets GitHub autorisés, activer le déploiement et comparer le SHA live sur `/api/health`. Ne rien exécuter sur un autre produit TAKATAK.
+
+**Reprise après interruption** : lire `AGENTS.md` et ce bloc en premier. Aucun orchestrateur externe de reprise automatique n'est identifié.
+
+---
+
+
 ## CURRENT VERIFIED HANDOFF — 2026-10-14
 
 **Repository / branch:** `takatakca/compassion-connect` / `main`.

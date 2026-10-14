@@ -64,3 +64,12 @@ Lire `docs/TASK_QUEUE.md`, `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, `docs/
 - SHA du code `b4dcc3ace3859155bb0bac6124b3584bcb6cd249`, workflow GitHub Actions [38623298207](https://github.com/takatakca/compassion-connect/actions/runs/38623298207) : `success` compilation + TypeScript + tests + HTTP liveness/identité + artefact; `deploy=skipped`.
 - Montants dons/pourboires/retraits validés à deux décimales CAD maximum, afin que données et encaissements en cents correspondent. Même protection dans la fonction SQL atomique et un test automatisé.
 - Aucune migration sur une base réelle ni publication sur un domaine REVERS n'a été réalisée.
+
+
+## Cycle 2026-10-14 — vérifications d'identité et documents privés
+- Campagne jointe à une vérification : contrôle propriétaire serveur avant insertion.
+- Preuve téléversée : chemin entièrement rattaché à l'utilisateur et à la demande; contrôle d'existence, taille et type dans le bucket privé `verification-documents`.
+- Admin : lecture de la liste sans chemins Storage, accès temporaire signé (60 s), examen accepté/refusé avec journal d'audit, garde interdisant d'approuver une vérification sans document explicitement approuvé.
+- Sécurité : rejets des preuves fictives/absentes ou des dossiers déjà clôturés ; pas de statut KYC privé retourné pour campagne non publiée.
+- Régression : tests purs sur chemin de document, MIME et taille; le cycle applicatif [38625233998](https://github.com/takatakca/compassion-connect/actions/runs/38625233998) a réussi.
+- Audit SQL lecture seule ajouté : `supabase/read-only-predeploy-audit.sql`; **non exécuté sur une base**, et toutes les migrations réelles restent bloquées sans instance REVERS vérifiée.

@@ -86,3 +86,8 @@ Build `fa77c8ea8ad5d2c09b380879308cbfe37767037f` completed successfully in GitHu
 
 ## Final verification: exact CAD-cent payments and withdrawals
 The code commit `b4dcc3ace3859155bb0bac6124b3584bcb6cd249` passed GitHub Actions [38623298207](https://github.com/takatakca/compassion-connect/actions/runs/38623298207): build, TypeScript, Bun payment-state tests, HTTP smoke and SHA health check succeeded. The deployment job was skipped. Donation amounts, platform tips and withdrawal requests now reject fractional cents, with matching SQL validation in `supabase/withdrawal-reservation.sql`. No actual REVERS database or host was changed.
+
+
+## KYC evidence approval and database audit (2026-10-14)
+Server-side verification requests now bind optional campaign IDs to the requesting organizer. Uploaded evidence must exist in private Supabase Storage and match a strictly scoped user/request file path, size and MIME. Admin-only RPCs expose short-lived signed previews and record audited document review decisions. Approving a verification request requires an approved document, checked against Storage again. Unpublished campaigns do not expose KYC statuses through public RPCs.
+A read-only audit script `supabase/read-only-predeploy-audit.sql` is available for the **verified** REVERS database to inspect grants, RLS and Stripe event duplicates. It has NOT been executed; no production Supabase or Node target has been verified.
