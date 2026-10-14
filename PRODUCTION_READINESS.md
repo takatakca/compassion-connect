@@ -78,3 +78,7 @@ GitHub Actions run **38615303445** succeeded on commit `9688547a21705b504e67332c
 GitHub Actions run **38622312723** passed for code revision `e9170bd9b47f12ff25e2ee70d10c0859c1a4dc63`: Bun frozen install, Nitro build, TypeScript, payment-state regression tests, HTTP page smoke, and health response matching the exact build SHA. Deployment was skipped.
 Atomic withdrawal reservations are implemented in `supabase/withdrawal-reservation.sql`, and the updated server API intentionally fails closed if the verified REVERS database has not yet applied it. Public `GET /api/health` is a liveness and release identity check, not a guarantee that Stripe or Supabase credentials work.
 The gated deploy workflow now stages a bundle, backs up the previous output, activates, checks the live SHA and reverts if health fails and an earlier bundle exists. No production environment or live payments were validated in this session.
+
+
+## Verified latest code CI
+Build `fa77c8ea8ad5d2c09b380879308cbfe37767037f` completed successfully in GitHub Actions [38622862591](https://github.com/takatakca/compassion-connect/actions/runs/38622862591), including application compilation, TypeScript, payment-state tests, health revision smoke and artifact publication. The production deploy job was skipped. Read-only Render workspace discovery showed no compassion-connect service; connected Supabase project names did not identify REVERS. The environment and Stripe/Resend integration still require real validation before publishing payments.

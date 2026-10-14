@@ -29,3 +29,9 @@
 - Tant que la migration de réserve n'est pas exécutée sur la base vérifiée, la fonction de demande de retrait retourne une erreur sans créer de demande.
 - Un webhook Stripe signé mais tardif ne peut remettre `refunded` à `succeeded`; la page de succès Checkout réconcilie l'état le plus récent du PaymentIntent.
 - Les mises en ligne futures doivent présenter la révision Git exacte via `/api/health`, être activées après chargement sur un dossier provisoire et préserver une version de retour arrière; pas de publication présumée réussie sur simple code HTTP 200.
+
+
+## Décisions du complément webhook
+- Un événement `payment_intent.succeeded` portant une donation déjà créée en attente doit déclencher la même confirmation Resend idempotente que Checkout; ne jamais afficher de fausse garantie d'envoi si Resend est désactivé.
+- Une demande de remboursement concerne uniquement un don encaissé, sans réouverture possible après traitement; préserver un historique financier vérifiable.
+- Ne pas sélectionner par déduction une application Render, un domaine MochaHost ni un projet Supabase d'un autre produit comme production REVERS.

@@ -1,5 +1,20 @@
 # AGENT HANDOFF — REVERS CANADA
 
+## Mise à jour prioritaire de relève — 2026-10-14
+- **Dernier commit applicatif testé et poussé** : `fa77c8ea8ad5d2c09b380879308cbfe37767037f`; vérifier le dernier SHA global avec [`main`](https://github.com/takatakca/compassion-connect/commits/main) puisqu'un commit documentaire peut suivre.
+- **Dernière tâche terminée** : le webhook `payment_intent.succeeded` peut confirmer un don préalablement enregistré en `pending` et envoyer le courriel de confirmation idempotent. Les remboursements de dons non réussis sont refusés, et les demandes traitées ne peuvent pas être réouvertes; une trace de métadonnées Stripe contenant des informations donateur a été retirée des journaux.
+- **État CI** : [GitHub Actions 38622862591](https://github.com/takatakca/compassion-connect/actions/runs/38622862591), SHA `fa77c8ea8ad5d2c09b380879308cbfe37767037f` : **success** pour `bun run build`, `bun run typecheck`, `bun run test`, `GET /`, `GET /browse`, `GET /api/health` avec comparaison SHA et publication artefact. **deploy=skipped**.
+- **Fichiers changés dans ce complément** : `src/routes/api/public/stripe.webhook.ts`, `src/lib/refunds.functions.ts`, puis `WORKLOG.md` et les cinq documents de relève.
+- **Découverte d'hébergement** : Render « My Workspace » actuellement lié aux dépôts EMPLOIDIRECT.CA, BESOINAVOCAT.CA, takatak-automate, isexy, takatakbackend — **aucun** service ne correspond à `compassion-connect`. Les projets Supabase accessibles sont TAKATAK STAGING, FESTI ICE, TAKATAK User Official Dashboard V1, takatak-foodhub, ALKAO — **aucun** n'est vérifié comme base REVERS.
+- **Tâche en cours / blocage** : validation de l'hébergement réellement autorisé et de la base REVERS; ne pas déployer sur Render ni sur un projet Supabase d'un autre produit. Ne pas supposer que le compte MochaHost utilisé par d'autres domaines héberge REVERS.
+- **Déploiement réel** : non effectué. Aucun SQL de confidentialité/réservation n'a été appliqué à la vraie base; les virements réels nécessitent une intégration vérifiée. Aucune clé secrète n'est inscrite dans les documents.
+- **Prochaine action exacte** : confirmer l'identifiant d'une base Supabase REVERS et la cible Node/DNS REVERS en lecture seule, inspecter les données/audits, sauvegarder, appliquer les cinq migrations documentées, tester sous anonymes/authentifiés/service-role, exécuter les paiements Stripe test, puis activer les variables GitHub et vérifier le SHA public après publication.
+- **Limite** : une nouvelle session ne redémarre pas automatiquement à partir de ce seul texte; un orchestrateur externe autorisé reste à configurer.
+
+---
+
+
+
 ## Relève courante validée — 2026-10-14
 
 **Dépôt** : `takatakca/compassion-connect`, branche `main`.

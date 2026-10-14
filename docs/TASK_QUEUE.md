@@ -54,3 +54,14 @@ Principe : protéger la production et la confidentialité avant toute activation
 - [ ] Identifier la bonne base Supabase REVERS. Une liste de projets connectés ne suffit pas à valider TAKATAK STAGING comme base de l'application.
 - [ ] Après sauvegarde, appliquer et vérifier `supabase/withdrawal-reservation.sql`; la demande de retrait doit **échouer fermement** jusqu'à ce moment.
 - [ ] Exécuter des tests réels de concurrence, versements/remboursements partiels et failback sur environnement de staging autorisé; un pipeline vert sans données n'est pas un test financier.
+
+
+## Vérifications complémentaires du cycle 2026-10-14
+- [x] Envoyer une confirmation de don lors du passage asynchrone `pending` → `succeeded`, avec clé d'idempotence partagée avec Checkout.
+- [x] Rejeter les demandes de remboursement d'un don qui n'a pas été encaissé.
+- [x] Refuser la réouverture d'une demande de remboursement déjà traitée.
+- [x] Supprimer l'affichage de métadonnées donateur dans un avertissement webhook.
+- [x] Valider la CI du commit `fa77c8ea8ad5d2c09b380879308cbfe37767037f` : workflow 38622862591, tests Stripe et lancement HTTP réussis.
+- [x] Contrôler les services Render et projets Supabase connectés pour chercher la bonne cible; aucune n'est confirmée comme REVERS.
+- [ ] Déterminer et autoriser les vraies ressources d'hébergement REVERS, afin de pouvoir valider et exécuter les migrations et un déploiement effectif.
+- [ ] Vérifier le parcours de paiement asynchrone avec de vrais événements Stripe test et des réponses du fournisseur courriel, pas seulement les fonctions pures.

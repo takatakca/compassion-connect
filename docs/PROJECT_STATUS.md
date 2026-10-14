@@ -52,3 +52,9 @@ Lire `docs/TASK_QUEUE.md`, `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, `docs/
 - Paiement Stripe : défenses contre événements arrivés dans le désordre, annulation d'un retour involontaire au statut payé après remboursement, séparation des remboursements partiels et complets. Tests automatisés ajoutés.
 - Point de contrôle `GET /api/health` sans secrets, donnant `status` et `revision` construite avec le SHA Git; nouvelle stratégie de déploiement par staging, sauvegarde du bundle précédent, contrôle de SHA live et rollback.
 - L'hébergement et les données réelles ne sont toujours pas vérifiés : **déploiement SSH ignoré**, zéro migration réelle, aucun paiement ou retrait live validé.
+
+
+## Complément validé : e-mail asynchrone / remboursement
+- Nouveau SHA de code `fa77c8ea8ad5d2c09b380879308cbfe37767037f`, [Actions 38622862591](https://github.com/takatakca/compassion-connect/actions/runs/38622862591) : **success**, incluant tests de transition paiement et test HTTP du SHA compilé.
+- Complétion de la confirmation e-mail des paiements asynchrones et refus des demandes de remboursement avant capture du don. Les événements rejetés ne consignent plus les métadonnées donateur.
+- L'espace Render et les projets Supabase actuellement visibles sont sans service ou projet explicitement lié à compassion-connect. Aucune cible REVERS vérifiée, donc aucun déploiement réel ou modification d'une base de production.
