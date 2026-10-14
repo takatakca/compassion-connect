@@ -53,3 +53,9 @@ The donations schema still exposes organizer contact columns via its legacy publ
 4. Verify sign-in, campaign approval, donors' anonymity, Stripe *test* checkout and signed webhook events, receipts, refunds, withdrawal approval and security limits. Then separately plan live-mode cutover.
 
 Never claim that donations, payouts or production are fully functional until these checks are completed.
+
+## Campaign privacy / webhook idempotency follow-up
+
+GitHub sources now limit the public campaign payload to `src/lib/public-campaign.ts`, and campaign editing calls an owner-verified server function `updateCampaignDetails`. On the verified REVERS Supabase project, apply `supabase/campaign-privacy-hotfix.sql` after backup; it removes browser-write permissions to campaigns and grants only safe read columns. Until it is applied, the *live* database may still reveal private organizer columns via raw PostgREST. No live database was identified for REVERS, and no SQL was applied.
+
+Stripe's `transaction_logs.reference_id` must be UNIQUE for `onConflict: "reference_id"` upserts. Review duplicates first, then apply `supabase/stripe-event-idempotency-hotfix.sql`; do not delete financial events automatically. This is not yet applied to a live database.

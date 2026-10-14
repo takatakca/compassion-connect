@@ -166,6 +166,9 @@ create table if not exists public.transaction_logs (
   created_at timestamptz default now()
 );
 create index if not exists txn_logs_ref_idx on public.transaction_logs(reference_id);
+-- Stripe upsert(onConflict: reference_id) requires a UNIQUE index.
+create unique index if not exists txn_logs_reference_id_unique_idx
+  on public.transaction_logs(reference_id);
 create index if not exists txn_logs_type_idx on public.transaction_logs(type);
 
 -- Auto-create profile on signup
@@ -231,10 +234,10 @@ drop policy if exists "campaigns public read" on public.campaigns;
 create policy "campaigns public read" on public.campaigns for select using (
   status in ('active','completed') or organizer_id = auth.uid() or public.has_role(auth.uid(),'admin')
 );
+-- The campaign wizard and editor write through owner-checked server functions.
+-- Client-side updates cannot change administrative status or donation totals.
 drop policy if exists "campaigns organizer insert" on public.campaigns;
-create policy "campaigns organizer insert" on public.campaigns for insert with check (auth.uid() = organizer_id);
 drop policy if exists "campaigns organizer update" on public.campaigns;
-create policy "campaigns organizer update" on public.campaigns for update using (auth.uid() = organizer_id or public.has_role(auth.uid(),'admin'));
 drop policy if exists "campaigns admin delete" on public.campaigns;
 create policy "campaigns admin delete" on public.campaigns for delete using (public.has_role(auth.uid(),'admin'));
 
@@ -251,7 +254,11 @@ create policy "donations donor read own" on public.donations for select using (d
 
 -- Updates
 drop policy if exists "updates read" on public.campaign_updates;
-create policy "updates read" on public.campaign_updates for select using (true);
+create policy "updates read" on public.campaign_updates for select using (
+  exists (select 1 from public.campaigns c where c.id = campaign_id
+    and (c.status in ('active','completed') or c.organizer_id = auth.uid()
+      or public.has_role(auth.uid(), 'admin')))
+);
 drop policy if exists "updates write" on public.campaign_updates;
 create policy "updates write" on public.campaign_updates for insert with check (
   exists(select 1 from public.campaigns c where c.id = campaign_id and c.organizer_id = auth.uid())
@@ -562,3 +569,9 @@ create policy "campaign media owner update" on storage.objects for update to aut
 drop policy if exists "campaign media owner delete" on storage.objects;
 create policy "campaign media owner delete" on storage.objects for delete to authenticated
   using (bucket_id = 'campaign-media' and auth.uid()::text = (storage.foldername(name))[1]);
+
+-- Do not expose organizer private contact information or allow client campaign writes.
+-- Preserve only the published read columns used in src/lib/public-campaign.ts.
+revoke all on table public.campaigns from anon, authenticated;
+grant select (id, organizer_id, title, story, category, goal_amount, raised_amount, city, province, cover_image_url, urgency, status, featured, donation_count, beneficiary_type, beneficiary_name, organizer_name, organizer_relationship, deadline, created_at, updated_at) on table public.campaigns to anon, authenticated;
+grant all on table public.campaigns to service_role;
