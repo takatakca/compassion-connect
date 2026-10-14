@@ -82,3 +82,7 @@ The gated deploy workflow now stages a bundle, backs up the previous output, act
 
 ## Verified latest code CI
 Build `fa77c8ea8ad5d2c09b380879308cbfe37767037f` completed successfully in GitHub Actions [38622862591](https://github.com/takatakca/compassion-connect/actions/runs/38622862591), including application compilation, TypeScript, payment-state tests, health revision smoke and artifact publication. The production deploy job was skipped. Read-only Render workspace discovery showed no compassion-connect service; connected Supabase project names did not identify REVERS. The environment and Stripe/Resend integration still require real validation before publishing payments.
+
+
+## Final verification: exact CAD-cent payments and withdrawals
+The code commit `b4dcc3ace3859155bb0bac6124b3584bcb6cd249` passed GitHub Actions [38623298207](https://github.com/takatakca/compassion-connect/actions/runs/38623298207): build, TypeScript, Bun payment-state tests, HTTP smoke and SHA health check succeeded. The deployment job was skipped. Donation amounts, platform tips and withdrawal requests now reject fractional cents, with matching SQL validation in `supabase/withdrawal-reservation.sql`. No actual REVERS database or host was changed.

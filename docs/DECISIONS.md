@@ -35,3 +35,7 @@
 - Un événement `payment_intent.succeeded` portant une donation déjà créée en attente doit déclencher la même confirmation Resend idempotente que Checkout; ne jamais afficher de fausse garantie d'envoi si Resend est désactivé.
 - Une demande de remboursement concerne uniquement un don encaissé, sans réouverture possible après traitement; préserver un historique financier vérifiable.
 - Ne pas sélectionner par déduction une application Render, un domaine MochaHost ni un projet Supabase d'un autre produit comme production REVERS.
+
+
+## Précision monétaire validée
+- Pour les montants Stripe en cents canadiens, toute somme ayant une fraction de cent est rejetée côté serveur et dans le RPC PostgreSQL de réservation, avant tout enregistrement financier. Une mise en production des retraits reste conditionnée à la migration et à ses tests contre la bonne base.

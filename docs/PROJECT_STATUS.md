@@ -58,3 +58,9 @@ Lire `docs/TASK_QUEUE.md`, `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, `docs/
 - Nouveau SHA de code `fa77c8ea8ad5d2c09b380879308cbfe37767037f`, [Actions 38622862591](https://github.com/takatakca/compassion-connect/actions/runs/38622862591) : **success**, incluant tests de transition paiement et test HTTP du SHA compilé.
 - Complétion de la confirmation e-mail des paiements asynchrones et refus des demandes de remboursement avant capture du don. Les événements rejetés ne consignent plus les métadonnées donateur.
 - L'espace Render et les projets Supabase actuellement visibles sont sans service ou projet explicitement lié à compassion-connect. Aucune cible REVERS vérifiée, donc aucun déploiement réel ou modification d'une base de production.
+
+
+## Dernier commit financier validé — 2026-10-14
+- SHA du code `b4dcc3ace3859155bb0bac6124b3584bcb6cd249`, workflow GitHub Actions [38623298207](https://github.com/takatakca/compassion-connect/actions/runs/38623298207) : `success` compilation + TypeScript + tests + HTTP liveness/identité + artefact; `deploy=skipped`.
+- Montants dons/pourboires/retraits validés à deux décimales CAD maximum, afin que données et encaissements en cents correspondent. Même protection dans la fonction SQL atomique et un test automatisé.
+- Aucune migration sur une base réelle ni publication sur un domaine REVERS n'a été réalisée.

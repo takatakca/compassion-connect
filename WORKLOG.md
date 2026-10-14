@@ -1,5 +1,6 @@
 # Work log
 
+- 2026-10-14 | GPT-6 | main | done | Enforce cent-exact donation/tip/withdrawal amounts, align PostgreSQL reservation, add regression test; verified CI 38623298207 | blocked: identify live REVERS Supabase and host, apply migrations after backup, run live integration tests, deploy and verify SHA
 - 2026-10-14 | GPT-6 | main | done | Confirm async Stripe donation email, validate refund state and remove PII logging; CI build/test/health success 38622862591 | Await verified REVERS Supabase project/host; apply staged migrations and validate live provider flows
 - 2026-10-14 | GPT-6 | main | done | Atomic withdrawal reservations, reordered Stripe event reconciliation, unit tests, revision-aware health and rollback release deployment | CI run 38622312723 success; blocked on confirmed REVERS database, credentials and domain
 - 2026-10-14 | GPT-6 | main | done | Secure campaign moderation, donor refund and payout states; verified Node build, SSR HTTP smoke and artifact on 9688547a | blocked: verify actual REVERS Supabase project and hosting then apply reviewed migrations and deploy

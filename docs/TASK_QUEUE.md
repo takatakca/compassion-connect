@@ -65,3 +65,10 @@ Principe : protéger la production et la confidentialité avant toute activation
 - [x] Contrôler les services Render et projets Supabase connectés pour chercher la bonne cible; aucune n'est confirmée comme REVERS.
 - [ ] Déterminer et autoriser les vraies ressources d'hébergement REVERS, afin de pouvoir valider et exécuter les migrations et un déploiement effectif.
 - [ ] Vérifier le parcours de paiement asynchrone avec de vrais événements Stripe test et des réponses du fournisseur courriel, pas seulement les fonctions pures.
+
+
+## Validation CAD et couverture des tests
+- [x] Rejeter les montants à des fractions de cents pour les dons, les pourboires et les retraits dans le code serveur et la fonction PostgreSQL de réservation.
+- [x] Ajouter et exécuter un test de précision CAD avec succès, GitHub Actions [38623298207](https://github.com/takatakca/compassion-connect/actions/runs/38623298207), SHA `b4dcc3ace3859155bb0bac6124b3584bcb6cd249`.
+- [ ] Tester les contraintes monétaires contre la vraie base REVERS une fois identifiée et sauvegardée.
+- [ ] Exécuter des essais de bout en bout pour paiement réel test, remboursement et réservations simultanées, y compris des erreurs de réseau et doublons.

@@ -1,5 +1,28 @@
 # AGENT HANDOFF — REVERS CANADA
 
+## CURRENT VERIFIED HANDOFF — 2026-10-14
+
+**Repository / branch:** `takatakca/compassion-connect` / `main`.
+
+**Last completed task:** Donation, platform-tip and withdrawal values are now constrained to CAD cents in Zod, and `public.reserve_withdrawal` also rejects fractional-cent amounts. The regression test covers invalid precision.
+
+**Last tested application commit:** `b4dcc3ace3859155bb0bac6124b3584bcb6cd249`. **Checks performed:** GitHub Actions run [38623298207](https://github.com/takatakca/compassion-connect/actions/runs/38623298207) succeeded: locked dependencies, Nitro build, TypeScript, payment-state unit tests, Node SSR launch, HTTP GET `/`, `/browse`, `/api/health` with exact SHA, and artifact upload. **deploy job: skipped.** Earlier changes to atomic withdrawal reservation, Stripe event-order handling, verified refund states, and staged deployment with rollback remain in place.
+
+**Files edited in latest task:** `src/lib/donations.functions.ts`, `src/lib/withdrawals.functions.ts`, `src/lib/payment-state.ts`, `tests/payment-state.test.ts`, `supabase/schema.sql`, `supabase/withdrawal-reservation.sql`. Handoff/docs edited in the subsequent documentation commit. Verify the latest documentation SHA via [GitHub main](https://github.com/takatakca/compassion-connect/commits/main).
+
+**Current task/blockers:** Production identification and financial integration validation. The connected Supabase projects listed (TAKATAK STAGING, FESTI ICE, TAKATAK Dashboard, takatak-foodhub, ALKAO) do not prove ownership by REVERS. Current connected Render services also show no `compassion-connect` application. No authorized REVERS cPanel app root, URL, DNS, SSH fingerprints or Stripe runtime configuration have been verified. Do **not** use a different TAKATAK product's infrastructure by assumption.
+
+**Actual deployment status:** Code committed on `main`, CI succeeds, application bundle generated. **No production app deployed or observed**, **no SQL hotfix applied**, **no real Stripe payment or bank payout verified**. Withdrawals intentionally fail closed before `reserve_withdrawal` migration reaches the verified REVERS database. Never claim 100% production-ready based solely on CI.
+
+**Missing access (not the values themselves):** confirmed Supabase REVERS project/reference, backup authorization, verified Node deployment target and SSH key, HTTPS domain, Stripe test/prod credentials and signed webhook, Resend sender (optional). No secrets recorded.
+
+**Next exact action:** after verifying `main` and latest CI, identify the actual REVERS Supabase database and Node hosting from authorized evidence; back up and inspect the database, apply the five security/withdrawal migrations listed in `docs/DEPLOYMENT.md`, verify PostgREST RLS and simultaneous reservations, test Stripe transactions/refunds/emails in test mode, then configure GitHub Actions production variables/secrets, enable guarded deployment and verify that the live health SHA matches the released commit. Do not overwrite unrelated deployments.
+
+**Interruption recovery:** read this section and `AGENTS.md` first. No authorized external agent-restart orchestrator was established.
+
+---
+
+
 ## Mise à jour prioritaire de relève — 2026-10-14
 - **Dernier commit applicatif testé et poussé** : `fa77c8ea8ad5d2c09b380879308cbfe37767037f`; vérifier le dernier SHA global avec [`main`](https://github.com/takatakca/compassion-connect/commits/main) puisqu'un commit documentaire peut suivre.
 - **Dernière tâche terminée** : le webhook `payment_intent.succeeded` peut confirmer un don préalablement enregistré en `pending` et envoyer le courriel de confirmation idempotent. Les remboursements de dons non réussis sont refusés, et les demandes traitées ne peuvent pas être réouvertes; une trace de métadonnées Stripe contenant des informations donateur a été retirée des journaux.

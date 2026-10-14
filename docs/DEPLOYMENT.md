@@ -55,3 +55,9 @@ IMPORTANT : aucun mécanisme Stripe Connect de virement de fonds n'est vérifié
 
 ## Vérification externe de cible — 2026-10-14
 L'exploration en lecture seule de Render My Workspace et des projets Supabase connectés n'a trouvé aucune association vérifiée à `takatakca/compassion-connect`; leurs applications actuelles appartiennent à d'autres produits TAKATAK. Ne pas créer un service REVERS en substituant une application existante et ne pas activer `REVERS_ENABLE_AUTO_DEPLOY` avant l'identification des paramètres réels et leur sauvegarde. Le dernier pipeline **38622862591** a réussi sur `fa77c8ea8ad5d2c09b380879308cbfe37767037f`; son job de déploiement est `skipped`.
+
+
+## Résultat final du dernier cycle
+- Dernier SHA applicatif confirmé par CI : `b4dcc3ace3859155bb0bac6124b3584bcb6cd249`, run [38623298207](https://github.com/takatakca/compassion-connect/actions/runs/38623298207) **success**.
+- Le script `supabase/withdrawal-reservation.sql` doit être exécuté sur la seule base vérifiée REVERS **après sauvegarde**, avec les autres migrations. Il impose un montant en CAD exact à deux décimales au maximum. L'application bloque volontairement les demandes tant que ce RPC n'existe pas.
+- État réel de production : `deploy=skipped`, faute de preuve du serveur/domaine/configuration REVERS. Aucune correspondance certaine trouvée dans les projets Supabase ou les services Render actuellement connectés.
