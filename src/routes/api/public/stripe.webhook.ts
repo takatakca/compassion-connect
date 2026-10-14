@@ -156,16 +156,23 @@ async function handleRefund(charge: Stripe.Charge) {
   if (!supabaseAdmin) return;
   const piId = typeof charge.payment_intent === "string" ? charge.payment_intent : null;
   if (!piId) return;
-  await supabaseAdmin.from("donations").update({ payment_status: "refunded" })
+  const fullyRefunded = charge.refunded === true || charge.amount_refunded >= charge.amount;
+  // Stripe sends charge.refunded on partial refunds too. Do not zero out an
+  // entire donation after a partial refund; instead freeze payout reconciliation.
+  const change = fullyRefunded
+    ? { payment_status: "refunded", refund_status: "processed", refunded_at: new Date().toISOString() }
+    : { refund_status: "partial" };
+  const { error: refundUpdateError } = await supabaseAdmin.from("donations").update(change)
     .eq("stripe_payment_intent_id", piId);
+  if (refundUpdateError) throw new Error("Unable to reconcile Stripe refund");
   const { data: d } = await supabaseAdmin.from("donations")
     .select("campaign_id,id,amount").eq("stripe_payment_intent_id", piId).maybeSingle();
   if (d) {
     const { recordFraudEventInternal } = await import("@/lib/fraud.server");
     await recordFraudEventInternal({
       campaign_id: d.campaign_id, donation_id: d.id,
-      event_type: "charge.refunded", score: 20,
-      metadata: { amount: d.amount, stripe_charge: charge.id },
+      event_type: fullyRefunded ? "charge.refunded" : "charge.partially_refunded", score: 20,
+      metadata: { amount: d.amount, stripe_charge: charge.id, refunded_cents: charge.amount_refunded, charged_cents: charge.amount },
     });
   }
   // Trigger recalc happens automatically via donations_recalc trigger.

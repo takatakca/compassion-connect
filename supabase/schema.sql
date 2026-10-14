@@ -118,7 +118,6 @@ create or replace function public.calculate_available_balance(_campaign_id uuid)
 returns numeric language sql stable security definer set search_path = public as $$
   select greatest(0,
     coalesce((select sum(amount) from public.donations where campaign_id = _campaign_id and payment_status = 'succeeded'), 0)
-    - coalesce((select sum(amount) from public.donations where campaign_id = _campaign_id and payment_status = 'refunded'), 0)
     - coalesce((select sum(amount) from public.withdrawal_requests where campaign_id = _campaign_id and status in ('approved','paid')), 0)
   )
 $$;
@@ -271,10 +270,11 @@ drop policy if exists "reports admin read" on public.reports;
 create policy "reports admin read" on public.reports for select using (public.has_role(auth.uid(),'admin'));
 
 -- Withdrawals
+-- Organizers may view only their requests. Writes are owner/admin validated server RPCs.
 drop policy if exists "withdrawals organizer rw" on public.withdrawal_requests;
-create policy "withdrawals organizer rw" on public.withdrawal_requests for all using (
-  organizer_id = auth.uid() or public.has_role(auth.uid(),'admin')
-) with check (organizer_id = auth.uid() or public.has_role(auth.uid(),'admin'));
+drop policy if exists "withdrawals organizer read" on public.withdrawal_requests;
+create policy "withdrawals organizer read" on public.withdrawal_requests for select to authenticated
+  using (organizer_id = auth.uid() or public.has_role(auth.uid(),'admin'));
 
 -- Roles
 drop policy if exists "roles admin all" on public.user_roles;
@@ -429,9 +429,8 @@ create policy "verification docs self rw" on public.verification_documents for a
 drop policy if exists "refunds requester read" on public.refund_requests;
 create policy "refunds requester read" on public.refund_requests for select
   using (requested_by = auth.uid() or public.has_role(auth.uid(),'admin'));
+-- Refund requests are created after server-side donor ownership verification.
 drop policy if exists "refunds requester insert" on public.refund_requests;
-create policy "refunds requester insert" on public.refund_requests for insert
-  with check (requested_by = auth.uid());
 drop policy if exists "refunds admin update" on public.refund_requests;
 create policy "refunds admin update" on public.refund_requests for update
   using (public.has_role(auth.uid(),'admin'));
@@ -575,3 +574,9 @@ create policy "campaign media owner delete" on storage.objects for delete to aut
 revoke all on table public.campaigns from anon, authenticated;
 grant select (id, organizer_id, title, story, category, goal_amount, raised_amount, city, province, cover_image_url, urgency, status, featured, donation_count, beneficiary_type, beneficiary_name, organizer_name, organizer_relationship, deadline, created_at, updated_at) on table public.campaigns to anon, authenticated;
 grant all on table public.campaigns to service_role;
+
+-- Never allow browser changes to financial status or payout requests.
+revoke insert, update, delete on table public.withdrawal_requests from anon, authenticated;
+revoke insert, update, delete on table public.refund_requests from anon, authenticated;
+grant all on table public.withdrawal_requests to service_role;
+grant all on table public.refund_requests to service_role;

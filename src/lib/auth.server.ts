@@ -39,12 +39,13 @@ export async function requireAdmin(): Promise<{ ok: true; user: AuthedUser } | {
  */
 export async function calculateAvailableBalance(campaignId: string): Promise<number> {
   if (!supabaseAdmin) return 0;
-  const [{ data: succeeded }, { data: refunded }, { data: paidWithdrawals }] = await Promise.all([
+  // Refunded rows have already left the 'succeeded' set. Subtracting them
+  // again would double-count refunds and understate the organizer's balance.
+  const [{ data: succeeded }, { data: paidWithdrawals }] = await Promise.all([
     supabaseAdmin.from("donations").select("amount").eq("campaign_id", campaignId).eq("payment_status", "succeeded"),
-    supabaseAdmin.from("donations").select("amount").eq("campaign_id", campaignId).eq("payment_status", "refunded"),
     supabaseAdmin.from("withdrawal_requests").select("amount").eq("campaign_id", campaignId).in("status", ["approved", "paid"]),
   ]);
   const sum = (rows: { amount: number | string }[] | null) =>
     (rows ?? []).reduce((s, r) => s + Number(r.amount || 0), 0);
-  return Math.max(0, sum(succeeded) - sum(refunded) - sum(paidWithdrawals));
+  return Math.max(0, sum(succeeded) - sum(paidWithdrawals));
 }

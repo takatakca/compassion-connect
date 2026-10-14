@@ -55,6 +55,13 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     if (await hasOpenRefund(data.campaign_id)) {
       return { ok: false as const, error: "Withdrawals are blocked while a refund request is open." };
     }
+    // Partially refunded donations require reconciliation before any payout.
+    const { count: partialRefundCount, error: refundCheckError } = await supabaseAdmin.from("donations")
+      .select("id", { count: "exact", head: true })
+      .eq("campaign_id", data.campaign_id).eq("refund_status", "partial");
+    if (refundCheckError || (partialRefundCount ?? 0) > 0) {
+      return { ok: false as const, error: "Withdrawals are blocked pending refund reconciliation." };
+    }
     if (await hasUnresolvedSevereReports(data.campaign_id, 3)) {
       return { ok: false as const, error: "Campaign has unresolved reports under review." };
     }
