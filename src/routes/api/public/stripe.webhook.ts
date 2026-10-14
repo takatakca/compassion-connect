@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type Stripe from "stripe";
 import { stripe, stripeConfigured, STRIPE_WEBHOOK_SECRET } from "@/lib/stripe.server";
 import { supabaseAdmin, supabaseAdminConfigured } from "@/lib/supabase-admin.server";
-import { sendDonationReceiptPlaceholder } from "@/lib/emails.server";
+import { sendDonationReceipt } from "@/lib/emails.server";
 
 const HANDLED_EVENTS = new Set([
   "checkout.session.completed",
@@ -64,6 +64,14 @@ async function handleCheckoutCompleted(s: Stripe.Checkout.Session) {
     return;
   }
 
+  const { data: existing, error: lookupError } = await supabaseAdmin
+    .from("donations")
+    .select("id,payment_status")
+    .eq("stripe_checkout_session_id", s.id)
+    .maybeSingle();
+  if (lookupError) throw new Error(`Donation lookup failed: ${lookupError.message}`);
+  if (existing?.payment_status === "succeeded") return;
+
   const piId = typeof s.payment_intent === "string" ? s.payment_intent : null;
   const isPaid = s.payment_status === "paid";
   const fees = isPaid ? await fetchStripeFee(piId) : null;
@@ -89,7 +97,7 @@ async function handleCheckoutCompleted(s: Stripe.Checkout.Session) {
     throw new Error(`Donation upsert failed: ${error.message}`);
   }
   if (isPaid && inserted?.donor_email) {
-    await sendDonationReceiptPlaceholder({
+    await sendDonationReceipt({
       to: inserted.donor_email,
       donor_name: inserted.donor_name ?? "Donor",
       amount: Number(inserted.amount),
