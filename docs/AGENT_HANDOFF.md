@@ -33,3 +33,11 @@ Validation GitHub Actions du code de cette session. Identifier et corriger toute
 2. Si CI échoue, ouvrir logs de job, corriger erreur précise puis pousser un nouveau commit.
 3. Une fois CI vert, identifier la base REVERS puis appliquer en environnement approprié les migrations **après sauvegarde et inspection**.
 4. Configurer et vérifier le cPanel Node cible, domaine, secrets et test Stripe; n'activer le déploiement qu'après ces contrôles.
+
+## Relève actualisée — cycle modération/paiements
+- Dernier SHA **code** poussé avant ce document : `d0282c0bebda864e95f61c28671b9fe449fd2a46` (`main`).
+- Dernière tâche de code : modération admin server-side, vérification propriétaire/remboursement Stripe, interdiction des statuts de payouts fictifs, RLS financière préparée; pipeline smoke ajouté.
+- SQL ajouté : `supabase/financial-rls-hotfix.sql` (NON APPLIQUÉ), en plus des trois correctifs précédents.
+- Dernière vérification CI complètement confirmée au moment de cette modification documentaire : workflow `38614159972` sur `6e25d06e5bc8f1ca26d506df42c495d76e012113`, état `success`. La version de ce cycle est en file CI; vérifier la **dernière** exécution GitHub, ne pas réutiliser cette preuve pour un SHA ultérieur.
+- Prochaine action exacte : consulter le job build/smoke du SHA actuel et corriger l'erreur si échec; si succès, vérifier stockage des artefacts, puis identifier la vraie base REVERS, et appliquer les SQL **après sauvegarde et audit**. Ne pas activer les payouts réels sans provider et réconciliation atomique.
+- Déploiement réel : non confirmé; `REVERS_ENABLE_AUTO_DEPLOY` reste le verrou.

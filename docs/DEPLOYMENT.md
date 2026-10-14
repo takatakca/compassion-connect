@@ -27,3 +27,10 @@ Repository Secrets : `REVERS_PRODUCTION_HOST`, `REVERS_PRODUCTION_USER`, `REVERS
 
 ## Rollback
 Conserver le précédent bundle compilé hors du répertoire rsync avant tout basculement; le script initial remplace directement `.output` et ne garantit pas encore de rollback automatique. Ne pas déclarer « production OK » sans preuve.
+
+## Contrôle de démarrage depuis 2026-10-14
+Le workflow inclut désormais un test HTTP après compilation Node : lancement de `.output/server/index.mjs` avec `PORT=4173`, requêtes réussies sur `/` et `/browse`, arrêt du processus de test. Un build isolé ne compte plus comme prêt à déployer si ce contrôle échoue.
+
+Scripts SQL à appliquer sur la seule base REVERS après sauvegarde/audit : `donations-privacy-hotfix.sql`, `campaign-privacy-hotfix.sql`, `stripe-event-idempotency-hotfix.sql` et `financial-rls-hotfix.sql`. La simple présence de ces scripts sur GitHub ne modifie pas une base existante.
+
+IMPORTANT : aucun mécanisme Stripe Connect de virement de fonds n'est vérifié. Les administrateurs peuvent approuver ou rejeter les demandes, mais ne peuvent pas déclarer un versement « payé » depuis l'interface actuelle.

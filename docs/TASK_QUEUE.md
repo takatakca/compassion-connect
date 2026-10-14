@@ -28,3 +28,15 @@ Principe : protéger la production et la confidentialité avant toute activation
 - [ ] Ajouter tests automatiques de contrôle d'accès (campagnes/dons) et de webhook signé/idempotent.
 - [ ] Déployer alertes d'erreurs, surveillance de jobs et procédure de rollback.
 - [ ] Configurer orchestrateur externe d'exécution/réactivation uniquement si un service et les autorisations sont effectivement disponibles.
+
+## Nouvelle remédiation appliquée au code, non appliquée à une base réelle
+- [x] Déplacer l'approbation des campagnes vers un serveur qui contrôle le rôle administrateur.
+- [x] Exiger qu'une demande de remboursement ait le bon `donor_user_id`.
+- [x] Vérifier un remboursement intégral avec l'API Stripe avant statut `processed`.
+- [x] Interdire le statut de paiement d'un retrait sans intégration effective.
+- [x] Corriger la double soustraction des remboursements au calcul de solde.
+- [x] Différencier remboursements partiels et totaux et bloquer le retrait lors d'une réconciliation partielle.
+- [x] Préparer `supabase/financial-rls-hotfix.sql` pour retirer les écritures directes client.
+- [ ] Vérifier le smoke test Node SSR sur le nouveau commit.
+- [ ] Tester les paiements simultanés, réservations de retraits et remboursements partiels en environnement de test; établir un ledger monétaire atomique et un prestataire réel de payouts avant encaissement et versements.
+- [ ] Autoriser les demandes de remboursement invité via support vérifié; ne pas inventer d'identité pour une transaction anonyme.

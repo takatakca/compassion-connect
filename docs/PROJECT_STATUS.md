@@ -29,3 +29,13 @@ Dernière inspection : 2026-10-14.
 
 ## Lien vers la suite
 Lire `docs/TASK_QUEUE.md`, `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md` et `PRODUCTION_READINESS.md`.
+
+## Deuxième cycle : modération et états financiers
+- Administration : `src/lib/moderation.functions.ts` remplace la modification directe des campagnes par un RPC avec rôle admin vérifié et journal d'audit.
+- Dons connectés : `donor_user_id` propagé dans Stripe et stocké sur le don, sans imposer d'identité aux dons invités.
+- Demandes de remboursement : propriétaire du don vérifié côté serveur. Le statut `processed` exige le contrôle d'un remboursement **intégral** réalisé dans Stripe.
+- Remboursement partiel : ne plus transformer automatiquement l'intégralité du don en statut remboursé; interdire les demandes de retrait pendant une réconciliation partielle.
+- Solde : ne plus déduire deux fois les remboursements complets.
+- Versements : il n'existe pas encore de prestataire de payouts confirmé; la fonction admin ne peut pas marquer `paid` sans preuve.
+- Fichier `supabase/financial-rls-hotfix.sql` à appliquer **uniquement** après identification de la base, pour révoquer les écritures directes sur les tables financières.
+- Nouveau contrôle GitHub : démarrer le serveur Node SSR et effectuer des requêtes HTTP sur `/` et `/browse` avant archivage. Son succès doit encore être vérifié sur le SHA courant.

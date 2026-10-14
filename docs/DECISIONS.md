@@ -15,3 +15,10 @@
 - Domaine final et identité visuelle publique entre REVEPERE et REVERS CANADA (ne pas changer les redirections Stripe sans vérification).
 - Projet Supabase REVERS de production, hébergement MochaHost exact, stratégie de sauvegarde et rollback.
 - Mise en production Stripe et statut d'organisme habilité à émettre des reçus fiscaux (ne pas en faire la promesse).
+
+## Décisions de sécurité supplémentaires (2026-10-14)
+- Refuser toute requête de remboursement d'un autre donateur; pour les dons invités, prévoir un traitement de support après vérification d'identité.
+- Ne marquer un remboursement « processed » qu'avec preuve Stripe d'un remboursement intégral et du bon PaymentIntent.
+- Ne pas marquer une demande de retrait « paid » tant que l'intégration bancaire/Stripe Connect n'est pas vérifiée.
+- Bloquer les demandes de retrait en présence d'une réconciliation partielle et corriger la double soustraction de dons remboursés.
+- Interdire les écritures directes aux tables de retraits et de remboursements via PostgREST; réserver celles-ci aux fonctions serveur authentifiées, dans le cadre de la migration sur le bon projet.

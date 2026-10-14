@@ -59,3 +59,13 @@ Never claim that donations, payouts or production are fully functional until the
 GitHub sources now limit the public campaign payload to `src/lib/public-campaign.ts`, and campaign editing calls an owner-verified server function `updateCampaignDetails`. On the verified REVERS Supabase project, apply `supabase/campaign-privacy-hotfix.sql` after backup; it removes browser-write permissions to campaigns and grants only safe read columns. Until it is applied, the *live* database may still reveal private organizer columns via raw PostgREST. No live database was identified for REVERS, and no SQL was applied.
 
 Stripe's `transaction_logs.reference_id` must be UNIQUE for `onConflict: "reference_id"` upserts. Review duplicates first, then apply `supabase/stripe-event-idempotency-hotfix.sql`; do not delete financial events automatically. This is not yet applied to a live database.
+
+## Financial control and runtime smoke additions
+- Moderation now uses an admin-checked server function; direct browser campaign writes are intentionally removed from the code.
+- Stripe checkout attaches authenticated donor IDs where available; guest donations remain guest donations.
+- Refund requests require donor ownership; `processed` requires a full Stripe refund confirmed for the same PaymentIntent.
+- Partial refunds no longer claim a full refund; manual reconciliation blocks withdrawal requests until supported.
+- `calculateAvailableBalance` no longer double-subtracts donations already marked refunded. Concurrency and pending withdrawal reservation require a transactional ledger before real payouts.
+- `supabase/financial-rls-hotfix.sql` removes browser write permissions to payout/refund tables. **Never run it on an unrelated TAKATAK project.**
+- CI now includes the built application's startup plus HTTP smoke checks of home/browse. Confirm run result, not merely that YAML exists.
+- Real payout provider/Stripe Connect is not configured; marking withdrawals `paid` is intentionally unavailable.
