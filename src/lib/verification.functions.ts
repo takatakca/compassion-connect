@@ -299,12 +299,23 @@ export const reviewVerificationDocument = createServerFn({ method: "POST" })
     if (!guard.ok) return { ok: false as const, error: guard.error };
     if (!supabaseAdmin) return { ok: false as const, error: "Database unavailable" };
     const { data: doc, error: lookupError } = await supabaseAdmin.from("verification_documents")
-      .select("id,verification_request_id").eq("id", data.id).maybeSingle();
+      .select("id,verification_request_id,file_path,file_size,mime_type")
+      .eq("id", data.id).maybeSingle();
     if (lookupError || !doc) return { ok: false as const, error: "Document not found" };
     const { data: request } = await supabaseAdmin.from("verification_requests")
-      .select("status").eq("id", doc.verification_request_id).maybeSingle();
+      .select("id,user_id,status").eq("id", doc.verification_request_id).maybeSingle();
     if (!request || !["pending","needs_more_info"].includes(request.status)) {
       return { ok: false as const, error: "Verification request cannot be reviewed in its current state" };
+    }
+    if (!doc.file_path || !isScopedVerificationPath(doc.file_path, request.user_id, request.id)) {
+      return { ok: false as const, error: "Document is not scoped to its verification request" };
+    }
+    const { data: storedFile, error: storageError } = await supabaseAdmin.storage
+      .from("verification-documents").info(doc.file_path);
+    if (storageError || !storedFile || Number(storedFile.size) !== doc.file_size ||
+        !isValidVerificationMime(doc.mime_type ?? "") ||
+        normalizeVerificationMime(storedFile.contentType ?? "") !== normalizeVerificationMime(doc.mime_type ?? "")) {
+      return { ok: false as const, error: "Document evidence is missing or does not match its metadata" };
     }
     const { data: updated, error } = await supabaseAdmin.from("verification_documents")
       .update({ status: data.status }).eq("id", data.id).select("id").maybeSingle();
