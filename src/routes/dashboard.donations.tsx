@@ -36,7 +36,7 @@ function Page() {
     // Spreadsheet-safe CSV escaping: untrusted donor text must not be evaluated as a formula.
     const csvCell = (value: unknown) => {
       const raw = String(value ?? "");
-      const safe = /^[\\s]*[=+@\\-\\t\\r]/.test(raw) ? "'" + raw : raw;
+      const safe = /^\s*[=+@-]/.test(raw) ? "'" + raw : raw;
       return '"' + safe.replaceAll('"', '""') + '"';
     };
     const header = "Date,Campaign,Donor,Email,Amount,Message,Anonymous\n";

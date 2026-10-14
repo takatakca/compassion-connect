@@ -17,6 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NITRO_PRESET: node-server
+      VITE_SUPABASE_URL: ${{ vars.REVERS_VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.REVERS_VITE_SUPABASE_ANON_KEY }}
+      VITE_TURNSTILE_SITE_KEY: ${{ vars.REVERS_VITE_TURNSTILE_SITE_KEY }}
+      VITE_APP_URL: ${{ vars.REVERS_PRODUCTION_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -24,6 +28,14 @@ jobs:
           bun-version: "1.3.2"
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
+      - name: Require production public configuration before deploy
+        if: vars.REVERS_ENABLE_AUTO_DEPLOY == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY VITE_TURNSTILE_SITE_KEY VITE_APP_URL; do
+            if [[ -z "${!name}" ]]; then echo "::error::Missing public build value $name"; exit 1; fi
+          done
       - name: Typecheck
         run: bun run typecheck
       - name: Compile TanStack Start for Node

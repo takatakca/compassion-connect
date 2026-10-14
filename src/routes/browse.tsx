@@ -72,7 +72,7 @@ function BrowsePage() {
         <p role="status" className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
           Demo preview: campaign profiles, funds raised and donation counts are illustrative.
         </p>
-      )
+      )}
 
       <div className="mt-6 grid gap-3 rounded-xl border bg-card p-4 md:grid-cols-[1fr_auto_auto_auto_auto]">
         <form onSubmit={(e) => { e.preventDefault(); update({ q }); }} className="relative">

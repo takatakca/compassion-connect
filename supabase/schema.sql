@@ -238,9 +238,9 @@ create policy "campaigns organizer update" on public.campaigns for update using 
 drop policy if exists "campaigns admin delete" on public.campaigns;
 create policy "campaigns admin delete" on public.campaigns for delete using (public.has_role(auth.uid(),'admin'));
 
--- Donations: succeeded ones publicly readable (for feed); organizer + admin see all
+-- Donations: no public SELECT. The signed server public feed redacts anonymous donors.
+-- Public SELECT on this table would expose donor emails and Stripe IDs through PostgREST.
 drop policy if exists "donations public feed" on public.donations;
-create policy "donations public feed" on public.donations for select using (payment_status = 'succeeded');
 drop policy if exists "donations read by organizer" on public.donations;
 create policy "donations read by organizer" on public.donations for select using (
   exists(select 1 from public.campaigns c where c.id = campaign_id and (c.organizer_id = auth.uid() or public.has_role(auth.uid(),'admin')))

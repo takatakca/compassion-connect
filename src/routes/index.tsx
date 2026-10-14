@@ -128,7 +128,7 @@ function HomePage() {
           <h2 className="text-2xl font-bold">Fundraisers are coming soon</h2>
           <p className="mt-2 text-muted-foreground">Verified public fundraisers will appear here when available.</p>
         </section>
-      )
+      )}
 
       {/* Categories */}
       <section className="bg-muted/40 py-16">
