@@ -55,7 +55,7 @@ async function handleCheckoutCompleted(s: Stripe.Checkout.Session) {
 
   // Donation insert hardening
   if (!campaign_id || amount <= 0) {
-    console.warn("[stripe webhook] rejected malformed session metadata", { id: s.id, md });
+    console.warn("[stripe webhook] rejected malformed session metadata", { id: s.id });
     return;
   }
   const { data: campaign } = await supabaseAdmin
@@ -126,7 +126,7 @@ async function handleCheckoutCompleted(s: Stripe.Checkout.Session) {
 async function handlePaymentSucceeded(pi: Stripe.PaymentIntent) {
   if (!supabaseAdmin) return;
   const { data: donation, error: lookupError } = await supabaseAdmin.from("donations")
-    .select("id,payment_status,refund_status,receipt_number")
+    .select("id,payment_status,refund_status,receipt_number,donor_email,donor_name,amount,platform_tip,campaign_id")
     .eq("stripe_payment_intent_id", pi.id).maybeSingle();
   if (lookupError) throw new Error("Could not look up payment donation");
   // No donation yet? Checkout handler will reconcile from Stripe when it arrives.
@@ -134,12 +134,27 @@ async function handlePaymentSucceeded(pi: Stripe.PaymentIntent) {
 
   const fees = await fetchStripeFee(pi.id);
   const receipt = donation.receipt_number ?? await nextReceiptNumber();
-  const { error } = await supabaseAdmin.from("donations").update({
+  const { data: updated, error } = await supabaseAdmin.from("donations").update({
     payment_status: "succeeded",
     ...(fees ? { stripe_fee: fees.fee, net_amount: fees.net } : {}),
     ...(receipt ? { receipt_number: receipt } : {}),
-  }).eq("id", donation.id).in("payment_status", ["pending", "failed"]);
+  }).eq("id", donation.id).in("payment_status", ["pending", "failed"]).select("id").maybeSingle();
   if (error) throw new Error("Unable to reconcile successful payment");
+  // For asynchronous events, Checkout may already have inserted a pending row.
+  // Confirm the donor then, too, using the same idempotency key as Checkout.
+  if (updated && donation.donor_email) {
+    const { data: campaign } = await supabaseAdmin.from("campaigns")
+      .select("title").eq("id", donation.campaign_id).maybeSingle();
+    await sendDonationReceipt({
+      to: donation.donor_email,
+      donor_name: donation.donor_name || "Donor",
+      amount: Number(donation.amount),
+      platform_tip: Number(donation.platform_tip ?? 0),
+      campaign_title: campaign?.title ?? "REVERS CANADA fundraiser",
+      receipt_number: receipt ?? "",
+      donation_id: donation.id,
+    });
+  }
 }
 
 async function handlePaymentFailed(pi: Stripe.PaymentIntent) {

@@ -15,10 +15,13 @@ export const requestRefund = createServerFn({ method: "POST" })
     const user = await getAuthedUser();
     if (!user || !supabaseAdmin) return { ok: false as const, error: "Unauthorized" };
     const { data: d } = await supabaseAdmin.from("donations")
-      .select("id,campaign_id,donor_user_id,donor_email").eq("id", data.donation_id).maybeSingle();
+      .select("id,campaign_id,donor_user_id,payment_status").eq("id", data.donation_id).maybeSingle();
     if (!d) return { ok: false as const, error: "Donation not found" };
     if (!d.donor_user_id || d.donor_user_id !== user.id) {
       return { ok: false as const, error: "Only the donating account can request a refund. For guest donations, contact support." };
+    }
+    if (d.payment_status !== "succeeded") {
+      return { ok: false as const, error: "Refunds can only be requested for a completed donation." };
     }
     const { data: existing } = await supabaseAdmin.from("refund_requests")
       .select("id,status").eq("donation_id", data.donation_id)
@@ -50,7 +53,7 @@ export const adminCreateRefundRequest = createServerFn({ method: "POST" })
     const { data: d } = await supabaseAdmin.from("donations")
       .select("id,campaign_id,payment_status").eq("id", data.donation_id).maybeSingle();
     if (!d) return { ok: false as const, error: "Donation not found" };
-    if (d.payment_status === "refunded") return { ok: false as const, error: "Donation already refunded" };
+    if (d.payment_status !== "succeeded") return { ok: false as const, error: "Only completed donations can be refunded" };
     const { data: existing } = await supabaseAdmin.from("refund_requests")
       .select("id,status").eq("donation_id", data.donation_id)
       .in("status", ["pending", "approved"]).maybeSingle();
@@ -114,6 +117,12 @@ export const updateRefundRequest = createServerFn({ method: "POST" })
     const { data: request, error: requestError } = await supabaseAdmin.from("refund_requests")
       .select("id,donation_id,status").eq("id", data.id).maybeSingle();
     if (requestError || !request) return { ok: false as const, error: "Refund request not found" };
+    if (request.status === "processed" && data.status !== "processed") {
+      return { ok: false as const, error: "A processed refund cannot be reopened" };
+    }
+    if (request.status === "rejected" && data.status === "processed") {
+      return { ok: false as const, error: "A rejected refund cannot be processed without a new review" };
+    }
 
     if (data.status === "processed") {
       if (!stripe) return { ok: false as const, error: "Stripe is not configured" };
