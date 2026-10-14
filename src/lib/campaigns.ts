@@ -1,6 +1,7 @@
 import { supabase, supabaseConfigured } from "./supabase";
 import { SEED_CAMPAIGNS } from "./seed-data";
 import type { Campaign, CampaignStatus, CampaignUpdate } from "./types";
+import { PUBLIC_CAMPAIGN_COLUMNS } from "./public-campaign";
 
 const TABLE = "campaigns";
 
@@ -9,42 +10,28 @@ export async function getCampaigns(opts: { status?: CampaignStatus | "public" } 
   if (!supabaseConfigured || !supabase) {
     return SEED_CAMPAIGNS.filter((c) => status === "public" ? c.status === "active" || c.status === "completed" : c.status === status);
   }
-  let q = supabase.from(TABLE).select("*").order("created_at", { ascending: false });
+  let q = supabase.from(TABLE).select(PUBLIC_CAMPAIGN_COLUMNS).order("created_at", { ascending: false });
   if (status === "public") q = q.in("status", ["active", "completed"]);
   else q = q.eq("status", status);
   const { data, error } = await q;
   if (error) { console.error(error); return []; }
-  return (data ?? []) as Campaign[];
+  return (data ?? []) as unknown as Campaign[];
 }
 
 export async function getCampaignById(id: string): Promise<Campaign | null> {
   if (!supabaseConfigured || !supabase) {
     return SEED_CAMPAIGNS.find((c) => c.id === id) ?? null;
   }
-  const { data, error } = await supabase.from(TABLE).select("*").eq("id", id).maybeSingle();
+  const { data, error } = await supabase.from(TABLE).select(PUBLIC_CAMPAIGN_COLUMNS).eq("id", id).maybeSingle();
   if (error) { console.error(error); return null; }
-  return (data as Campaign) ?? null;
-}
-
-export async function createCampaign(payload: Partial<Campaign>): Promise<Campaign | null> {
-  if (!supabaseConfigured || !supabase) return null;
-  const { data, error } = await supabase.from(TABLE).insert(payload).select().single();
-  if (error) throw error;
-  return data as Campaign;
-}
-
-export async function updateCampaign(id: string, patch: Partial<Campaign>): Promise<Campaign | null> {
-  if (!supabaseConfigured || !supabase) return null;
-  const { data, error } = await supabase.from(TABLE).update({ ...patch, updated_at: new Date().toISOString() }).eq("id", id).select().single();
-  if (error) throw error;
-  return data as Campaign;
+  return (data as unknown as Campaign) ?? null;
 }
 
 export async function getMyCampaigns(userId: string): Promise<Campaign[]> {
   if (!supabaseConfigured || !supabase) return [];
-  const { data, error } = await supabase.from(TABLE).select("*").eq("organizer_id", userId).order("created_at", { ascending: false });
+  const { data, error } = await supabase.from(TABLE).select(PUBLIC_CAMPAIGN_COLUMNS).eq("organizer_id", userId).order("created_at", { ascending: false });
   if (error) { console.error(error); return []; }
-  return (data ?? []) as Campaign[];
+  return (data ?? []) as unknown as Campaign[];
 }
 
 export async function getCampaignUpdates(campaignId: string): Promise<CampaignUpdate[]> {

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { supabaseAdmin } from "./supabase-admin.server";
 import type { Campaign } from "./types";
+import { PUBLIC_CAMPAIGN_COLUMNS } from "./public-campaign";
 
 type HomeBuckets = {
   featured: Campaign[];
@@ -19,7 +20,7 @@ export const getHomepageCampaigns = createServerFn({ method: "GET" }).handler(
     // Featured
     const { data: featured } = await supabaseAdmin
       .from("campaigns")
-      .select("*")
+      .select(PUBLIC_CAMPAIGN_COLUMNS)
       .eq("status", "active")
       .eq("featured", true)
       .order("created_at", { ascending: false })
@@ -28,7 +29,7 @@ export const getHomepageCampaigns = createServerFn({ method: "GET" }).handler(
     // Recent active
     const { data: recent } = await supabaseAdmin
       .from("campaigns")
-      .select("*")
+      .select(PUBLIC_CAMPAIGN_COLUMNS)
       .eq("status", "active")
       .order("created_at", { ascending: false })
       .limit(6);
@@ -38,7 +39,7 @@ export const getHomepageCampaigns = createServerFn({ method: "GET" }).handler(
     in14.setDate(in14.getDate() + 14);
     const { data: urgent } = await supabaseAdmin
       .from("campaigns")
-      .select("*")
+      .select(PUBLIC_CAMPAIGN_COLUMNS)
       .eq("status", "active")
       .or(`urgency.eq.critical,deadline.lte.${in14.toISOString().slice(0, 10)}`)
       .order("created_at", { ascending: false })
@@ -62,20 +63,20 @@ export const getHomepageCampaigns = createServerFn({ method: "GET" }).handler(
     if (topIds.length) {
       const { data: t } = await supabaseAdmin
         .from("campaigns")
-        .select("*")
+        .select(PUBLIC_CAMPAIGN_COLUMNS)
         .in("id", topIds)
         .eq("status", "active");
       const order = new Map(topIds.map((id, i) => [id, i]));
-      trending = ((t ?? []) as Campaign[]).sort(
+      trending = ((t ?? []) as unknown as Campaign[]).sort(
         (a, b) => (order.get(a.id) ?? 999) - (order.get(b.id) ?? 999),
       );
     }
 
     return {
-      featured: (featured ?? []) as Campaign[],
+      featured: (featured ?? []) as unknown as Campaign[],
       trending,
-      urgent: (urgent ?? []) as Campaign[],
-      recent: (recent ?? []) as Campaign[],
+      urgent: (urgent ?? []) as unknown as Campaign[],
+      recent: (recent ?? []) as unknown as Campaign[],
       configured: true,
     };
   },

@@ -5,7 +5,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from "react";
 import { CATEGORIES, PROVINCES, type Campaign, type Urgency } from "@/lib/types";
-import { getCampaignById, updateCampaign } from "@/lib/campaigns";
+import { getCampaignById } from "@/lib/campaigns";
+import { updateCampaignDetails } from "@/lib/campaign-editor.functions";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 
@@ -34,10 +35,12 @@ function EditCampaign() {
     if (!c) return;
     setSaving(true);
     try {
-      await updateCampaign(c.id, {
-        title: c.title, story: c.story, goal_amount: c.goal_amount, category: c.category,
-        city: c.city, province: c.province, urgency: c.urgency, cover_image_url: c.cover_image_url,
-      });
+      const result = await updateCampaignDetails({ data: {
+        id: c.id, title: c.title, story: c.story, goal_amount: c.goal_amount,
+        category: c.category, city: c.city, province: c.province, urgency: c.urgency,
+        cover_image_url: c.cover_image_url,
+      } });
+      if (!result.ok) throw new Error(result.error);
       toast.success("Changes saved");
       navigate({ to: "/dashboard/campaigns" });
     } catch (e: unknown) {
