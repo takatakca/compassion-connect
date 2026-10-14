@@ -1,0 +1,17 @@
+# Décisions techniques — REVERS CANADA
+
+| Date | Décision | Raison |
+| --- | --- | --- |
+| 2026-10-14 | Préserver le code TanStack Start existant, utiliser Nitro Node SSR. | Conserver les `createServerFn` et le webhook Stripe plutôt que casser l'app en SPA. |
+| 2026-10-14 | Autoriser les modifications GitHub sur `main`, sans force-push. | Continuité de l'existant avec le pipeline de construction. |
+| 2026-10-14 | Déploiement prod seulement si `REVERS_ENABLE_AUTO_DEPLOY=true` et secrets vérifiés. | Aucun hébergement live REVERS n'est prouvé. |
+| 2026-10-14 | Renvoyer seulement des colonnes publiques des campagnes et vérifier l'éditeur côté serveur. | Éviter l'exposition de courriels/téléphones et l'édition des statuts/totaux par client. |
+| 2026-10-14 | Versionner les hotfix SQL sans les exécuter tant que le projet Supabase REVERS n'est pas identifié. | Protéger les autres produits TAKATAK et les données. |
+| 2026-10-14 | Ne pas traiter des démos, reçus fiscaux ou paiements comme réels sans vérification. | Préserver la confiance des donateurs. |
+| 2026-10-14 | REVERS reste une application séparée; l'identité TAKATAK et les événements métadonnées sont intégrés par interfaces explicites. | Cloisonner les dossiers d'aide aux pères et respecter les entitlements. |
+| 2026-10-14 | Un orchestrateur externe est requis pour relancer un agent interrompu. | Ni ce prompt ni GitHub Actions ne démarrent seuls une session IA durable. |
+
+## Décisions ouvertes
+- Domaine final et identité visuelle publique entre REVEPERE et REVERS CANADA (ne pas changer les redirections Stripe sans vérification).
+- Projet Supabase REVERS de production, hébergement MochaHost exact, stratégie de sauvegarde et rollback.
+- Mise en production Stripe et statut d'organisme habilité à émettre des reçus fiscaux (ne pas en faire la promesse).
