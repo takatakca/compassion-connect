@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin, supabaseAdminConfigured } from "./supabase-admin.server";
 import { getAuthedUser, requireAdmin } from "./auth.server";
+import { isScopedVerificationPath, isValidVerificationMime, isValidVerificationFileSize } from "./verification-policy";
 
 const SubmitInput = z.object({
   type: z.enum(["identity", "beneficiary", "nonprofit", "business", "payout"]),
@@ -22,6 +23,12 @@ export const submitVerification = createServerFn({ method: "POST" })
     const user = await getAuthedUser();
     if (!user) return { ok: false as const, error: "Unauthorized" };
     if (!supabaseAdminConfigured || !supabaseAdmin) return { ok: false as const, error: "Server not configured" };
+    // Never attach an identity or beneficiary claim to someone else's fundraiser.
+    if (data.campaign_id) {
+      const { data: campaign, error: ownershipError } = await supabaseAdmin.from("campaigns")
+        .select("id").eq("id", data.campaign_id).eq("organizer_id", user.id).maybeSingle();
+      if (ownershipError || !campaign) return { ok: false as const, error: "Campaign not found or not owned by you" };
+    }
     const { data: row, error } = await supabaseAdmin.from("verification_requests").insert({
       user_id: user.id,
       campaign_id: data.campaign_id ?? null,
@@ -131,10 +138,29 @@ export const recordVerificationDocument = createServerFn({ method: "POST" })
     const { verifyCaptchaToken } = await import("./captcha.server");
     const cap = await verifyCaptchaToken(data.captcha_token, null);
     if (!cap.ok) return { ok: false as const, error: "Captcha verification failed." };
-    const { data: v } = await supabaseAdmin.from("verification_requests")
-      .select("id,user_id").eq("id", data.verification_request_id).maybeSingle();
-    if (!v || v.user_id !== user.id) return { ok: false as const, error: "Forbidden" };
-    if (!data.file_path.startsWith(`${user.id}/`)) return { ok: false as const, error: "Invalid file path" };
+    const { data: v, error: lookupError } = await supabaseAdmin.from("verification_requests")
+      .select("id,user_id,status").eq("id", data.verification_request_id).maybeSingle();
+    if (lookupError || !v || v.user_id !== user.id) return { ok: false as const, error: "Forbidden" };
+    if (!["pending", "needs_more_info"].includes(v.status)) {
+      return { ok: false as const, error: "This verification request is no longer accepting documents" };
+    }
+    if (!isScopedVerificationPath(data.file_path, user.id, data.verification_request_id)) {
+      return { ok: false as const, error: "Invalid document path for this verification request" };
+    }
+    if (!isValidVerificationFileSize(data.file_size) || !isValidVerificationMime(data.mime_type)) {
+      return { ok: false as const, error: "Invalid document type or size" };
+    }
+    // Prevent fabricated "uploaded" evidence: check the actual PRIVATE bucket
+    // for the exact scoped object rather than trusting client-supplied metadata.
+    const { data: objectInfo, error: storageError } = await supabaseAdmin.storage
+      .from("verification-documents").info(data.file_path);
+    if (storageError || !objectInfo || Number(objectInfo.size) !== data.file_size) {
+      return { ok: false as const, error: "Uploaded document not found or size mismatch" };
+    }
+    const actualMime = objectInfo.contentType?.toLowerCase();
+    if (actualMime && (!isValidVerificationMime(actualMime) || actualMime !== data.mime_type.toLowerCase())) {
+      return { ok: false as const, error: "Uploaded document type does not match" };
+    }
     const { error } = await supabaseAdmin.from("verification_documents").insert({
       verification_request_id: data.verification_request_id,
       file_path: data.file_path,
@@ -180,8 +206,9 @@ export const getCampaignVerificationStatus = createServerFn({ method: "POST" })
     };
     if (!supabaseAdmin) return { status: empty };
     const { data: c } = await supabaseAdmin.from("campaigns")
-      .select("organizer_id").eq("id", data.campaign_id).maybeSingle();
-    if (!c?.organizer_id) return { status: empty };
+      .select("organizer_id,status").eq("id", data.campaign_id).maybeSingle();
+    // Public RPC must not reveal an unpublished campaign's private KYC status.
+    if (!c?.organizer_id || !["active", "completed"].includes(c.status)) return { status: empty };
 
     const pick = (rows: { status: string }[] | null) => {
       if (!rows || rows.length === 0) return null;
