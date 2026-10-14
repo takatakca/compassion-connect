@@ -39,6 +39,12 @@ The deploy job only writes `$APP_ROOT/.output/` using rsync, touches `$APP_ROOT/
 - Production Stripe must register `https://YOUR-VERIFIED-DOMAIN/api/public/stripe/webhook`; the webhook requires a valid Stripe signature and fails closed without the secret.
 - Preserve the existing live site/database until the new deployment is confirmed. Database schema and RLS migrations must be independently verified and backed up.
 
+## Transactional donation emails
+
+The previous placeholder logger has been replaced by an optional server-side Resend integration. To enable donor payment confirmations, configure **server-only** `RESEND_API_KEY` and `RESEND_FROM_EMAIL` (a verified sending address) in the deployed Node application. Never publish them with a `VITE_` prefix. Responses include a stable `Idempotency-Key` per donation to avoid duplicate emails on retried Stripe events. The payment webhook can succeed without email delivery configured; email delivery errors are logged without donor PII and should be monitored separately. These are **payment confirmations**, not charitable tax receipts.
+
+The donations schema still exposes organizer contact columns via its legacy public campaign read policy. Restrict direct PostgREST access to those columns and migrate public campaign discovery to an explicit safe server-side projection before collecting real personal data. Verify this against the live database and its application clients before applying further privilege changes.
+
 ## Checks still required before accepting real donations
 
 1. Confirm active domain, DNS, server, cPanel Node app startup, configured runtime vars and SSL.
