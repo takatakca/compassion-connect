@@ -3,6 +3,9 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { getMyCampaigns } from "@/lib/campaigns";
+import { listPendingFundraiserConsents } from "@/lib/consent.functions";
+import { PendingFundraiserConsent } from "@/components/PendingFundraiserConsent";
+import { useServerFn } from "@tanstack/react-start";
 import type { Campaign } from "@/lib/types";
 import { cad, pct } from "@/lib/format";
 import { toast } from "sonner";
@@ -22,11 +25,22 @@ function statusColor(s: string) {
 
 function MyCampaigns() {
   const { user } = useAuth();
+  const listMissingConsents = useServerFn(listPendingFundraiserConsents);
+  const [missingConsents, setMissingConsents] = useState<string[]>([]);
   const [items, setItems] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
+    let cancelled = false;
     if (!user) { setLoading(false); return; }
-    getMyCampaigns(user.id).then((c) => { setItems(c); setLoading(false); });
+    Promise.all([getMyCampaigns(user.id), listMissingConsents({})])
+      .then(([campaigns, pending]) => {
+        if (cancelled) return;
+        setItems(campaigns);
+        setMissingConsents(pending.ids);
+      })
+      .catch(() => { if (!cancelled) toast.error("Unable to load your fundraisers"); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, [user]);
 
   return (
@@ -77,6 +91,12 @@ function MyCampaigns() {
                     )}
                   </div>
                 </div>
+                {c.status === "pending" && missingConsents.includes(c.id) && (
+                  <PendingFundraiserConsent
+                    fundraiserId={c.id}
+                    onAccepted={() => setMissingConsents((ids) => ids.filter((id) => id !== c.id))}
+                  />
+                )}
               </div>
             );
           })}
