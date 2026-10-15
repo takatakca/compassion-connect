@@ -27,19 +27,29 @@ export const recordFraudEvent = createServerFn({ method: "POST" })
 
 export const calculateUserRiskScore = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ user_id: z.string().uuid() }).parse(d))
-  .handler(async ({ data }) => ({ score: await scoreUser(data.user_id) }));
+  .handler(async ({ data }) => {
+    const guard = await requireAdmin();
+    if (!guard.ok) return { score: null, error: guard.error };
+    return { score: await scoreUser(data.user_id) };
+  });
 
 export const calculateCampaignRiskScore = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ campaign_id: z.string().uuid() }).parse(d))
-  .handler(async ({ data }) => ({ score: await scoreCampaign(data.campaign_id) }));
+  .handler(async ({ data }) => {
+    const guard = await requireAdmin();
+    if (!guard.ok) return { score: null, error: guard.error };
+    return { score: await scoreCampaign(data.campaign_id) };
+  });
 
 export const calculateDonationRiskScore = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ donation_id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    if (!supabaseAdmin) return { score: 0 };
+    const guard = await requireAdmin();
+    if (!guard.ok) return { score: null, error: guard.error };
+    if (!supabaseAdmin) return { score: null, error: "Database unavailable" };
     const { data: d1 } = await supabaseAdmin.from("donations")
       .select("amount,donor_email,campaign_id").eq("id", data.donation_id).maybeSingle();
-    if (!d1) return { score: 0 };
+    if (!d1) return { score: null, error: "Donation not found" };
     const score = await scoreDonation({
       campaign_id: d1.campaign_id, donor_email: d1.donor_email ?? "", amount: Number(d1.amount),
     });
@@ -52,7 +62,11 @@ export const calculateWithdrawalRiskScore = createServerFn({ method: "POST" })
     organizer_id: z.string().uuid(),
     amount: z.number().min(0),
   }).parse(d))
-  .handler(async ({ data }) => ({ score: await scoreWithdrawal(data) }));
+  .handler(async ({ data }) => {
+    const guard = await requireAdmin();
+    if (!guard.ok) return { score: null, error: guard.error };
+    return { score: await scoreWithdrawal(data) };
+  });
 
 export const createRiskReviewIfNeeded = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({
