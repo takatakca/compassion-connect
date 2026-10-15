@@ -30,3 +30,22 @@ export function validateDraftForReview(draft: DraftForReview): string | null {
 }
 
 export const FUNDRAISER_CONSENT_VERSION = "revers-fundraiser-2026-10";
+
+type ConsentEvidence = {
+  organizer_id: string | null;
+  legal_consents: unknown;
+  legal_consented_at: string | null;
+};
+
+/** Approval requires the four assertions, their policy version and recorded organizer. */
+export function hasRecordedFundraiserConsent(record: ConsentEvidence): boolean {
+  if (!record.organizer_id || !record.legal_consented_at ||
+      !Number.isFinite(Date.parse(record.legal_consented_at))) return false;
+  if (!record.legal_consents || typeof record.legal_consents !== "object" ||
+      Array.isArray(record.legal_consents)) return false;
+  const evidence = record.legal_consents as Record<string, unknown>;
+  return evidence.submitted_by === record.organizer_id
+    && typeof evidence.version === "string" && evidence.version.trim().length > 0
+    && evidence.consent_truthful === true && evidence.consent_permission === true
+    && evidence.consent_verification === true && evidence.consent_terms === true;
+}
