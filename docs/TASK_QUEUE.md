@@ -104,3 +104,15 @@ Principe : protéger la production et la confidentialité avant toute activation
 - [ ] Restaurer le fonctionnement de GitHub-hosted Actions pour la branche principale; consulter annotations/limites du compte propriétaire. Impossible de conclure que les nouveaux commits compilent tant que les runners ne démarrent pas.
 - [ ] Après identification de la seule base REVERS, sauvegarder et appliquer la **sixième** migration KYC, puis tester avec comptes utilisateur/admin et accès REST qu'une auto-approbation est impossible.
 - [ ] Ne pas fusionner les développements du parcours de soumission des campagnes réalisés en parallèle; récupérer leur dernière version avant chaque modification.
+
+
+## 2026-10-15 — soumission des campagnes et consentement
+- [x] Contrôler le contenu du brouillon côté serveur et ses montants en CAD cent-exacts avant publication.
+- [x] Exiger quatre déclarations légales à la soumission et garder leurs valeurs, date, version et identifiant organisateur dans la même mise à jour SQL.
+- [x] Refuser une approbation administrative en l'absence de preuve complète et vérifiée d'un organisateur.
+- [x] Permettre à un organisateur de renouveler ses consentements pour une ancienne collecte encore en attente, sans publication automatique.
+- [x] Fournir `supabase/fundraiser-consent-migration.sql` et des tests purs de validation et preuve de consentement.
+- [x] Dix contrôles structurels de raccordement au code réussis.
+- [ ] Vérifier la compilation et tous les tests automatisés **sur le dernier SHA** dès que GitHub Actions fonctionne.
+- [ ] Appliquer la migration de consentement uniquement sur le projet REVERS confirmé et sauvegardé ; tester la soumission, la modération et les campagnes historiques en cours.
+- [ ] Faire vérifier les textes/version des déclarations par la direction juridique/compliance avant le lancement réel.

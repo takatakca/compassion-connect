@@ -1,5 +1,30 @@
 # AGENT HANDOFF — REVERS CANADA
 
+## REPRISE PRIORITAIRE — consentement des collectes (15 octobre 2026)
+
+**Dépôt et branche** : `takatakca/compassion-connect`, `main`.
+**Dernier SHA applicatif poussé et inspecté** : `871cd87f6bdde6518ae6412c57174a8a5cf03a2e` ; trouver le SHA documentaire exact avec [les commits main](https://github.com/takatakca/compassion-connect/commits/main). Aucun force-push.
+
+**Dernière tâche terminée** : validation serveur du contenu d'une collecte avant sa soumission, contrôle propriétaire/statut atomique du brouillon, collecte et journalisation des quatre déclarations légales dans `campaigns.legal_consents` et `campaigns.legal_consented_at` sous la version `revers-fundraiser-2026-10`. Contrôle équivalent lors de l'approbation administrative. Les collectes historiques déjà `pending` peuvent désormais demander l'enregistrement de nouveaux consentements depuis `/dashboard/campaigns` ; cela n'active jamais automatiquement une collecte.
+
+**Fichiers modifiés / créés** :
+`src/lib/drafts.functions.ts`, `src/lib/fundraiser-review.ts`, `src/lib/moderation.functions.ts`, `src/lib/consent.functions.ts`, `src/routes/start.tsx`, `src/routes/dashboard.campaigns.index.tsx`, `src/components/PendingFundraiserConsent.tsx`, `supabase/schema.sql`, `supabase/fundraiser-consent-migration.sql`, `tests/fundraiser-review.test.ts`, `WORKLOG.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`, `PRODUCTION_READINESS.md`. Le code KYC existant reste conservé.
+
+**Vérifications réalisées** : revue du code source directement sur GitHub, **10 contrôles structurels passés** (validation serveur, identités, droits, statut, quatre consentements, interface, migration et tests présents). **Build TypeScript/Node sur ces derniers SHA NON validé** : GitHub Actions [38735596587](https://github.com/takatakca/compassion-connect/actions/runs/38735596587) a échoué avant toute étape ; cet incident de provisionnement est déjà documenté. Rechercher le run du dernier SHA après ce commit ; ne pas déclarer le pipeline vert sans un résultat réussi.
+
+**Dernier build effectivement réussi connu avant les commits du 15 octobre** : [38625412468](https://github.com/takatakca/compassion-connect/actions/runs/38625412468), `2fe5f680314f724d6fad87d2df6f3b84fcb1c915`. Il ne valide pas le nouveau code.
+
+**État réel de la production** : aucun serveur REVERS identifié avec preuve, déploiement SSH `skipped` (verrou `REVERS_ENABLE_AUTO_DEPLOY`), aucune migration SQL ni transaction Stripe réelle effectuée. La publication des collectes et leur approbation exigent dorénavant `supabase/fundraiser-consent-migration.sql`, qui n'a pas été appliquée ; les opérations doivent échouer sans cette migration. Les anciennes collectes en attente doivent faire confirmer leurs consentements, pas leur inventer des acceptations.
+
+**Problèmes et accès nécessaires** : identifier la véritable instance Supabase REVERS, accès et sauvegarde autorisés, hôte Node et racine du site, domaine SSL, secrets Stripe/Resend/SSH, rétablir les runners GitHub Actions. Ne pas utiliser les projets Supabase appartenant à ALKAO/TAKATAK/FESTIICE/foodhub par déduction ; ne publier aucun secret dans GitHub.
+
+**Prochaine action exacte** : vérifier `main` et les derniers commits concurrents ; résoudre l'attribution de runners (annotations, minutes, facturation GitHub Actions) et exécuter `bun install --frozen-lockfile`, `bun run build`, `bun run typecheck`, `bun run test` et HTTP `/api/health` sur le SHA final. Identifier puis sauvegarder le **bon** projet Supabase REVERS ; exécuter l'audit SQL en lecture seule ; après autorisation et correction des risques appliquer les scripts de confidentialité, KYC, réservations et **`fundraiser-consent-migration.sql`**. Tester le parcours complet collecte/don/remboursement/KYC/régularisation en mode test, puis activer le déploiement sécurisé et vérifier le SHA live.
+
+**Reprise automatique** : aucun orchestrateur externe durable n'est configuré. Le prompt seul ne peut relancer un agent arrêté.
+
+---
+
+
 ## Relève du 15 octobre 2026 — sécurité des données et blocage CI
 
 **Dépôt et branche :** `takatakca/compassion-connect`, `main`. **SHA vérifié avant ce commit documentaire :** `9b2226051850b3e0e22ae1613b48b44cf93b3cc3`. Le SHA final est disponible à https://github.com/takatakca/compassion-connect/commits/main.

@@ -1,6 +1,6 @@
 # Work log
 
-- 2026-10-15 | GPT-6 | main | active | Enforce server-owned fundraiser submission validation, legal consents and safe draft transitions | add migrations and regression tests, verify CI and handoff
+- 2026-10-15 | GPT-6 | main | done | Validate saved draft before submission, persist 4 legal consents atomically, enforce admin approval consent and permit legacy pending owners to renew consent | 10 structural checks pass; GitHub runner jobs fail before starting; migrate only verified REVERS database and run full CI
 - 2026-10-15 | GPT-6 | main | done | Close critical KYC/profile direct PostgREST write loophole, restrict Storage uploads by owned open request and produce safe migration; admin-only risk RPC; identity-email separation | 23 static checks passed; GitHub-hosted runners fail pre-start; apply SQL only on verified REVERS DB
 - 2026-10-14 | GPT-6 | main | blocked | CI on documentation-only SHA 5610a94d failed before job steps twice, runner_id 0 and no logs; last application/audit SHA 2fe5f680 had a successful build | investigate GitHub Actions annotations and runner allocation/quotas; do not retry blindly or claim production deployed
 - 2026-10-14 | GPT-6 | main | done | Enforce KYC campaign ownership and private object checks; add admin document preview, review/audit, approved-evidence guard and read-only SQL preflight | CI 38625233998 success on KYC; confirm final docs CI; live Supabase/hosting still unverified

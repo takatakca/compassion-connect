@@ -78,3 +78,10 @@ Le run `38625674805` du SHA `5610a94dcd813d83bd31a0f18ac07656cc4583b0` a échou�
 ## Migration critique supplémentaire : privilèges KYC (15 octobre 2026)
 **Sixième** remédiation à exécuter sur la base REVERS sauvegardée : `supabase/kyc-profile-privilege-hotfix.sql`. Elle empêche de modifier par PostgREST `profiles.verified`, `profiles.suspended`, `profiles.fraud_score` et les statuts KYC/justificatifs; seul le service serveur autorisé reste habilité. Les nouvelles restrictions Storage vérifient une demande ouverte et son propriétaire. Ajouter aux validations RLS et aux tests d'intégration la tentative de mise à jour directe `verification_documents.status='approved'` et `verification_requests.status='approved'` : elles doivent échouer.
 **CI actuellement bloquée en amont du code** : jobs sans runner ni étapes sur plusieurs commits récents. Consulter les annotations GitHub Actions et les dépenses/limites du propriétaire. Le dernier build confirmé est `38625412468` (SHA `2fe5f680`), avant les corrections de cette session. Ne pas activer `REVERS_ENABLE_AUTO_DEPLOY` sans pipeline vert et cible vérifiée.
+
+
+## Migration supplémentaire des consentements (2026-10-15)
+- `supabase/fundraiser-consent-migration.sql` ajoute `campaigns.legal_consents` (JSON) et `campaigns.legal_consented_at` (horodatage). Aucun droit SELECT client public n'est accordé sur ces champs.
+- La soumission d'un brouillon et la régularisation d'une campagne `pending` doivent être contrôlées contre la base **après migration**. Sans les colonnes, les fonctions serveur renvoient une erreur au lieu d'affirmer avoir enregistré les consentements.
+- Le site doit montrer quatre consentements distincts ; l'approbation administrative vérifie que l'auteur correspond à l'organisateur. Les collectes historiques ne reçoivent jamais d'acceptation fictive.
+- L'activation de la production reste dépendante du bon projet Supabase, des tests Stripe, du rétablissement de GitHub Actions et de la vérification SSH/SHA.

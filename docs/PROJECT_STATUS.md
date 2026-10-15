@@ -87,3 +87,12 @@ Lire `docs/TASK_QUEUE.md`, `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, `docs/
 - Les quatre RPC de score antifraude sont maintenant réservées aux administrateurs. Les décisions KYC distinguent statut d'identité et contrôle de l'adresse e-mail; annulation d'approbation et répétition d'actions prises en compte.
 - `tests/privilege-policy.test.ts` ajouté ; 23 vérifications statiques exécutées hors CI ont réussi. **Pas de validation TypeScript/build du SHA actuel** du fait de l'incident de runners GitHub Actions.
 - `main` au début de la relève : `9b2226051850b3e0e22ae1613b48b44cf93b3cc3`. Dernière CI réellement réussie reste le run `38625412468` sur `2fe5f680`; les runs ultérieurs échouent sans début de job.
+
+
+## 2026-10-15 — soumission et consentements
+- Vérification serveur des champs de collecte avant passage `draft` → `pending`; mises à jour conditionnelles sur l'utilisateur propriétaire et le statut.
+- Conservation des quatre consentements avec horodatage et version `revers-fundraiser-2026-10`, dans la même mise à jour atomique que le statut.
+- Refus d'approbation administrative lorsqu'aucune preuve complète attribuée à l'organisateur n'est présente.
+- Anciennes collectes en attente : parcours de reconsentement depuis le tableau de bord ; aucune approbation automatique.
+- Migration `supabase/fundraiser-consent-migration.sql` créée et **non appliquée** à une base réelle.
+- Dix vérifications structurelles du code : réussies. Les builds CI récents échouent **avant démarrage du runner** ; aucune compilation du dernier code confirmée.

@@ -55,3 +55,10 @@
 - La vérification d'une identité gouvernementale n'est pas une preuve de possession d'une adresse courriel; `email_verified` est séparé du statut `verified`.
 - Les analyses de score antifraude ne doivent pas être accessibles par des appels serveur anonymes ou sans droits admin.
 - L'absence de runner GitHub ne prouve ni une panne du code ni un résultat positif des tests; les états doivent être rapportés exactement.
+
+
+## Consentements juridiquement traçables (2026-10-15)
+- Une collecte n'est pas activable à partir du seul formulaire navigateur ; l'API vérifie les renseignements réellement sauvegardés.
+- Les consentements `truthful`, `permission`, `verification`, `terms` sont tous explicitement vrais ; version `revers-fundraiser-2026-10`, organisateur et horodatage sont enregistrés atomiquement avec la soumission.
+- Aucune reprise automatique des consentements historiques. Les collectes `pending` existantes utilisent un parcours spécifique de confirmation par leur organisateur.
+- Un administrateur ne peut pas approuver une campagne sans preuve complète ; statut et propriétaire sont vérifiés lors de l'écriture.

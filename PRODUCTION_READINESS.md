@@ -99,3 +99,7 @@ Application and KYC/security audit SHA `2fe5f680314f724d6fad87d2df6f3b84fcb1c915
 
 ## October 15, 2026 security findings and blockers
 Fresh Supabase schema and `supabase/kyc-profile-privilege-hotfix.sql` now deny direct browser writes to profiles, verification requests and verification documents. Storage uploads are scoped to open, owned verification requests. Server risk scoring is admin-only, and KYC identity decisions no longer imply email verification. Static policy assertions passed (23 checks). **No production DB migration has been run**, and GitHub Actions jobs for this day's commits fail before runner assignment; no current-sha build validation or deployment can be claimed. The verified REVERS database, Node host, payment setup and six migrations remain deployment dependencies.
+
+
+## Fundraiser consent readiness (2026-10-15)
+Saved fundraiser draft details are validated on the server; four legal assertions, policy version, organizer and timestamp are stored with the status transition. Admin approval fails without matching consent evidence. Existing pending fundraisers can renew consent through a server-authenticated dashboard workflow. New SQL migration: `supabase/fundraiser-consent-migration.sql` (not executed). Ten code wiring/static checks passed; last GitHub Actions run failed before runner execution, so **full CI and production remain unverified**.
