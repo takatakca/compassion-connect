@@ -53,8 +53,9 @@ test("every public risk-scoring RPC checks admin permissions", () => {
 
 test("KYC identity approval cannot silently verify an email address", () => {
   const kyc = readFileSync(new URL("../src/lib/verification.functions.ts", import.meta.url), "utf8");
-  assert.doesNotMatch(kyc, /email_verified:\\s*true/);
-  assert.match(kyc, /verified: \\(count \\?\\? 0\\) > 0/);
-  assert.match(kyc, /current\\.status !== data\\.status/);
-  assert.match(kyc, /document_type === "id_front" \\|\\| d\\.document_type === "id_back"/);
+  assert.ok(!kyc.includes("email_verified: true"));
+  assert.ok(kyc.includes("verified: (count ?? 0) > 0"));
+  assert.ok(kyc.includes("current.status !== data.status"));
+  assert.ok(kyc.includes('document_type === "id_front"'));
+  assert.ok(kyc.includes('document_type === "id_back"'));
 });
