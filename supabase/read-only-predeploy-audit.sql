@@ -29,6 +29,14 @@ select
   has_table_privilege('authenticated','public.campaigns','INSERT') as user_can_insert_campaign,
   has_table_privilege('authenticated','public.campaigns','UPDATE') as user_can_update_campaign;
 
+-- Never permit browsers to forge identity approval or fraud flags.
+select
+  has_table_privilege('authenticated','public.profiles','UPDATE') as user_can_update_risk_profile,
+  has_table_privilege('authenticated','public.verification_requests','INSERT') as user_can_submit_direct_kyc,
+  has_table_privilege('authenticated','public.verification_requests','UPDATE') as user_can_approve_own_kyc,
+  has_table_privilege('authenticated','public.verification_documents','INSERT') as user_can_fake_evidence,
+  has_table_privilege('authenticated','public.verification_documents','UPDATE') as user_can_approve_own_evidence;
+
 -- Financial table clients must not write directly; server functions own writes.
 select
   has_table_privilege('authenticated','public.withdrawal_requests','INSERT') as user_can_insert_withdrawal,
@@ -65,6 +73,7 @@ ROLLBACK;
 
 -- Required expected result after all migrations:
 -- * private organizer contact: ALL FALSE
+-- * ALL direct profile/KYC/evidence writes by authenticated users: FALSE
 -- * direct campaign/refund/withdrawal client writes: ALL FALSE
 -- * reserve_rpc_exists TRUE, anon_can_reserve and user_can_reserve FALSE
 -- * no duplicate Stripe event IDs, and UNIQUE reference_id index present

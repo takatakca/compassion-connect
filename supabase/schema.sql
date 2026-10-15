@@ -289,8 +289,8 @@ alter table public.transaction_logs enable row level security;
 -- Profiles policies
 drop policy if exists "profiles self read" on public.profiles;
 create policy "profiles self read" on public.profiles for select using (auth.uid() = id);
+-- Profile updates are performed through trusted, audited server functions only.
 drop policy if exists "profiles self update" on public.profiles;
-create policy "profiles self update" on public.profiles for update using (auth.uid() = id);
 
 -- Campaigns
 drop policy if exists "campaigns public read" on public.campaigns;
@@ -478,16 +478,24 @@ alter table public.notifications enable row level security;
 alter table public.platform_settings enable row level security;
 alter table public.admin_audit_logs enable row level security;
 
--- Verification: owner read/write; admin read all
+-- Verification status and supporting-evidence approvals are server-only.
+-- RLS restricts browser reads. Do not give users direct INSERT/UPDATE access:
+-- users could otherwise mark their own documents and KYC requests "approved".
 drop policy if exists "verification self rw" on public.verification_requests;
-create policy "verification self rw" on public.verification_requests for all
-  using (user_id = auth.uid() or public.has_role(auth.uid(),'admin'))
-  with check (user_id = auth.uid() or public.has_role(auth.uid(),'admin'));
+drop policy if exists "verification self read" on public.verification_requests;
+create policy "verification self read" on public.verification_requests
+  for select to authenticated
+  using (user_id = (select auth.uid()) or public.has_role((select auth.uid()),'admin'));
 
 drop policy if exists "verification docs self rw" on public.verification_documents;
-create policy "verification docs self rw" on public.verification_documents for all
-  using (exists(select 1 from public.verification_requests v where v.id = verification_request_id and (v.user_id = auth.uid() or public.has_role(auth.uid(),'admin'))))
-  with check (exists(select 1 from public.verification_requests v where v.id = verification_request_id and (v.user_id = auth.uid() or public.has_role(auth.uid(),'admin'))));
+drop policy if exists "verification docs self read" on public.verification_documents;
+create policy "verification docs self read" on public.verification_documents
+  for select to authenticated
+  using (exists(
+    select 1 from public.verification_requests v
+    where v.id = verification_request_id
+      and (v.user_id = (select auth.uid()) or public.has_role((select auth.uid()),'admin'))
+  ));
 
 -- Refunds: requester read own; admin all
 drop policy if exists "refunds requester read" on public.refund_requests;
@@ -516,10 +524,16 @@ drop policy if exists "audit admin read" on public.admin_audit_logs;
 create policy "audit admin read" on public.admin_audit_logs for select using (public.has_role(auth.uid(),'admin'));
 
 -- Grants
-grant select, insert, update on public.verification_requests to authenticated;
+revoke insert, update, delete on public.verification_requests from anon, authenticated;
+grant select on public.verification_requests to authenticated;
 grant all on public.verification_requests to service_role;
-grant select, insert, update on public.verification_documents to authenticated;
+revoke insert, update, delete on public.verification_documents from anon, authenticated;
+grant select on public.verification_documents to authenticated;
 grant all on public.verification_documents to service_role;
+-- Profiles include KYC approvals, anti-fraud scores and suspension flags.
+-- All profile writes run through authenticated server functions.
+revoke insert, update, delete on public.profiles from anon, authenticated;
+grant all on public.profiles to service_role;
 grant select, insert on public.refund_requests to authenticated;
 grant all on public.refund_requests to service_role;
 grant select, update on public.notifications to authenticated;
@@ -536,9 +550,21 @@ on conflict (id) do nothing;
 drop policy if exists "verif docs owner read" on storage.objects;
 create policy "verif docs owner read" on storage.objects for select
   using (bucket_id = 'verification-documents' and (auth.uid()::text = (storage.foldername(name))[1] or public.has_role(auth.uid(),'admin')));
+-- Upload only into an existing, still-open request owned by this user.
+-- No client may create a storage object solely by guessing an arbitrary user path.
 drop policy if exists "verif docs owner write" on storage.objects;
-create policy "verif docs owner write" on storage.objects for insert
-  with check (bucket_id = 'verification-documents' and auth.uid()::text = (storage.foldername(name))[1]);
+create policy "verif docs owner write" on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'verification-documents'
+    and array_length(storage.foldername(name), 1) = 2
+    and auth.uid()::text = (storage.foldername(name))[1]
+    and exists (
+      select 1 from public.verification_requests v
+      where v.user_id = (select auth.uid())
+        and v.id::text = (storage.foldername(name))[2]
+        and v.status in ('pending', 'needs_more_info')
+    )
+  );
 
 -- ============================================================
 -- Phase 6 — Auth/Security/Fraud additions (idempotent)
