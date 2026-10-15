@@ -12,7 +12,7 @@ test("browser users cannot write their trusted KYC and fraud flags", () => {
     for (const name of ["profiles", "verification_requests", "verification_documents"]) {
       assert.match(
         source,
-        new RegExp(`revoke\\s+insert\\s*,\\s*update\\s*,\\s*delete\\s+on\\s+(?:table\\s+)?public\\.${name}\\s+from\\s+anon\\s*,\\s*authenticated`, "i"),
+        new RegExp(`revoke\\s+insert\\s*,\\s*update\\s*,\\s*delete\\s+on\\s+(?:table\\s+)?public\.${name}\\s+from\\s+anon\\s*,\\s*authenticated`, "i"),
         `Missing client-write revocation on ${name}`,
       );
     }
@@ -30,13 +30,13 @@ test("browser KYC read access is scoped, without blanket writes", () => {
     assert.match(source, /create policy "verification self read"/);
     assert.match(source, /create policy "verification docs self read"/);
     assert.match(source, /for select to authenticated/);
-    assert.match(source, /grant all on (?:public\\.)?profiles[^;]*to service_role/i);
+    assert.match(source, /grant all on (?:public\.)?profiles[^;]*to service_role/i);
   }
 });
 
 test("Storage uploads must target an owned and open verification request", () => {
   for (const source of [schema, migration]) {
-    assert.match(source, /create policy "verif docs owner write" on storage\\.objects for insert to authenticated/);
+    assert.match(source, /create policy "verif docs owner write" on storage\.objects for insert to authenticated/);
     assert.match(source, /bucket_id\s*=\s*'verification-documents'/);
     assert.match(source, /array_length\(storage\.foldername\(name\),\s*1\)\s*=\s*2/);
     assert.match(source, /v\.id::text\s*=\s*\(storage\.foldername\(name\)\)\[2\]/);
