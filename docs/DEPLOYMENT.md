@@ -73,3 +73,8 @@ Le build seul ne prouve pas le respect des permissions Storage/RLS en production
 
 ## Problème GitHub Actions sans étape exécutée
 Le run `38625674805` du SHA `5610a94dcd813d83bd31a0f18ac07656cc4583b0` a échoué dès la provision du job, avant `actions/checkout` et sans `steps`, deux fois. Sa cause réelle est non déterminée ; consulter les annotations GitHub et les quotas/permis runner avant relance. Le dernier CI d'application et de préflight SQL confirmé réussi reste `38625412468` (`2fe5f680`). Ne pas activer le déploiement en contournant les contrôles, et ne pas toucher à la base REVERS tant qu'elle n'est pas identifiée.
+
+
+## Migration critique supplémentaire : privilèges KYC (15 octobre 2026)
+**Sixième** remédiation à exécuter sur la base REVERS sauvegardée : `supabase/kyc-profile-privilege-hotfix.sql`. Elle empêche de modifier par PostgREST `profiles.verified`, `profiles.suspended`, `profiles.fraud_score` et les statuts KYC/justificatifs; seul le service serveur autorisé reste habilité. Les nouvelles restrictions Storage vérifient une demande ouverte et son propriétaire. Ajouter aux validations RLS et aux tests d'intégration la tentative de mise à jour directe `verification_documents.status='approved'` et `verification_requests.status='approved'` : elles doivent échouer.
+**CI actuellement bloquée en amont du code** : jobs sans runner ni étapes sur plusieurs commits récents. Consulter les annotations GitHub Actions et les dépenses/limites du propriétaire. Le dernier build confirmé est `38625412468` (SHA `2fe5f680`), avant les corrections de cette session. Ne pas activer `REVERS_ENABLE_AUTO_DEPLOY` sans pipeline vert et cible vérifiée.

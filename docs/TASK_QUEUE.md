@@ -93,3 +93,14 @@ Principe : protéger la production et la confidentialité avant toute activation
 - [x] Constater et relancer **une fois** les jobs échoués du run `38625674805` pour le SHA `5610a94dcd813d83bd31a0f18ac07656cc4583b0`; échec identique sans aucune étape exécutée ni logs récupérables.
 - [ ] Examiner les annotations de la page du run, les quotas/minutes ou facturation d'Actions, et la disponibilité des runners de l'organisation, puis relancer après correction de la cause.
 - [ ] Confirmer par un workflow réussi le nouveau SHA documentaire final, sans le déclarer validé prématurément.
+
+
+## Sécurité critique découverte le 15 octobre 2026
+- [x] Produire la migration `supabase/kyc-profile-privilege-hotfix.sql` supprimant les écritures PostgREST directes sur les statuts d'identité, pièces et profils antifraude.
+- [x] Restreindre les uploads Storage aux dossiers KYC ouverts appartenant au demandeur.
+- [x] Protéger les quatre fonctions de score de fraude par `requireAdmin()`.
+- [x] Corriger le marquage automatique `email_verified` et recalculer `verified` lorsqu'une approbation d'identité est révoquée; éviter les bonus de risque répétés.
+- [x] Ajouter tests statiques anti-régression sur les règles de privilèges et le traitement de la vérification.
+- [ ] Restaurer le fonctionnement de GitHub-hosted Actions pour la branche principale; consulter annotations/limites du compte propriétaire. Impossible de conclure que les nouveaux commits compilent tant que les runners ne démarrent pas.
+- [ ] Après identification de la seule base REVERS, sauvegarder et appliquer la **sixième** migration KYC, puis tester avec comptes utilisateur/admin et accès REST qu'une auto-approbation est impossible.
+- [ ] Ne pas fusionner les développements du parcours de soumission des campagnes réalisés en parallèle; récupérer leur dernière version avant chaque modification.

@@ -1,7 +1,7 @@
 # Work log
 
 - 2026-10-15 | GPT-6 | main | active | Enforce server-owned fundraiser submission validation, legal consents and safe draft transitions | add migrations and regression tests, verify CI and handoff
-- 2026-10-15 | GPT-6 | main | active | Close critical KYC/profile direct PostgREST write loophole, restrict Storage uploads by owned open request and produce safe migration | verify CI, update documentation, keep database writes gated
+- 2026-10-15 | GPT-6 | main | done | Close critical KYC/profile direct PostgREST write loophole, restrict Storage uploads by owned open request and produce safe migration; admin-only risk RPC; identity-email separation | 23 static checks passed; GitHub-hosted runners fail pre-start; apply SQL only on verified REVERS DB
 - 2026-10-14 | GPT-6 | main | blocked | CI on documentation-only SHA 5610a94d failed before job steps twice, runner_id 0 and no logs; last application/audit SHA 2fe5f680 had a successful build | investigate GitHub Actions annotations and runner allocation/quotas; do not retry blindly or claim production deployed
 - 2026-10-14 | GPT-6 | main | done | Enforce KYC campaign ownership and private object checks; add admin document preview, review/audit, approved-evidence guard and read-only SQL preflight | CI 38625233998 success on KYC; confirm final docs CI; live Supabase/hosting still unverified
 - 2026-10-14 | GPT-6 | main | done | Enforce cent-exact donation/tip/withdrawal amounts, align PostgreSQL reservation, add regression test; verified CI 38623298207 | blocked: identify live REVERS Supabase and host, apply migrations after backup, run live integration tests, deploy and verify SHA

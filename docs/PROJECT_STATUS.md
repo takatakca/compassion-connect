@@ -79,3 +79,11 @@ Lire `docs/TASK_QUEUE.md`, `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, `docs/
 - Dernier commit incluant le code et l'audit SQL `2fe5f680` : workflow `38625412468` **success**.
 - Commit uniquement documentaire `5610a94dcd813d83bd31a0f18ac07656cc4583b0` : run `38625674805` **failure avant toute étape** sur deux tentatives ; pas de runner identifié et pas de logs de build. Il ne s'agit pas d'une preuve d'échec TypeScript ou Node, ni d'une preuve de build réussi du dernier SHA.
 - Inspecter annotations/quotas/attribution des runners GitHub Actions avant une nouvelle relance. Publication et base réelles inchangées.
+
+
+## Cycle de sécurité — 15 octobre 2026
+- Les politiques KYC historiques autorisaient des UPDATE côté navigateur pouvant falsifier des approbations d'identité ou de documents. Correction versionnée dans `supabase/kyc-profile-privilege-hotfix.sql` et `supabase/schema.sql`, **non appliquée** à une base réelle.
+- Révocation des modifications directes sur `profiles`, `verification_requests`, `verification_documents`; lecture propriétaire/admin conservée. Le bucket privé n'accepte les nouveaux objets que pour une demande encore ouverte appartenant à l'utilisateur.
+- Les quatre RPC de score antifraude sont maintenant réservées aux administrateurs. Les décisions KYC distinguent statut d'identité et contrôle de l'adresse e-mail; annulation d'approbation et répétition d'actions prises en compte.
+- `tests/privilege-policy.test.ts` ajouté ; 23 vérifications statiques exécutées hors CI ont réussi. **Pas de validation TypeScript/build du SHA actuel** du fait de l'incident de runners GitHub Actions.
+- `main` au début de la relève : `9b2226051850b3e0e22ae1613b48b44cf93b3cc3`. Dernière CI réellement réussie reste le run `38625412468` sur `2fe5f680`; les runs ultérieurs échouent sans début de job.

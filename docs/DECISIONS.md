@@ -47,3 +47,11 @@
 - L'approbation d'un dossier de vérification est bloquée tant qu'au moins une pièce n'a pas été examinée et approuvée par le rôle admin.
 - Ne pas dévoiler le statut de vérification d'une campagne non publiée; éviter toute assertion de sécurité KYC réelle sans tests sur le vrai projet.
 - Produire un script d'audit Supabase en lecture seule; toute migration d'une base nécessite une cible prouvée, une sauvegarde et une validation manuelle des risques financiers.
+
+
+## Décisions de confidentialité et fraude — 15 octobre 2026
+- Les contrôles côté interface/API ne suffisent pas : les permissions SQL ne doivent jamais permettre à `authenticated` de déclarer son profil vérifié, changer son score/suspension ou approuver lui-même ses justificatifs KYC.
+- Toute décision de vérification reste un traitement serveur admin et les justificatifs doivent être liés à une demande ouverte dont le demandeur est propriétaire.
+- La vérification d'une identité gouvernementale n'est pas une preuve de possession d'une adresse courriel; `email_verified` est séparé du statut `verified`.
+- Les analyses de score antifraude ne doivent pas être accessibles par des appels serveur anonymes ou sans droits admin.
+- L'absence de runner GitHub ne prouve ni une panne du code ni un résultat positif des tests; les états doivent être rapportés exactement.

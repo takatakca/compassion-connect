@@ -1,5 +1,26 @@
 # AGENT HANDOFF — REVERS CANADA
 
+## Relève du 15 octobre 2026 — sécurité des données et blocage CI
+
+**Dépôt et branche :** `takatakca/compassion-connect`, `main`. **SHA vérifié avant ce commit documentaire :** `9b2226051850b3e0e22ae1613b48b44cf93b3cc3`. Le SHA final est disponible à https://github.com/takatakca/compassion-connect/commits/main.
+
+**Dernière tâche terminée :** suppression, au niveau du schéma SQL, des possibilités de modification directe par le navigateur des profils antifraude et des dossiers/pièces de vérification. La migration `supabase/kyc-profile-privilege-hotfix.sql` supprime les permissions INSERT/UPDATE/DELETE pour les rôles `anon` et `authenticated`, remplace les anciennes règles KYC lecture/écriture par lecture seule, et limite les uploads privés aux dossiers de vérification ouverts et appartenant à l'utilisateur. L'audit préalable `supabase/read-only-predeploy-audit.sql` teste les privilèges concernés. Les fonctions de calcul de scores de fraude réclament désormais un rôle administrateur. Le traitement d'approbation d'identité ne modifie plus `email_verified`; la révocation d'une approbation recalcule `verified`, et les changements répétés de statut n'appliquent plus plusieurs fois la réduction de risque. Les tests `tests/privilege-policy.test.ts` vérifient statiquement ces invariants.
+
+**Vérifications réalisées :** audit GitHub `main`, commits, PR ouvertes (aucune) et issues ouvertes (aucune) lors de la reprise. Inspection de `AGENTS.md`, `WORKLOG.md`, scripts Supabase, KYC et risque. **23 assertions statiques exécutées localement via l'outillage** : elles ont réussi (permissions SQL, politique Storage, audits, autorisations admin, distinction identité/courriel). Ces assertions ne sont **pas** des tests de base réelle ni une compilation. **Dernier build réellement validé par GitHub Actions :** `2fe5f680314f724d6fad87d2df6f3b84fcb1c915`, workflow [38625412468](https://github.com/takatakca/compassion-connect/actions/runs/38625412468). Les commits de la session du 15 octobre n'ont PAS réussi leur CI, les jobs échouant avant toute étape et sans runner attribué.
+
+**Erreur connue :** GitHub Actions sur dépôt privé : plusieurs exécutions échouent immédiatement avec `steps=[]` et sans runner. L'état public GitHub Actions du 15 octobre est opérationnel ; cela n'établit pas la cause du problème sur ce compte. Examiner les annotations détaillées d'une exécution (exemple [38734453635](https://github.com/takatakca/compassion-connect/actions/runs/38734453635)), ainsi que **Settings → Billing → Usage / Spending limits** du propriétaire du dépôt, le crédit restant, les moyens de paiement et les limites de consommation. Ce sont des causes potentielles, pas une explication confirmée. Ne pas contourner les contrôles ou affirmer une CI verte.
+
+**Fichiers changés dans cette session :** `supabase/schema.sql`, `supabase/kyc-profile-privilege-hotfix.sql`, `supabase/read-only-predeploy-audit.sql`, `src/lib/fraud.functions.ts`, `src/lib/verification.functions.ts`, `tests/privilege-policy.test.ts`, `WORKLOG.md` et les cinq documents de suivi. D'autres travaux parallèles existent dans le journal sur la soumission des campagnes : éviter de les réécrire.
+
+**Déploiement réel :** **non effectué, non vérifié.** Le projet Supabase et la cible Node/DNS REVERS restent non identifiés. Aucune migration SQL appliquée. La réservation des retraits échoue fermement si le RPC réel manque; aucun paiement test/live, virement ou vérification KYC réelle n'a été validé. `REVERS_ENABLE_AUTO_DEPLOY` maintient le job SSH fermé.
+
+**Accès requis sans révéler les secrets :** permissions d'administration GitHub Actions et facturation pour inspecter les annotations/limites, projet Supabase REVERS vérifié et autorisation de sauvegarde, serveur Node et répertoire réel, DNS/certificat, variables Stripe/Resend et clés SSH en magasin sécurisé.
+
+**Prochaine action exacte :** reprendre les fichiers de relève et confirmer le dernier `main` et CI; résoudre le refus de provisionnement des runners GitHub (ne pas relancer sans correction identifiée), exécuter les tests de build; identifier la base REVERS à partir de données d'administration, sauvegarder, exécuter l'audit SQL en lecture seule, puis appliquer **six** scripts de remédiation (dons, campagnes, Stripe, finances, réservations, privilèges KYC), valider les RLS et opérations sur une vraie base avec utilisateurs tests; configurer Stripe en test, environnement Node et enfin l'autodéploiement sous vérification SHA. Aucun orchestrateur externe de relance d'agent n'est configuré.
+
+---
+
+
 ## Dernier contrôle GitHub Actions — incident de runner (2026-10-14)
 
 - `main` avant cette mise à jour : `5610a94dcd813d83bd31a0f18ac07656cc4583b0`.

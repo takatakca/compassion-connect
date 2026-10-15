@@ -95,3 +95,7 @@ A read-only audit script `supabase/read-only-predeploy-audit.sql` is available f
 
 ## Final runner incident (2026-10-14)
 Application and KYC/security audit SHA `2fe5f680314f724d6fad87d2df6f3b84fcb1c915` built and passed checks in Actions `38625412468`. Later documentation-only SHA `5610a94dcd813d83bd31a0f18ac07656cc4583b0` did NOT get a successful CI: run `38625674805` failed before allocating a functioning runner, with no job steps or usable logs, including a single targeted re-run. Runner quota/permissions/provider status remain unverified. No actual deployment or DB change occurred.
+
+
+## October 15, 2026 security findings and blockers
+Fresh Supabase schema and `supabase/kyc-profile-privilege-hotfix.sql` now deny direct browser writes to profiles, verification requests and verification documents. Storage uploads are scoped to open, owned verification requests. Server risk scoring is admin-only, and KYC identity decisions no longer imply email verification. Static policy assertions passed (23 checks). **No production DB migration has been run**, and GitHub Actions jobs for this day's commits fail before runner assignment; no current-sha build validation or deployment can be claimed. The verified REVERS database, Node host, payment setup and six migrations remain deployment dependencies.
