@@ -82,50 +82,75 @@ export const updateVerification = createServerFn({ method: "POST" })
     const guard = await requireAdmin();
     if (!guard.ok) return { ok: false as const, error: guard.error };
     if (!supabaseAdmin) return { ok: false as const, error: "Not configured" };
+    const { data: current, error: lookupError } = await supabaseAdmin
+      .from("verification_requests")
+      .select("id,user_id,type,status").eq("id", data.id).maybeSingle();
+    if (lookupError || !current) return { ok: false as const, error: "Verification request not found" };
 
     if (data.status === "approved") {
-      // The trust team must inspect and explicitly approve evidence before
-      // an identity/payout/beneficiary verification is approved.
-      const { count, error: evidenceError } = await supabaseAdmin
+      // Evidence must have been explicitly reviewed by the trust team.
+      const { data: evidence, error: evidenceError } = await supabaseAdmin
         .from("verification_documents")
-        .select("id", { count: "exact", head: true })
-        .eq("verification_request_id", data.id).eq("status", "approved");
-      if (evidenceError || !count) {
-        return { ok: false as const, error: "Review and approve at least one supporting document before approving verification" };
+        .select("document_type").eq("verification_request_id", data.id)
+        .eq("status", "approved");
+      if (evidenceError || !evidence?.length) {
+        return { ok: false as const, error: "Review and approve supporting documents before approving verification" };
+      }
+      if (current.type === "identity" &&
+          !evidence.some((d) => d.document_type === "id_front" || d.document_type === "id_back")) {
+        return { ok: false as const, error: "An approved government ID image is required for identity verification" };
       }
     }
-    const { error } = await supabaseAdmin.from("verification_requests").update({
+
+    const { data: updated, error } = await supabaseAdmin.from("verification_requests").update({
       status: data.status, admin_notes: data.admin_notes,
       reviewed_by: guard.user.id, updated_at: new Date().toISOString(),
-    }).eq("id", data.id);
-    if (error) return { ok: false as const, error: error.message };
-    const { data: v } = await supabaseAdmin.from("verification_requests")
-      .select("user_id,type").eq("id", data.id).maybeSingle();
-    if (v) {
-      const { recordFraudEventInternal, notifyUser } = await import("./fraud.server");
-      if (data.status === "approved") {
-        if (v.type === "identity") {
-          await supabaseAdmin.from("profiles").update({ verified: true, email_verified: true }).eq("id", v.user_id);
-        }
-        // Reduce fraud score for approved verifications
-        const { data: p } = await supabaseAdmin.from("profiles").select("fraud_score").eq("id", v.user_id).maybeSingle();
-        const next = Math.max(0, Number(p?.fraud_score || 0) - 15);
-        await supabaseAdmin.from("profiles").update({ fraud_score: next }).eq("id", v.user_id);
-        await notifyUser(v.user_id, "verification.update", "Verification approved",
-          `Your ${v.type} verification was approved.`, "/dashboard/verification");
-      } else if (data.status === "rejected") {
-        await recordFraudEventInternal({
-          user_id: v.user_id, event_type: "verification.rejected", score: 30,
-          metadata: { type: v.type, notes: data.admin_notes },
-        });
-        await notifyUser(v.user_id, "verification.update", "Verification rejected",
-          `Your ${v.type} verification was rejected. ${data.admin_notes || ""}`, "/dashboard/verification");
+    }).eq("id", data.id).eq("status", current.status).select("id").maybeSingle();
+    if (error || !updated) return { ok: false as const, error: "Verification changed concurrently" };
+
+    if (current.type === "identity") {
+      // Identity evidence cannot prove control of an email address; do NOT set
+      // email_verified here. Recompute identity state when approval is revoked.
+      const { count, error: approvedError } = await supabaseAdmin.from("verification_requests")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", current.user_id).eq("type", "identity").eq("status", "approved");
+      if (approvedError) {
+        console.error("[kyc] Unable to recompute identity approval", approvedError.message);
+        return { ok: false as const, error: "Verification saved, but profile status needs reconciliation" };
+      }
+      const { error: profileError } = await supabaseAdmin.from("profiles")
+        .update({ verified: (count ?? 0) > 0 }).eq("id", current.user_id);
+      if (profileError) {
+        console.error("[kyc] Unable to update identity approval", profileError.message);
+        return { ok: false as const, error: "Verification saved, but profile status needs reconciliation" };
       }
     }
-    await supabaseAdmin.from("admin_audit_logs").insert({
+
+    if (current.status !== data.status) {
+      const { recordFraudEventInternal, notifyUser } = await import("./fraud.server");
+      if (data.status === "approved") {
+        // Apply risk adjustment only for a genuine transition into approved.
+        const { data: p } = await supabaseAdmin.from("profiles")
+          .select("fraud_score").eq("id", current.user_id).maybeSingle();
+        const next = Math.max(0, Number(p?.fraud_score || 0) - 15);
+        await supabaseAdmin.from("profiles").update({ fraud_score: next }).eq("id", current.user_id);
+        await notifyUser(current.user_id, "verification.update", "Verification approved",
+          `Your ${current.type} verification was approved.`, "/dashboard/verification");
+      } else if (data.status === "rejected") {
+        await recordFraudEventInternal({
+          user_id: current.user_id, event_type: "verification.rejected", score: 30,
+          metadata: { type: current.type, notes: data.admin_notes },
+        });
+        await notifyUser(current.user_id, "verification.update", "Verification rejected",
+          `Your ${current.type} verification was rejected. ${data.admin_notes || ""}`, "/dashboard/verification");
+      }
+    }
+    const { error: auditError } = await supabaseAdmin.from("admin_audit_logs").insert({
       admin_user_id: guard.user.id, action: "verification.update",
-      target_type: "verification_request", target_id: data.id, metadata: { status: data.status },
+      target_type: "verification_request", target_id: data.id,
+      metadata: { previous_status: current.status, status: data.status },
     });
+    if (auditError) console.error("[kyc] Verification audit unavailable", auditError.message);
     return { ok: true as const };
   });
 
