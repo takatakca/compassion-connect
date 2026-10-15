@@ -12,6 +12,7 @@ import { uploadCoverImage } from "@/lib/campaigns";
 import { saveDraftCampaign, getDraftCampaignById, publishDraftCampaign } from "@/lib/drafts.functions";
 import { useAuth } from "@/hooks/use-auth";
 import { cad, pct } from "@/lib/format";
+import { validateDraftForReview } from "@/lib/fundraiser-review";
 
 export const Route = createFileRoute("/start")({
   validateSearch: (s: Record<string, unknown>): { draft?: string } =>
@@ -142,14 +143,8 @@ function StartPage() {
     setData((d) => ({ ...d, [k]: v }));
 
   function validateForPublish(): string | null {
-    if (data.title.trim().length < 10) return "Title must be at least 10 characters";
-    if (!data.category) return "Please choose a category";
-    if (!data.goal_amount || data.goal_amount < 100) return "Goal amount must be at least $100";
-    if (!data.city.trim()) return "City is required";
-    if (!data.province) return "Province is required";
-    if (!data.organizer_name.trim()) return "Organizer name is required";
-    if (!emailValid(data.organizer_email)) return "Valid organizer email is required";
-    if (!data.story.trim()) return "Please tell your story";
+    const invalid = validateDraftForReview(data);
+    if (invalid) return invalid;
     if (!data.consent_truthful || !data.consent_permission || !data.consent_verification || !data.consent_terms) {
       return "Please accept all four legal consent checkboxes in the Preview step";
     }
@@ -229,7 +224,13 @@ function StartPage() {
       // Ensure draft exists in DB, then publish
       const saved = await saveDraftCampaign({ data: toDraftPayload() });
       if (!saved.ok) { toast.error(saved.error); return; }
-      const pub = await publishDraftCampaign({ data: { id: saved.id } });
+      const pub = await publishDraftCampaign({ data: {
+        id: saved.id,
+        consent_truthful: data.consent_truthful,
+        consent_permission: data.consent_permission,
+        consent_verification: data.consent_verification,
+        consent_terms: data.consent_terms,
+      } });
       if (!pub.ok) { toast.error(pub.error); return; }
       try { localStorage.removeItem(DRAFT_KEY); } catch { /* noop */ }
       toast.success("Fundraiser submitted for review!");

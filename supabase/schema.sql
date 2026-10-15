@@ -59,6 +59,8 @@ create table if not exists public.campaigns (
   organizer_phone text,
   organizer_relationship text,
   deadline date,
+  legal_consents jsonb,
+  legal_consented_at timestamptz,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
@@ -71,6 +73,8 @@ alter table public.campaigns add column if not exists organizer_email text;
 alter table public.campaigns add column if not exists organizer_phone text;
 alter table public.campaigns add column if not exists organizer_relationship text;
 alter table public.campaigns add column if not exists deadline date;
+alter table public.campaigns add column if not exists legal_consents jsonb;
+alter table public.campaigns add column if not exists legal_consented_at timestamptz;
 
 -- Donations
 create table if not exists public.donations (

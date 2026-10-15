@@ -3,13 +3,15 @@ import { z } from "zod";
 import { supabaseAdmin } from "./supabase-admin.server";
 import { getAuthedUser } from "./auth.server";
 import type { Campaign } from "./types";
+import { isCadCents } from "./payment-state";
+import { validateDraftForReview, FUNDRAISER_CONSENT_VERSION } from "./fundraiser-review";
 
 const DraftInput = z.object({
   id: z.string().uuid().optional(),
   title: z.string().max(200).optional().default(""),
   story: z.string().max(20000).optional().default(""),
   category: z.string().max(80).optional().default(""),
-  goal_amount: z.number().min(0).optional().default(0),
+  goal_amount: z.number().finite().min(0).max(10_000_000).refine(isCadCents, "Use whole cents").optional().default(0),
   city: z.string().max(120).optional().default(""),
   province: z.string().max(4).optional().default("ON"),
   urgency: z.enum(["normal", "urgent", "critical"]).optional().default("normal"),
@@ -61,8 +63,10 @@ export const saveDraftCampaign = createServerFn({ method: "POST" })
       if (existing.status !== "draft") {
         return { ok: false as const, error: "Campaign is no longer a draft" };
       }
-      const { error } = await supabaseAdmin.from("campaigns").update(row).eq("id", data.id);
-      if (error) return { ok: false as const, error: error.message };
+      const { data: updated, error } = await supabaseAdmin.from("campaigns")
+        .update(row).eq("id", data.id).eq("organizer_id", user.id).eq("status", "draft")
+        .select("id").maybeSingle();
+      if (error || !updated) return { ok: false as const, error: "Draft changed before it could be saved" };
       return { ok: true as const, id: data.id };
     }
     const { data: created, error } = await supabaseAdmin.from("campaigns").insert(row).select("id").single();
@@ -89,22 +93,47 @@ export const getDraftCampaignById = createServerFn({ method: "POST" })
     return { row: (row as Campaign) ?? null };
   });
 
+const ConsentInput = z.object({
+  id: z.string().uuid(),
+  consent_truthful: z.boolean().refine(Boolean, "Truthfulness consent required"),
+  consent_permission: z.boolean().refine(Boolean, "Beneficiary permission required"),
+  consent_verification: z.boolean().refine(Boolean, "Verification agreement required"),
+  consent_terms: z.boolean().refine(Boolean, "Terms agreement required"),
+}).strict();
+
 export const publishDraftCampaign = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .inputValidator((input: unknown) => ConsentInput.parse(input))
   .handler(async ({ data }) => {
     const user = await getAuthedUser();
     if (!user) return { ok: false as const, error: "Unauthorized" };
     if (!supabaseAdmin) return { ok: false as const, error: "Not configured" };
-    const { data: existing } = await supabaseAdmin
-      .from("campaigns").select("organizer_id,status,title,category,goal_amount")
+    const { data: existing, error: lookupError } = await supabaseAdmin.from("campaigns")
+      .select("organizer_id,status,title,story,category,goal_amount,city,province,organizer_name,organizer_email")
       .eq("id", data.id).maybeSingle();
-    if (!existing || existing.organizer_id !== user.id) return { ok: false as const, error: "Not found" };
+    if (lookupError || !existing || existing.organizer_id !== user.id)
+      return { ok: false as const, error: "Fundraiser not found" };
     if (existing.status !== "draft") return { ok: false as const, error: "Already submitted" };
-    if (!existing.title || !existing.category || !existing.goal_amount) {
-      return { ok: false as const, error: "Complete required fields before publishing" };
-    }
-    const { error } = await supabaseAdmin.from("campaigns")
-      .update({ status: "pending", updated_at: new Date().toISOString() }).eq("id", data.id);
-    if (error) return { ok: false as const, error: error.message };
-    return { ok: true as const, id: data.id };
+    const validationError = validateDraftForReview(existing);
+    if (validationError) return { ok: false as const, error: validationError };
+    const submittedAt = new Date().toISOString();
+    // Persist all four consent assertions atomically with the status transition.
+    // New database columns are a gated migration and cannot be omitted silently.
+    const { data: submitted, error } = await supabaseAdmin.from("campaigns")
+      .update({
+        status: "pending",
+        legal_consented_at: submittedAt,
+        legal_consents: {
+          consent_truthful: data.consent_truthful,
+          consent_permission: data.consent_permission,
+          consent_verification: data.consent_verification,
+          consent_terms: data.consent_terms,
+          version: FUNDRAISER_CONSENT_VERSION,
+          submitted_by: user.id,
+        },
+        updated_at: submittedAt,
+      })
+      .eq("id", data.id).eq("organizer_id", user.id).eq("status", "draft")
+      .select("id").maybeSingle();
+    if (error || !submitted) return { ok: false as const, error: "Unable to submit fundraiser; verify the database migration and retry" };
+    return { ok: true as const, id: submitted.id as string };
   });
