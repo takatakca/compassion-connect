@@ -1,5 +1,6 @@
 # Work log
 
+- 2026-10-16 | GPT-6 | main | active | Eliminate checkout-session upsert race which can overwrite newer refund state | conditional update/insert, verify financial invariants, update handoff
 - 2026-10-16 | GPT-6 | main | done | Validate signed Stripe Checkout CAD total against charge, reconcile delayed/refunded events, improve moderator consent status/actions | 12 source-level checks passed; CI run 38949654973 failed before runner allocation; leave deploy gated until production verified
 - 2026-10-15 | GPT-6 | main | done | Validate saved draft before submission, persist 4 legal consents atomically, enforce admin approval consent and permit legacy pending owners to renew consent | 10 structural checks pass; GitHub runner jobs fail before starting; migrate only verified REVERS database and run full CI
 - 2026-10-15 | GPT-6 | main | done | Close critical KYC/profile direct PostgREST write loophole, restrict Storage uploads by owned open request and produce safe migration; admin-only risk RPC; identity-email separation | 23 static checks passed; GitHub-hosted runners fail pre-start; apply SQL only on verified REVERS DB
