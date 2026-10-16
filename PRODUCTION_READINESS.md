@@ -103,3 +103,7 @@ Fresh Supabase schema and `supabase/kyc-profile-privilege-hotfix.sql` now deny d
 
 ## Fundraiser consent readiness (2026-10-15)
 Saved fundraiser draft details are validated on the server; four legal assertions, policy version, organizer and timestamp are stored with the status transition. Admin approval fails without matching consent evidence. Existing pending fundraisers can renew consent through a server-authenticated dashboard workflow. New SQL migration: `supabase/fundraiser-consent-migration.sql` (not executed). Ten code wiring/static checks passed; last GitHub Actions run failed before runner execution, so **full CI and production remain unverified**.
+
+
+## Financial reconciliation code cycle — 2026-10-16
+Code revision `39a1f2c03fa0ad1bb8117ac381aa51ea768a6bfb` includes Stripe signed checkout total/CAD reconciliation, current PaymentIntent charge refund review, and partial refund settlement accounting. Admin moderation returns only a recorded-consent flag and disables unsupported actions. 12 source-level assertions passed; GitHub Actions run 38949654973 failed before any job step (runner_id=0) so the new tests/build and actual integrations were **not** verified. Deployment remains skipped, real REVERS database/host unknown, financial and KYC migrations unapplied.

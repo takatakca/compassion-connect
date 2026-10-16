@@ -85,3 +85,9 @@ Le run `38625674805` du SHA `5610a94dcd813d83bd31a0f18ac07656cc4583b0` a échou�
 - La soumission d'un brouillon et la régularisation d'une campagne `pending` doivent être contrôlées contre la base **après migration**. Sans les colonnes, les fonctions serveur renvoient une erreur au lieu d'affirmer avoir enregistré les consentements.
 - Le site doit montrer quatre consentements distincts ; l'approbation administrative vérifie que l'auteur correspond à l'organisateur. Les collectes historiques ne reçoivent jamais d'acceptation fictive.
 - L'activation de la production reste dépendante du bon projet Supabase, des tests Stripe, du rétablissement de GitHub Actions et de la vérification SSH/SHA.
+
+
+## Contrôles financiers et absence de runner (16 octobre 2026)
+La nouvelle version `39a1f2c03fa0ad1bb8117ac381aa51ea768a6bfb` exige que `amount_total` de Stripe corresponde exactement à la somme des métadonnées don+pourboire en cents CAD, et vérifie l'état du PaymentIntent en cas d'événement tardif. Événements à tester en sandbox Stripe : paiement abouti, échec puis réussite, remboursement partiel puis succès tardif, remboursement complet avant Checkout et livraisons répétées.
+
+Le workflow [38949654973](https://github.com/takatakca/compassion-connect/actions/runs/38949654973) s'est terminé en `failure` avant la première étape (`runner_id=0`, zéro étapes) ; son `deploy` fut `skipped`. Il faut examiner l'état des quotas et des runners dans GitHub avant de réexécuter le build; le dépôt n'a **pas** été compilé ni publié à ce SHA. Le verrou `REVERS_ENABLE_AUTO_DEPLOY` reste en place. Ne pas publier sur une infrastructure ni appliquer des SQL à une base non attribuée explicitement à REVERS.

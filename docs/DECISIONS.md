@@ -62,3 +62,10 @@
 - Les consentements `truthful`, `permission`, `verification`, `terms` sont tous explicitement vrais ; version `revers-fundraiser-2026-10`, organisateur et horodatage sont enregistrés atomiquement avec la soumission.
 - Aucune reprise automatique des consentements historiques. Les collectes `pending` existantes utilisent un parcours spécifique de confirmation par leur organisateur.
 - Un administrateur ne peut pas approuver une campagne sans preuve complète ; statut et propriétaire sont vérifiés lors de l'écriture.
+
+
+## Rapprochement des montants et modération (16 octobre 2026)
+- Une notification signée Stripe ne suffit pas à prouver que les champs `metadata` concordent avec les fonds : vérifier devise CAD, montant total de Checkout, règlement du PaymentIntent et état le plus récent du `Charge` avant de marquer le don réussi.
+- Les événements de remboursement peuvent précéder une notification de succès. Un remboursement partiel doit préserver la réalité d'un paiement encaissé tout en empêchant les retraits tant que le solde n'est pas réconcilié.
+- Les modérateurs ne reçoivent pas le JSON des consentements légaux, seulement un indicateur « Recorded » ; absence de consentement interdit le bouton d'approbation et l'API elle-même continue d'imposer le contrôle.
+- Un échec GitHub Actions sans runner et sans étape ne doit jamais être présenté comme un build échoué **ou réussi** ; confirmer l'environnement et la CI avant toute publication.

@@ -116,3 +116,15 @@ Principe : protéger la production et la confidentialité avant toute activation
 - [ ] Vérifier la compilation et tous les tests automatisés **sur le dernier SHA** dès que GitHub Actions fonctionne.
 - [ ] Appliquer la migration de consentement uniquement sur le projet REVERS confirmé et sauvegardé ; tester la soumission, la modération et les campagnes historiques en cours.
 - [ ] Faire vérifier les textes/version des déclarations par la direction juridique/compliance avant le lancement réel.
+
+
+## Cycle 2026-10-16 — intégrité Stripe et modération
+- [x] Comparer la somme don + pourboire aux cents `amount_total` réellement signés par Stripe, devise CAD uniquement.
+- [x] Comparer le PaymentIntent actuellement réglé avec la somme comptabilisée lors de la réconciliation tardive.
+- [x] Empêcher un succès tardif d'effacer le statut d'un remboursement déjà passé ; réconcilier un remboursement partiel sur une donation encore en attente.
+- [x] Ajouter des cas de test purs de correspondance CAD, décimales et devise.
+- [x] Renvoyer uniquement un booléen d'existence de consentement côté modération, masquer l'approbation lorsqu'elle est impossible et retirer les autres actions invalides.
+- [x] Vérifier 12 invariants par inspection du code source GitHub.
+- [ ] Faire passer un runner CI disponible sur le SHA courant ; ne pas considérer les tests ajoutés comme exécutés.
+- [ ] Tester réellement `checkout.session.completed` / `payment_intent.succeeded` / `charge.refunded` arrivés dans des ordres différents sur la base et Stripe de test (incluant des remboursements partiels).
+- [ ] Appliquer les migrations contrôlées uniquement après identification et sauvegarde de la vraie base REVERS ; déployer seulement après tests.

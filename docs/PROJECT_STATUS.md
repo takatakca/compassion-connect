@@ -96,3 +96,11 @@ Lire `docs/TASK_QUEUE.md`, `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, `docs/
 - Anciennes collectes en attente : parcours de reconsentement depuis le tableau de bord ; aucune approbation automatique.
 - Migration `supabase/fundraiser-consent-migration.sql` créée et **non appliquée** à une base réelle.
 - Dix vérifications structurelles du code : réussies. Les builds CI récents échouent **avant démarrage du runner** ; aucune compilation du dernier code confirmée.
+
+
+## 2026-10-16 : corrections webhook et statut de modération
+- **Code SHA** `39a1f2c03fa0ad1bb8117ac381aa51ea768a6bfb`, poussé à `main` sans force-push.
+- Sécurisation de l'imputation Stripe CAD : montant principal + pourboire doivent égaler les cents de la session et du PaymentIntent. Webhook signé obligatoire ; discordance renvoie une erreur à retraiter, sans accepter de données non réconciliées.
+- Succès arrivé après remboursement partiel/total : vérification du dernier `Charge` de Stripe, protection des états `refunded` et comptabilisation de la charge partiellement remboursée comme réussie avec retrait gelé.
+- Administration : drapeau de consentement calculé côté serveur, les déclarations privées sont exclues de la réponse ; approbation proposée uniquement si l'organisateur les a enregistrées.
+- **Vérifications réelles** : 12 contrôles structurels GitHub OK ; [Actions 38949654973](https://github.com/takatakca/compassion-connect/actions/runs/38949654973) `failure` avant provisionnement du runner (`steps=[]`), compilation récente **non prouvée**. Production et base SQL non modifiées.

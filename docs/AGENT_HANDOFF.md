@@ -1,5 +1,28 @@
 # AGENT HANDOFF — REVERS CANADA
 
+## REPRISE DU 16 OCTOBRE 2026 — Stripe et modération
+
+**Dépôt** : `takatakca/compassion-connect` privé ; branche `main`. **Dernier SHA applicatif effectivement poussé** : `39a1f2c03fa0ad1bb8117ac381aa51ea768a6bfb`. Le commit de documentation est plus récent : lire [commits/main](https://github.com/takatakca/compassion-connect/commits/main) pour obtenir le SHA définitif. Aucune PR et aucune issue ouverte au début de cette session ; aucune réécriture du travail antérieur.
+
+**Dernière tâche terminée** : `checkout.session.completed` contrôle désormais la devise `cad` et le nombre exact de cents de Stripe contre les métadonnées montant et pourboire ; le PaymentIntent et le dernier encaissement sont consultés lors d'un succès tardif pour éviter qu'un paiement déjà remboursé soit compté comme nouveau paiement. Une charge partiellement remboursée passe à `succeeded` avec `refund_status=partial` pour bloquer les retraits jusqu'à la réconciliation. Les cas de discordance financière échouent et provoquent un nouvel essai du webhook signé au lieu d'un faux enregistrement. Une nouvelle série de tests purs vérifie les montants CAD. L'écran de modération affiche seulement un drapeau `has_legal_consent` dérivé côté serveur ; il retire les commandes incohérentes et utilise « Recorded » plutôt que « Verified ».
+
+**Fichiers modifiés dans cette session** : `src/lib/payment-state.ts`, `src/routes/api/public/stripe.webhook.ts`, `tests/payment-state.test.ts`, `src/lib/moderation.functions.ts`, `src/routes/admin.campaigns.tsx`, `WORKLOG.md`, `docs/AGENT_HANDOFF.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`, `PRODUCTION_READINESS.md`.
+
+**Vérifications exécutées** : lecture GitHub de `main`, derniers commits, PR, issues, workflow, SQL, fonctions financières et modération. **12 contrôles structurels réussis** sur le SHA `39a1f2c03fa0ad1bb8117ac381aa51ea768a6bfb` : signature Stripe obligatoire, rapprochement du total CAD, validation du PaymentIntent courant, refus d'écraser les remboursements, transitions partiel/complet, test de montants, drapeau privé des consentements et restrictions UI. Il s'agit d'inspections du code source, PAS de tests exécutés dans Bun ni sur Stripe/Supabase réels.
+
+**Dernière exécution GitHub Actions** : [38949654973](https://github.com/takatakca/compassion-connect/actions/runs/38949654973) sur `39a1f2c03fa0ad1bb8117ac381aa51ea768a6bfb`, `completed/failure`, job `build` avec `runner_id=0`, `steps=[]` ; job `deploy` `skipped`. La cause exacte de l'absence de runner n'est pas identifiée. **Aucun build récent réussi n'est disponible**. Dernier ancien build prouvé : [38625412468](https://github.com/takatakca/compassion-connect/actions/runs/38625412468) sur `2fe5f680`, antérieur aux changements actuels.
+
+**État réel du déploiement** : NON publié et NON testé en production. `REVERS_ENABLE_AUTO_DEPLOY` n'est pas activé ; l'instance Supabase REVERS, le domaine, le répertoire Node et les secrets ne sont pas identifiés avec certitude. Aucun script SQL exécuté ; remboursements, virements, consentements et KYC réels non vérifiés. Ne pas activer les paiements live.
+
+**Accès nécessaires (jamais publier les valeurs)** : propriétaire GitHub pour expliquer/fixer les quotas ou restrictions des runners, cible autorisée de l'application Node/DNS et son SSH, identifiant/sauvegarde du seul projet Supabase REVERS, accès Stripe mode test et webhook, expéditeur Resend optionnel. Ne pas remplacer d'autres projets TAKATAK.
+
+**Prochaine action exacte** : résoudre la cause du job sans runner dans la page des annotations Actions et les paramètres `Settings → Billing → Usage` / quotas et autorisations (hypothèses à vérifier, pas cause confirmée) ; revalider **ce SHA** avec `bun install --frozen-lockfile`, `bun run build`, `bun run typecheck`, `bun run test`, tests HTTP dont `/api/health`. Confirmer la cible de production REVERS, sauvegarder Supabase, exécuter l'audit SQL lecture seule, étudier et appliquer les scripts versionnés (KYC, confidentialité, retrais, consentements), tester des paiements/réceptions de remboursements partiels/concurrents en mode test, puis déployer de façon contrôlée et comparer le SHA live. Ne pas considérer 12 assertions comme une preuve d'intégration.
+
+**Réactivation après interruption** : lire `AGENTS.md`, `WORKLOG.md`, ce bloc et GitHub en priorité. Aucun orchestrateur externe de relance durable n'est configuré.
+
+---
+
+
 ## REPRISE PRIORITAIRE — consentement des collectes (15 octobre 2026)
 
 **Dépôt et branche** : `takatakca/compassion-connect`, `main`.
