@@ -3,7 +3,7 @@ import type Stripe from "stripe";
 import { stripe, stripeConfigured, STRIPE_WEBHOOK_SECRET } from "@/lib/stripe.server";
 import { supabaseAdmin, supabaseAdminConfigured } from "@/lib/supabase-admin.server";
 import { sendDonationReceipt } from "@/lib/emails.server";
-import { classifyRefund, canSetPaid, canSetFailed } from "@/lib/payment-state";
+import { classifyRefund, canSetPaid, canSetFailed, checkoutAmountMatches } from "@/lib/payment-state";
 
 const HANDLED_EVENTS = new Set([
   "checkout.session.completed",
@@ -53,10 +53,11 @@ async function handleCheckoutCompleted(s: Stripe.Checkout.Session) {
   const amount = Number(md.amount ?? 0);
   const tip = Number(md.platform_tip ?? 0);
 
-  // Donation insert hardening
-  if (!campaign_id || amount <= 0) {
-    console.warn("[stripe webhook] rejected malformed session metadata", { id: s.id });
-    return;
+  // The signed event is authentic, but the financial ledger must still use
+  // the exact CAD amount Stripe collected, never metadata alone.
+  if (!campaign_id || !checkoutAmountMatches(amount, tip, s.currency, s.amount_total)) {
+    console.error("[stripe webhook] invalid checkout currency or total", { session_id: s.id });
+    throw new Error("Checkout total does not match Stripe's CAD charge");
   }
   const { data: campaign } = await supabaseAdmin
     .from("campaigns").select("id,title,organizer_id").eq("id", campaign_id).maybeSingle();
@@ -79,6 +80,9 @@ async function handleCheckoutCompleted(s: Stripe.Checkout.Session) {
   // Stripe delivery order is not guaranteed; a payment_intent.succeeded can
   // arrive before checkout.session.completed. Reconcile with Stripe itself.
   const intent = piId && stripe ? await stripe.paymentIntents.retrieve(piId, { expand: ["latest_charge"] }) : null;
+  if (intent && (intent.currency.toLowerCase() !== "cad" || intent.amount !== s.amount_total)) {
+    throw new Error("Stripe payment intent does not match the checkout amount");
+  }
   const isPaid = s.payment_status === "paid" || intent?.status === "succeeded";
   const lastCharge = intent?.latest_charge && typeof intent.latest_charge !== "string"
     ? intent.latest_charge : null;
@@ -132,17 +136,32 @@ async function handlePaymentSucceeded(pi: Stripe.PaymentIntent) {
   // No donation yet? Checkout handler will reconcile from Stripe when it arrives.
   if (!donation || !canSetPaid(donation.payment_status, donation.refund_status)) return;
 
-  const fees = await fetchStripeFee(pi.id);
-  const receipt = donation.receipt_number ?? await nextReceiptNumber();
+  // Stripe delivery is unordered: the current charge may already be partially
+  // or fully refunded even though this signed event says "succeeded".
+  if (!stripe) throw new Error("Stripe unavailable for payment reconciliation");
+  const live = await stripe.paymentIntents.retrieve(pi.id, { expand: ["latest_charge"] });
+  if (live.status !== "succeeded" ||
+      !checkoutAmountMatches(Number(donation.amount), Number(donation.platform_tip ?? 0), live.currency, live.amount_received)) {
+    throw new Error("PaymentIntent settlement does not match the recorded CAD donation");
+  }
+  const charge = live.latest_charge && typeof live.latest_charge !== "string"
+    ? live.latest_charge : null;
+  if (!charge) throw new Error("Stripe charge unavailable for refund reconciliation");
+  const refundState = classifyRefund(charge.amount_refunded, charge.amount);
+  const fees = refundState === "full" ? null : await fetchStripeFee(pi.id);
+  const receipt = refundState === "full" ? null : donation.receipt_number ?? await nextReceiptNumber();
   const { data: updated, error } = await supabaseAdmin.from("donations").update({
-    payment_status: "succeeded",
+    payment_status: refundState === "full" ? "refunded" : "succeeded",
+    ...(refundState === "full" ? { refund_status: "processed", refunded_at: new Date().toISOString() } : {}),
+    ...(refundState === "partial" ? { refund_status: "partial" } : {}),
     ...(fees ? { stripe_fee: fees.fee, net_amount: fees.net } : {}),
     ...(receipt ? { receipt_number: receipt } : {}),
-  }).eq("id", donation.id).in("payment_status", ["pending", "failed"]).select("id").maybeSingle();
+  }).eq("id", donation.id).in("payment_status", ["pending", "failed"])
+    .is("refund_status", null).select("id").maybeSingle();
   if (error) throw new Error("Unable to reconcile successful payment");
   // For asynchronous events, Checkout may already have inserted a pending row.
   // Confirm the donor then, too, using the same idempotency key as Checkout.
-  if (updated && donation.donor_email) {
+  if (updated && refundState !== "full" && donation.donor_email) {
     const { data: campaign } = await supabaseAdmin.from("campaigns")
       .select("title").eq("id", donation.campaign_id).maybeSingle();
     await sendDonationReceipt({

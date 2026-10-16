@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canSetPaid, canSetFailed, classifyRefund, isCadCents } from "../src/lib/payment-state";
+import { canSetPaid, canSetFailed, classifyRefund, isCadCents, checkoutAmountMatches } from "../src/lib/payment-state";
 
 test("full and partial Stripe refunds are not conflated", () => {
   assert.equal(classifyRefund(0, 10000), "none");
@@ -32,4 +32,17 @@ test("CAD amounts reject fractional cents", () => {
   assert.equal(isCadCents(-1.999), false);
   assert.equal(isCadCents(Number.NaN), false);
   assert.equal(isCadCents(Infinity), false);
+});
+
+
+test("Stripe CAD totals must match ledger values in exact cents", () => {
+  assert.equal(checkoutAmountMatches(25.99, 2.01, "cad", 2800), true);
+  assert.equal(checkoutAmountMatches(25.99, 2.01, "CAD", 2800), true);
+  assert.equal(checkoutAmountMatches(25.99, 2.01, "usd", 2800), false);
+  assert.equal(checkoutAmountMatches(25.99, 2.01, "cad", 2799), false);
+  assert.equal(checkoutAmountMatches(25.99, 2.01, "cad", null), false);
+  assert.equal(checkoutAmountMatches(25.999, 2.01, "cad", 2801), false);
+  assert.equal(checkoutAmountMatches(25.99, -1, "cad", 2499), false);
+  assert.equal(checkoutAmountMatches(NaN, 2.01, "cad", 2800), false);
+  assert.equal(checkoutAmountMatches(25.99, 2.01, "cad", 28.0), false);
 });
