@@ -1,5 +1,27 @@
 # AGENT HANDOFF — REVERS CANADA
 
+## Relève prioritaire — protection des écritures Stripe concurrentes (16 octobre 2026)
+
+**Répertoire GitHub** : `takatakca/compassion-connect`, branche `main`.
+**Dernier SHA applicatif poussé et vérifié dans GitHub** : `13aaadd4d4cc5ef558c6450c0fa8d778fa433f1c`. Le SHA de commit documentaire suivant est à lire dans [les commits de main](https://github.com/takatakca/compassion-connect/commits/main). Aucun force-push.
+
+**Dernière tâche terminée** : `checkout.session.completed` n'emploie plus `upsert` sur `donations`, ce qui pouvait écraser un `payment_status=refunded` entre la lecture initiale et l'écriture. L'enregistrement existant est mis à jour seulement s'il est encore `pending` ou `failed` et sans statut de remboursement ; une nouvelle session est insérée sous la contrainte d'unicité `stripe_checkout_session_id`. En cas de conflit d'insertion, le webhook renvoie une erreur pour permettre à Stripe de réessayer ; aucun état financier concurrent plus récent n'est écrasé. Ajout de `tests/stripe-webhook-concurrency.test.ts` contrôlant les propriétés essentielles de ce chemin.
+
+**Fichiers modifiés dans cette deuxième partie de session** : `src/routes/api/public/stripe.webhook.ts`, `tests/stripe-webhook-concurrency.test.ts`, `WORKLOG.md`, `docs/AGENT_HANDOFF.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`, `PRODUCTION_READINESS.md`. Les premières améliorations du même jour sur `payment-state.ts`, la validation des montants CAD et l'écran de modération sont conservées.
+
+**Contrôles réellement exécutés** : inspection directement dans GitHub et vérification de 11 invariants statiques sur les traitements Stripe et remboursements — tous vrais. Ce n'est ni l'exécution `bun test` ni un test Stripe/Supabase en conditions réelles. Dernier workflow reçu sur code SHA `13aaadd4d4cc5ef558c6450c0fa8d778fa433f1c` : [38950126897](https://github.com/takatakca/compassion-connect/actions/runs/38950126897), `completed/failure`. Comme les autres workflows du 16 octobre, il n'a pas validé de build; vérifier l'absence de runner/étapes dans le détail du job avant d'affirmer la cause. Le job de déploiement reste ignoré.
+
+**Déploiement / DB** : aucun déploiement vérifié, aucune migration appliquée, aucun paiement ou remboursement live testé. Le projet Supabase propre à REVERS et l'hébergement Node/domaines ne sont toujours pas identifiés avec preuve. Le verrou GitHub `REVERS_ENABLE_AUTO_DEPLOY` doit rester désactivé.
+
+**Interventions/accès restant nécessaires** : examiner et corriger l'impossibilité d'attribuer un runner GitHub Actions (limites/billing/permissions ou incidents ; cause non établie), identifier le projet Supabase REVERS et obtenir sa sauvegarde autorisée, l'hôte et l'URL HTTPS REVERS vérifiés, et des secrets Stripe test/SSH stockés hors du code. Aucun secret ne doit être inscrit ici.
+
+**Prochaine action exacte** : 1) recontrôler le SHA `main`, les commits des autres agents et les workflows ; 2) obtenir un runner fonctionnel et exécuter `bun install --frozen-lockfile`, `bun run build`, `bun run typecheck`, `bun run test` et les GET SSR ; 3) identifier/sauvegarder seulement la base REVERS, exécuter l'audit SQL, puis les migrations vérifiées ; 4) tester en sandbox Stripe des événements `checkout.session.completed`, `payment_intent.succeeded`, `charge.refunded` simultanés et inversés ainsi que le remboursement partiel, s'assurer qu'aucune double insertion/écrasement n'est possible ; 5) publier sur la cible contrôlée et comparer son `/api/health` au SHA attendu. Maintenir les versements réels désactivés jusqu'à réconciliation bancaire.
+
+**Relance** : lire `AGENTS.md`, `WORKLOG.md` et cette section. Aucun orchestrateur externe autorisé de réactivation automatique n'a été installé.
+
+---
+
+
 ## REPRISE DU 16 OCTOBRE 2026 — Stripe et modération
 
 **Dépôt** : `takatakca/compassion-connect` privé ; branche `main`. **Dernier SHA applicatif effectivement poussé** : `39a1f2c03fa0ad1bb8117ac381aa51ea768a6bfb`. Le commit de documentation est plus récent : lire [commits/main](https://github.com/takatakca/compassion-connect/commits/main) pour obtenir le SHA définitif. Aucune PR et aucune issue ouverte au début de cette session ; aucune réécriture du travail antérieur.

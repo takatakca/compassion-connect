@@ -69,3 +69,9 @@
 - Les événements de remboursement peuvent précéder une notification de succès. Un remboursement partiel doit préserver la réalité d'un paiement encaissé tout en empêchant les retraits tant que le solde n'est pas réconcilié.
 - Les modérateurs ne reçoivent pas le JSON des consentements légaux, seulement un indicateur « Recorded » ; absence de consentement interdit le bouton d'approbation et l'API elle-même continue d'imposer le contrôle.
 - Un échec GitHub Actions sans runner et sans étape ne doit jamais être présenté comme un build échoué **ou réussi** ; confirmer l'environnement et la CI avant toute publication.
+
+
+## Protection des dons contre la concurrence (16 octobre 2026)
+- Interdire les `upsert` inconditionnels qui peuvent transformer un remboursement intervenu simultanément en don à nouveau réussi.
+- Mise à jour de don seulement sous une condition SQL sur statut encore payable et absence de remboursement; insertion nouvelle sous contrainte unique de session.
+- Accepter le retry par Stripe sur course perdue plutôt que confirmer prématurément une écriture financière. L'absence de tests d'intégration et de base vérifiée interdit toute déclaration de sécurité financière à 100 %.

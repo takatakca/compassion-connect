@@ -104,3 +104,10 @@ Lire `docs/TASK_QUEUE.md`, `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, `docs/
 - Succès arrivé après remboursement partiel/total : vérification du dernier `Charge` de Stripe, protection des états `refunded` et comptabilisation de la charge partiellement remboursée comme réussie avec retrait gelé.
 - Administration : drapeau de consentement calculé côté serveur, les déclarations privées sont exclues de la réponse ; approbation proposée uniquement si l'organisateur les a enregistrées.
 - **Vérifications réelles** : 12 contrôles structurels GitHub OK ; [Actions 38949654973](https://github.com/takatakca/compassion-connect/actions/runs/38949654973) `failure` avant provisionnement du runner (`steps=[]`), compilation récente **non prouvée**. Production et base SQL non modifiées.
+
+
+## Correction complémentaire de concurrence Stripe — 2026-10-16
+- SHA applicatif `13aaadd4d4cc5ef558c6450c0fa8d778fa433f1c`.
+- Lors de `checkout.session.completed`, la mutation de dons ne repose plus sur un `upsert` qui pourrait écraser un remboursement traité par un autre webhook. Les mises à jour sont filtrées par statut encore payable et `refund_status IS NULL`; les nouvelles lignes sont insérées sous contrainte UNIQUE de session.
+- Si le même événement est livré en concurrence et que l'insertion perd la course, Stripe doit réessayer; l'état financier gagnant demeure intact.
+- `tests/stripe-webhook-concurrency.test.ts` ajouté ; **11 contrôles source/invariants statiques vérifiés**, mais GitHub Actions [38950126897](https://github.com/takatakca/compassion-connect/actions/runs/38950126897) `failure` sans compilation prouvée. Aucun changement de base ou production.

@@ -128,3 +128,12 @@ Principe : protéger la production et la confidentialité avant toute activation
 - [ ] Faire passer un runner CI disponible sur le SHA courant ; ne pas considérer les tests ajoutés comme exécutés.
 - [ ] Tester réellement `checkout.session.completed` / `payment_intent.succeeded` / `charge.refunded` arrivés dans des ordres différents sur la base et Stripe de test (incluant des remboursements partiels).
 - [ ] Appliquer les migrations contrôlées uniquement après identification et sauvegarde de la vraie base REVERS ; déployer seulement après tests.
+
+
+## 2026-10-16 — course webhook versus remboursement
+- [x] Éliminer l'UPSERT de don existant lors de Checkout, imposer une écriture conditionnelle sur statuts `pending/failed` et `refund_status IS NULL`.
+- [x] Conserver la contrainte d'unicité de session à l'insertion et faire réessayer l'événement en cas de conflit.
+- [x] Ajouter `tests/stripe-webhook-concurrency.test.ts` couvrant structurellement ces invariants ainsi que la validation CAD et les états partiel/complet.
+- [x] Vérifier 11 invariants directement sur les fichiers GitHub.
+- [ ] Faire réellement exécuter `bun run test`, TypeScript, Nitro SSR et les vérifications HTTP dès que la CI dispose de runners.
+- [ ] Ajouter/exécuter des tests d'intégration de deux webhooks simultanés sur la **vraie base REVERS de test** et une simulation Stripe sécurisée; observer doublons, numéros de reçus, refus de surcharge et livraison des confirmations.

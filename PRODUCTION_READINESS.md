@@ -107,3 +107,7 @@ Saved fundraiser draft details are validated on the server; four legal assertion
 
 ## Financial reconciliation code cycle — 2026-10-16
 Code revision `39a1f2c03fa0ad1bb8117ac381aa51ea768a6bfb` includes Stripe signed checkout total/CAD reconciliation, current PaymentIntent charge refund review, and partial refund settlement accounting. Admin moderation returns only a recorded-consent flag and disables unsupported actions. 12 source-level assertions passed; GitHub Actions run 38949654973 failed before any job step (runner_id=0) so the new tests/build and actual integrations were **not** verified. Deployment remains skipped, real REVERS database/host unknown, financial and KYC migrations unapplied.
+
+
+## Stripe webhook write race remediation — 2026-10-16
+Code SHA `13aaadd4d4cc5ef558c6450c0fa8d778fa433f1c` replaces Checkout's unconditional donation upsert with conditional updates and unique-session inserts, protecting refunded records from concurrent late deliveries. New source-level regression test `tests/stripe-webhook-concurrency.test.ts` was added. Eleven GitHub source invariants passed. Actions 38950126897 returned failure and did not prove a build/test pass. No financial integrations, database migrations or live deploy were performed.
