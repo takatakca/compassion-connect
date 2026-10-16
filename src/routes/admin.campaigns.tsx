@@ -79,7 +79,7 @@ function AdminCampaigns() {
                 <td className="p-3">{c.title}</td>
                 <td className="p-3 capitalize">{c.status}</td>
                 <td className="p-3">{c.status === "pending"
-                  ? c.has_legal_consent ? "Verified" : "Awaiting organizer"
+                  ? c.has_legal_consent ? "Recorded" : "Awaiting organizer"
                   : "—"}</td>
                 <td className="p-3">{cad(c.raised_amount)}</td>
                 <td className="p-3">{pct(c.raised_amount, c.goal_amount)}%</td>
