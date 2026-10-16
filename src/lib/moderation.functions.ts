@@ -6,16 +6,31 @@ import { PUBLIC_CAMPAIGN_COLUMNS } from "./public-campaign";
 import { hasRecordedFundraiserConsent } from "./fundraiser-review";
 import type { Campaign } from "./types";
 
+export type ModerationCampaign = Campaign & { has_legal_consent: boolean };
+
 export const listModerationCampaigns = createServerFn({ method: "POST" })
   .handler(async () => {
     const guard = await requireAdmin();
-    if (!guard.ok) return { rows: [] as Campaign[], error: guard.error };
-    if (!supabaseAdmin) return { rows: [] as Campaign[], error: "Database unavailable" };
+    if (!guard.ok) return { rows: [] as ModerationCampaign[], error: guard.error };
+    if (!supabaseAdmin) return { rows: [] as ModerationCampaign[], error: "Database unavailable" };
+    // Private legal declarations remain server-side; expose only whether
+    // approval is currently possible to the moderator UI.
     const { data, error } = await supabaseAdmin.from("campaigns")
-      .select(PUBLIC_CAMPAIGN_COLUMNS)
+      .select(`${PUBLIC_CAMPAIGN_COLUMNS},legal_consents,legal_consented_at`)
       .order("created_at", { ascending: false }).limit(500);
-    if (error) return { rows: [] as Campaign[], error: "Unable to load campaigns" };
-    return { rows: (data ?? []) as unknown as Campaign[] };
+    if (error) return { rows: [] as ModerationCampaign[], error: "Unable to load campaigns" };
+    const rows: ModerationCampaign[] = (data ?? []).map((record) => {
+      const { legal_consents, legal_consented_at, ...publicFields } = record;
+      return {
+        ...publicFields,
+        has_legal_consent: hasRecordedFundraiserConsent({
+          organizer_id: record.organizer_id,
+          legal_consents,
+          legal_consented_at,
+        }),
+      } as unknown as ModerationCampaign;
+    });
+    return { rows };
   });
 
 const ModerationInput = z.object({

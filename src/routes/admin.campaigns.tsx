@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { listModerationCampaigns, moderateCampaign } from "@/lib/moderation.functions";
-import type { Campaign, CampaignStatus } from "@/lib/types";
+import type { CampaignStatus } from "@/lib/types";
+import type { ModerationCampaign } from "@/lib/moderation.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/campaigns")({
@@ -16,7 +17,7 @@ const STATUSES: (CampaignStatus | "all")[] = ["all", "pending", "active", "suspe
 function AdminCampaigns() {
   const list = useServerFn(listModerationCampaigns);
   const moderate = useServerFn(moderateCampaign);
-  const [items, setItems] = useState<Campaign[]>([]);
+  const [items, setItems] = useState<ModerationCampaign[]>([]);
   const [filter, setFilter] = useState<CampaignStatus | "all">("all");
   const [loading, setLoading] = useState(true);
 
@@ -28,7 +29,7 @@ function AdminCampaigns() {
         toast.error(result.error);
         setItems([]);
       } else {
-        setItems(result.rows as Campaign[]);
+        setItems(result.rows as ModerationCampaign[]);
       }
     } catch {
       setItems([]);
@@ -68,22 +69,27 @@ function AdminCampaigns() {
       <div className="mt-6 overflow-x-auto rounded-xl border">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left"><tr>
-            <th className="p-3">Title</th><th className="p-3">Status</th><th className="p-3">Raised</th><th className="p-3">%</th><th className="p-3">Featured</th><th className="p-3">Actions</th>
+            <th className="p-3">Title</th><th className="p-3">Status</th><th className="p-3">Consent</th><th className="p-3">Raised</th><th className="p-3">%</th><th className="p-3">Featured</th><th className="p-3">Actions</th>
           </tr></thead>
           <tbody>
-            {loading && <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">Loading…</td></tr>}
+            {loading && <tr><td colSpan={7} className="p-6 text-center text-muted-foreground">Loading…</td></tr>}
             {!loading && filtered.length === 0 && <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">None.</td></tr>}
             {filtered.map((c) => (
               <tr key={c.id} className="border-t">
                 <td className="p-3">{c.title}</td>
                 <td className="p-3 capitalize">{c.status}</td>
+                <td className="p-3">{c.status === "pending"
+                  ? c.has_legal_consent ? "Verified" : "Awaiting organizer"
+                  : "—"}</td>
                 <td className="p-3">{cad(c.raised_amount)}</td>
                 <td className="p-3">{pct(c.raised_amount, c.goal_amount)}%</td>
                 <td className="p-3">{c.featured ? "Yes" : "No"}</td>
                 <td className="space-x-1 p-3">
-                  {c.status === "pending" && <Button size="sm" variant="outline" onClick={() => patch(c.id, { status: "active" })}>Approve</Button>}
-                  {c.status !== "suspended" && <Button size="sm" variant="outline" onClick={() => patch(c.id, { status: "suspended" })}>Suspend</Button>}
-                  <Button size="sm" variant="ghost" onClick={() => patch(c.id, { featured: !c.featured })}>{c.featured ? "Unfeature" : "Feature"}</Button>
+                  {c.status === "pending" && (c.has_legal_consent
+                    ? <Button size="sm" variant="outline" onClick={() => patch(c.id, { status: "active" })}>Approve</Button>
+                    : <span className="text-xs text-muted-foreground">Organizer consent required</span>)}
+                  {!["suspended", "completed"].includes(c.status) && <Button size="sm" variant="outline" onClick={() => patch(c.id, { status: "suspended" })}>Suspend</Button>}
+                  {c.status === "active" && <Button size="sm" variant="ghost" onClick={() => patch(c.id, { featured: !c.featured })}>{c.featured ? "Unfeature" : "Feature"}</Button>}
                 </td>
               </tr>
             ))}
