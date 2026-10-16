@@ -216,7 +216,10 @@ async function handleRefund(charge: Stripe.Charge) {
   const fullyRefunded = state === "full";
   const change = fullyRefunded
     ? { payment_status: "refunded", refund_status: "processed", refunded_at: new Date().toISOString() }
-    : { refund_status: "partial" };
+    // A charge can be partly refunded before payment_intent.succeeded is
+    // delivered. A refunded charge is proof the original payment settled:
+    // do not strand the donation in "pending" and omit it from accounting.
+    : { payment_status: "succeeded", refund_status: "partial" };
   let update = supabaseAdmin.from("donations").update(change)
     .eq("stripe_payment_intent_id", piId);
   if (!fullyRefunded) update = update.neq("payment_status", "refunded");
