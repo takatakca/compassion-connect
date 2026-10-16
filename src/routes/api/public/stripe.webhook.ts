@@ -92,7 +92,7 @@ async function handleCheckoutCompleted(s: Stripe.Checkout.Session) {
   const fees = isPaid ? await fetchStripeFee(piId) : null;
   const receipt = isPaid && refundState !== "full" ? await nextReceiptNumber() : null;
 
-  const { data: inserted, error } = await supabaseAdmin.from("donations").upsert({
+  const donationRecord = {
     campaign_id,
     donor_name: md.donor_name ?? "Anonymous",
     donor_email: md.donor_email ?? s.customer_email ?? null,
@@ -109,11 +109,24 @@ async function handleCheckoutCompleted(s: Stripe.Checkout.Session) {
     stripe_fee: fees?.fee ?? 0,
     net_amount: fees ? fees.net : isPaid ? amount + tip : 0,
     receipt_number: receipt,
-  }, { onConflict: "stripe_checkout_session_id" }).select("id,donor_email,donor_name,receipt_number,amount,platform_tip").maybeSingle();
+  };
 
-  if (error) {
-    throw new Error(`Donation upsert failed: ${error.message}`);
-  }
+  // Never UPSERT a previously observed donation: a concurrent charge.refunded
+  // may have already changed its state between our SELECT and this write.
+  // A conditional UPDATE preserves that refund; an INSERT relies on the unique
+  // session constraint. If it loses a race, Stripe retries the signed event.
+  const columns = "id,donor_email,donor_name,receipt_number,amount,platform_tip";
+  const result = existing
+    ? await supabaseAdmin.from("donations").update(donationRecord)
+        .eq("id", existing.id).in("payment_status", ["pending", "failed"])
+        .is("refund_status", null).select(columns).maybeSingle()
+    : await supabaseAdmin.from("donations").insert(donationRecord)
+        .select(columns).maybeSingle();
+  if (result.error) throw new Error("Unable to reconcile checkout donation; retry the signed event");
+  const inserted = result.data;
+  // Another handler settled or refunded this donation first. This event is
+  // safely consumed without changing that more recent state.
+  if (!inserted) return;
   if (isPaid && refundState !== "full" && inserted?.donor_email) {
     await sendDonationReceipt({
       to: inserted.donor_email,
