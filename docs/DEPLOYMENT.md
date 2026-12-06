@@ -1,5 +1,7 @@
 # REVERS CANADA — déploiement vérifiable
 
+> **2026-12-05 (Taktak) : la cible est désormais Coolify + PostgreSQL auto-hébergé, voir `docs/COOLIFY.md`.** La voie SSH/cPanel ci-dessous reste désactivée et n'est plus la cible.
+
 Source : `main` de `takatakca/compassion-connect`. Version de déploiement : Node.js SSR via TanStack Start + Nitro, `vite.config.ts`.
 
 ## CI/CD effectivement présent
@@ -14,7 +16,7 @@ Repository Secrets : `REVERS_PRODUCTION_HOST`, `REVERS_PRODUCTION_USER`, `REVERS
 ## Config sur le serveur cible (ne pas mettre ces secrets dans le code)
 - Node 20+ recommandé 22, startup `.output/server/index.mjs`, `PORT` fourni par l'hébergeur.
 - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `TURNSTILE_SECRET_KEY`, `APP_URL`, `NODE_ENV=production`.
-- Courriels de confirmation facultatifs : `RESEND_API_KEY` et `RESEND_FROM_EMAIL` vérifié.
+- Courriels de confirmation : SMTP existant (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM_EMAIL`). Resend retiré le 2026-12-05 (règle de la flotte).
 - Build frontend : les valeurs `VITE_*` sont injectées dans GitHub **pendant** le build. Ne jamais utiliser un secret comme variable `VITE_`.
 
 ## Avant première mise en ligne

@@ -1,5 +1,16 @@
 # File de tâches — REVERS CANADA
 
+## 2026-12-05 — Taktak : cible Coolify, SMTP, LIVE seulement
+- [x] Identifier la cause du refus des runners GitHub : facturation/limite de dépenses du compte (achat → Matt).
+- [x] Exécuter réellement la suite de tests : 33/33 (`bun test tests`).
+- [x] Remplacer Resend par le SMTP existant, avec tests.
+- [x] Refuser clé Stripe test et événements test en production.
+- [x] Dockerfile + guide `docs/COOLIFY.md`.
+- [ ] Fusion de la PR (feu vert de Matt).
+- [ ] Application Coolify + PostgreSQL auto-hébergé REVERS (`docs/BLOCAGES.md` B-02), migrations (B-03).
+- [ ] Preuve LIVE (B-04) : don réel faible montant approuvé par Matt, remboursement, courriel SMTP reçu.
+- [ ] Retirer le job `deploy` SSH du workflow une fois Coolify en service.
+
 Principe : protéger la production et la confidentialité avant toute activation de paiements réels. Statut basé sur des preuves, jamais sur des suppositions.
 
 ## P0 — à faire avant encaissement réel
