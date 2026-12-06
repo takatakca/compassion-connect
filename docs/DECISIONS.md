@@ -10,6 +10,10 @@
 | 2026-10-14 | Ne pas traiter des démos, reçus fiscaux ou paiements comme réels sans vérification. | Préserver la confiance des donateurs. |
 | 2026-10-14 | REVERS reste une application séparée; l'identité TAKATAK et les événements métadonnées sont intégrés par interfaces explicites. | Cloisonner les dossiers d'aide aux pères et respecter les entitlements. |
 | 2026-10-14 | Un orchestrateur externe est requis pour relancer un agent interrompu. | Ni ce prompt ni GitHub Actions ne démarrent seuls une session IA durable. |
+| 2026-12-05 | Cible d'hébergement : Coolify (Dockerfile) + PostgreSQL auto-hébergé ; plus MochaHost/cPanel. | Règle de la flotte TAKATAK (Matt) ; MongoDB et WordPress interdits. |
+| 2026-12-05 | Courriel par SMTP existant, client sans dépendance ; Resend retiré. | Règle de la flotte : « Resend REFUSÉ ». |
+| 2026-12-05 | LIVE seulement : en production, clé Stripe test refusée et événements `livemode=false` ignorés. | Règle de la flotte ; un paiement test ne doit jamais devenir un don. |
+| 2026-12-05 | Ne pas régler la facturation GitHub Actions sans oui de Matt ; le build Docker Coolify sert de CI. | Tout achat exige un oui explicite par item. |
 
 ## Décisions ouvertes
 - Domaine final et identité visuelle publique entre REVEPERE et REVERS CANADA (ne pas changer les redirections Stripe sans vérification).

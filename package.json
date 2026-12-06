@@ -13,7 +13,8 @@
     "verify": "tsc --noEmit && vite build",
     "format": "prettier --write .",
     "start": "node .output/server/index.mjs",
-    "test": "bun test tests"
+    "test": "bun test tests",
+    "test:node-smtp": "bun build tests/smtp-transport.test.ts --target=node --outfile .tmp-tests/smtp-transport.node.mjs && node --test .tmp-tests/smtp-transport.node.mjs"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "^1.25.5",

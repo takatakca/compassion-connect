@@ -41,7 +41,7 @@ The deploy job only writes `$APP_ROOT/.output/` using rsync, touches `$APP_ROOT/
 
 ## Transactional donation emails
 
-The previous placeholder logger has been replaced by an optional server-side Resend integration. To enable donor payment confirmations, configure **server-only** `RESEND_API_KEY` and `RESEND_FROM_EMAIL` (a verified sending address) in the deployed Node application. Never publish them with a `VITE_` prefix. Responses include a stable `Idempotency-Key` per donation to avoid duplicate emails on retried Stripe events. The payment webhook can succeed without email delivery configured; email delivery errors are logged without donor PII and should be monitored separately. These are **payment confirmations**, not charitable tax receipts.
+Donor payment confirmations are sent through the existing **SMTP** service (`src/lib/smtp.server.ts`, no third-party dependency; Resend removed on 2026-12-05 per fleet rule). Configure server-only `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM_EMAIL`. TLS is mandatory (implicit on 465, STARTTLS otherwise; delivery is refused without it). A stable `Message-ID` per donation is reused on webhook retries. The payment webhook succeeds without email; delivery errors are logged without donor PII. These are **payment confirmations**, not charitable tax receipts.
 
 The donations schema still exposes organizer contact columns via its legacy public campaign read policy. Restrict direct PostgREST access to those columns and migrate public campaign discovery to an explicit safe server-side projection before collecting real personal data. Verify this against the live database and its application clients before applying further privilege changes.
 

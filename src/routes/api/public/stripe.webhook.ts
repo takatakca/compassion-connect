@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { stripe, stripeConfigured, STRIPE_WEBHOOK_SECRET } from "@/lib/stripe.server";
 import { supabaseAdmin, supabaseAdminConfigured } from "@/lib/supabase-admin.server";
 import { sendDonationReceipt } from "@/lib/emails.server";
+import { acceptEventLivemode } from "@/lib/stripe-mode";
 import { classifyRefund, canSetPaid, canSetFailed, checkoutAmountMatches } from "@/lib/payment-state";
 
 const HANDLED_EVENTS = new Set([
@@ -271,6 +272,12 @@ export const Route = createFileRoute("/api/public/stripe/webhook")({
         }
 
         console.log("[stripe webhook] event:", event.type, event.id);
+
+        // LIVE only: never record a test-mode event as a real donation in production.
+        if (!acceptEventLivemode(event.livemode, process.env.NODE_ENV)) {
+          await logEvent(`ignored:testmode:${event.type}`, event.id, null, { reason: "livemode=false" });
+          return new Response("ok (ignored test-mode event)");
+        }
 
         // Whitelist
         if (!HANDLED_EVENTS.has(event.type)) {

@@ -44,6 +44,8 @@ jobs:
         run: bun run typecheck
       - name: Payment-state regression tests
         run: bun run test
+      - name: SMTP TLS transport tests under Node (production runtime)
+        run: bun run test:node-smtp
       - name: Validate SSR entrypoint
         run: test -f .output/server/index.mjs
       - name: Smoke-test Node SSR and public routes

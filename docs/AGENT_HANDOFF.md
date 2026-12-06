@@ -1,5 +1,22 @@
 # AGENT HANDOFF — REVERS CANADA
 
+## Relève prioritaire — Taktak, 2026-12-05 22:55 (America/Toronto)
+
+**AVANT** — `main` = `ba7512b` (2026-10-16). Aucune PR ouverte ; issue #1 fermée (validation humaine Stripe) ; branche `copilot/fix-code-and-errors` = 0 commit d'avance, 73 de retard (morte, laissée intacte). Aucun document Drive propre au projet trouvé ; règles de la flotte relues (`REGLES-ET-ETAT-FLOTTE-TAKTAK.md`, Drive, 2026-12-05).
+
+**PENDANT** — branche `taktak/coolify-smtp-live` :
+- Cause du blocage CI **identifiée** : annotation GitHub « recent account payments have failed or your spending limit needs to be increased » (run 38950308020). Achat → Matt. `docs/BLOCAGES.md` B-01.
+- Première exécution réelle des tests depuis octobre : `bun test tests` **22/22** sur `ba7512b`, puis **33/33** avec les ajouts.
+- Resend remplacé par SMTP (`src/lib/smtp.server.ts`, TLS obligatoire, anti-injection, Message-ID stable) + 7 tests sur faux serveur SMTP.
+- LIVE seulement : `src/lib/stripe-mode.ts` ; production refuse une clé test et ignore `livemode=false` au webhook, après signature et avant toute écriture. 4 tests.
+- `Dockerfile` + `.dockerignore` + `docs/COOLIFY.md` (build = install verrouillé + build + tests ; health check `/api/health`). `.env.example` réécrit (LIVE, SMTP, PostgreSQL Coolify).
+
+**APRÈS** — rien déployé, aucune migration, aucun paiement, aucun envoi externe, aucun achat. `typecheck`/`build` non exécutés ici (pas de réseau pour installer) : ils tournent dans le build Docker Coolify.
+
+**Prochaine action** : revue et fusion de la PR par Matt → créer l'application Coolify (B-02) et la base PostgreSQL REVERS → migrations (B-03) → preuve LIVE avec un don approuvé par Matt (B-04).
+
+---
+
 ## Relève prioritaire — protection des écritures Stripe concurrentes (16 octobre 2026)
 
 **Répertoire GitHub** : `takatakca/compassion-connect`, branche `main`.
