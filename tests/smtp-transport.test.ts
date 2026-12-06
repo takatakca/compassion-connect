@@ -126,21 +126,24 @@ try { pki = selfSigned(); } catch { pki = null; }
 const isBun = typeof (globalThis as { Bun?: unknown }).Bun !== "undefined";
 const tlsSkip = !pki ? "openssl unavailable" : isBun ? "covered under Node by test:node-smtp" : false;
 
-test("STARTTLS upgrade, then AUTH and delivery over TLS", { skip: tlsSkip }, async () => {
-  const srv = await server({ starttls: pki!, split: true });
-  try {
-    await sendSmtp({ host: "localhost", port: srv.port, secure: false, user: "u", pass: "p", ca: pki!.cert }, msg);
-    const iTls = srv.log.indexOf("STARTTLS");
-    const iAuth = srv.log.findIndex((l) => l.startsWith("AUTH"));
-    assert.ok(iTls >= 0 && iAuth > iTls, "credentials only after the TLS upgrade");
-    assert.ok(srv.log.includes("RCPT TO:<d@example.com>"));
-  } finally { srv.close(); }
-});
+// Bun 1.3.2 ignores the node:test `skip` option, so the TLS tests are not registered there.
+if (!tlsSkip) {
+  test("STARTTLS upgrade, then AUTH and delivery over TLS", async () => {
+    const srv = await server({ starttls: pki!, split: true });
+    try {
+      await sendSmtp({ host: "localhost", port: srv.port, secure: false, user: "u", pass: "p", ca: pki!.cert }, msg);
+      const iTls = srv.log.indexOf("STARTTLS");
+      const iAuth = srv.log.findIndex((l) => l.startsWith("AUTH"));
+      assert.ok(iTls >= 0 && iAuth > iTls, "credentials only after the TLS upgrade");
+      assert.ok(srv.log.includes("RCPT TO:<d@example.com>"));
+    } finally { srv.close(); }
+  });
 
-test("STARTTLS refuses an untrusted certificate (verification stays on)", { skip: tlsSkip }, async () => {
-  const srv = await server({ starttls: pki! });
-  try {
-    await assert.rejects(sendSmtp({ host: "localhost", port: srv.port, secure: false, user: "u", pass: "p", timeoutMs: 3000 }, msg));
-    assert.ok(!srv.log.some((l) => l.startsWith("AUTH")), "no credentials to an unverified server");
-  } finally { srv.close(); }
-});
+  test("STARTTLS refuses an untrusted certificate (verification stays on)", async () => {
+    const srv = await server({ starttls: pki! });
+    try {
+      await assert.rejects(sendSmtp({ host: "localhost", port: srv.port, secure: false, user: "u", pass: "p", timeoutMs: 3000 }, msg));
+      assert.ok(!srv.log.some((l) => l.startsWith("AUTH")), "no credentials to an unverified server");
+    } finally { srv.close(); }
+  });
+}
