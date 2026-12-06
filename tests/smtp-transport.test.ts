@@ -120,7 +120,13 @@ function selfSigned() {
 let pki: { key: string; cert: string } | null = null;
 try { pki = selfSigned(); } catch { pki = null; }
 
-test("STARTTLS upgrade, then AUTH and delivery over TLS", { skip: !pki && "openssl unavailable" }, async () => {
+// TLS-on-existing-socket is the production path under Node 22 (Docker runtime).
+// Bun's node:tls shim stalls on it (Bun 1.3.2 in CI), so these two run under Node:
+// `bun run test:node-smtp` bundles this file for Node and runs it with `node --test`.
+const isBun = typeof (globalThis as { Bun?: unknown }).Bun !== "undefined";
+const tlsSkip = !pki ? "openssl unavailable" : isBun ? "covered under Node by test:node-smtp" : false;
+
+test("STARTTLS upgrade, then AUTH and delivery over TLS", { skip: tlsSkip }, async () => {
   const srv = await server({ starttls: pki!, split: true });
   try {
     await sendSmtp({ host: "localhost", port: srv.port, secure: false, user: "u", pass: "p", ca: pki!.cert }, msg);
@@ -131,7 +137,7 @@ test("STARTTLS upgrade, then AUTH and delivery over TLS", { skip: !pki && "opens
   } finally { srv.close(); }
 });
 
-test("STARTTLS refuses an untrusted certificate (verification stays on)", { skip: !pki && "openssl unavailable" }, async () => {
+test("STARTTLS refuses an untrusted certificate (verification stays on)", { skip: tlsSkip }, async () => {
   const srv = await server({ starttls: pki! });
   try {
     await assert.rejects(sendSmtp({ host: "localhost", port: srv.port, secure: false, user: "u", pass: "p", timeoutMs: 3000 }, msg));
