@@ -8,7 +8,7 @@ async function notify(user_id: string, type: string, title: string, message: str
 }
 export const _internal = { notify };
 
-// Email/SMS placeholders — wire to Resend/Postmark/Twilio later.
+// Email/SMS placeholders — email via SMTP (src/lib/smtp.server.ts), SMS via Twilio. No Resend.
 export async function notifyOrganizerDonationReceived(userId: string, amount: number, campaignTitle: string) {
   await notify(userId, "donation.received", "New donation received", `$${amount.toFixed(2)} for ${campaignTitle}`, "/dashboard/donations");
 }
