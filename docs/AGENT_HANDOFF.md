@@ -1,6 +1,18 @@
 # AGENT HANDOFF — REVERS CANADA
 
-## Relève prioritaire — Taktak, 2026-12-05 22:55 (America/Toronto)
+## Relève prioritaire — Taktak, 2026-12-06 13:45 (America/Toronto)
+
+**Fait et vérifié** : PR #2 sortie du brouillon. Revue indépendante : REQUEST_CHANGES sur `fd7771d`, deux défauts SMTP (délai qui ne couvrait pas la connexion/TLS ; ligne de réponse incomplète acceptée), corrigés → APPROVE sur `3cb60d6`. Tests TLS déplacés sous Node (runtime de prod) car Bun 1.3.2 bloque. CI verte sur `5ec71a9` (run 47684522867 : build, typecheck, 36 tests Bun, 5 tests TLS Node, smoke SSR + `/api/health`). **Fusionnée** : `main` = `690aecf`, CI main verte (run 47684676322). GitHub Actions remarche (B-01 levé).
+
+**En direct** : `reverscanada.ca` sert le site RêvPÈRE (autre application), `/api/health` 404 → compassion-connect n'est publié nulle part. Aucun déploiement, aucune migration, aucun paiement fait.
+
+**Bloqué** (`docs/BLOCAGES.md`) : B-07 domaine (Matt), B-08 accès Coolify (navigateur non connecté), puis B-02/B-03/B-04.
+
+**Prochaine action** : avec accès Coolify et le domaine choisi → créer l'application (Dockerfile, `docs/COOLIFY.md`) + PostgreSQL REVERS, migrations, `/api/health` = `690aecf` en direct, puis don LIVE approuvé par Matt.
+
+---
+
+## Relève précédente — Taktak, 2026-12-05 22:55 (America/Toronto)
 
 **AVANT** — `main` = `ba7512b` (2026-10-16). Aucune PR ouverte ; issue #1 fermée (validation humaine Stripe) ; branche `copilot/fix-code-and-errors` = 0 commit d'avance, 73 de retard (morte, laissée intacte). Aucun document Drive propre au projet trouvé ; règles de la flotte relues (`REGLES-ET-ETAT-FLOTTE-TAKTAK.md`, Drive, 2026-12-05).
 

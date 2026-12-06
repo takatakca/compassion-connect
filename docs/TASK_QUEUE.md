@@ -6,7 +6,7 @@
 - [x] Remplacer Resend par le SMTP existant, avec tests.
 - [x] Refuser clé Stripe test et événements test en production.
 - [x] Dockerfile + guide `docs/COOLIFY.md`.
-- [ ] Fusion de la PR (feu vert de Matt).
+- [x] Revue indépendante (APPROVE après correctifs) et fusion de la PR #2 sur CI verte — `690aecf`.
 - [ ] Application Coolify + PostgreSQL auto-hébergé REVERS (`docs/BLOCAGES.md` B-02), migrations (B-03).
 - [ ] Preuve LIVE (B-04) : don réel faible montant approuvé par Matt, remboursement, courriel SMTP reçu.
 - [ ] Retirer le job `deploy` SSH du workflow une fois Coolify en service.
