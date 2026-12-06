@@ -14,6 +14,8 @@ export interface SmtpConfig {
   pass?: string;
   /** Only for local tests against a plaintext fake server. Never set in production. */
   allowInsecure?: boolean;
+  /** Extra trusted CA (PEM) for an internal SMTP server; certificate checks stay on. */
+  ca?: string;
   timeoutMs?: number;
 }
 
@@ -32,7 +34,8 @@ export function smtpConfigFromEnv(env: NodeJS.ProcessEnv = process.env): SmtpCon
   if (!host) return null;
   const port = Number(env.SMTP_PORT || "587");
   if (!Number.isInteger(port) || port <= 0 || port > 65535) return null;
-  const secure = env.SMTP_SECURE ? env.SMTP_SECURE === "true" : port === 465;
+  const flag = env.SMTP_SECURE?.trim().toLowerCase();
+  const secure = flag ? ["true", "1", "yes"].includes(flag) : port === 465;
   return {
     host,
     port,
@@ -124,10 +127,12 @@ class Conversation {
     // A reply is complete when a line has "NNN " (space) after the code.
     for (;;) {
       const lines = this.buf.split(CRLF);
+      // The last element has no CRLF yet: never treat it as a finished line.
+      const rest = lines.pop() ?? "";
       const lastIdx = lines.findIndex((l) => /^\d{3} /.test(l));
       if (lastIdx === -1) return;
       const reply = lines.slice(0, lastIdx + 1);
-      this.buf = lines.slice(lastIdx + 1).join(CRLF);
+      this.buf = [...lines.slice(lastIdx + 1), rest].join(CRLF);
       const code = Number(reply[lastIdx].slice(0, 3));
       const w = this.waiters.shift();
       if (w) w({ code, text: reply.join("\n") });
@@ -154,18 +159,25 @@ class Conversation {
   }
 }
 
-function connect(cfg: SmtpConfig): Promise<Sock> {
-  return new Promise((resolve, reject) => {
-    const opts = { host: cfg.host, port: cfg.port, servername: cfg.host };
-    const sock = cfg.secure ? tls.connect(opts) : net.connect(opts);
-    sock.once(cfg.secure ? "secureConnect" : "connect", () => resolve(sock));
-    sock.once("error", reject);
-  });
+function tlsServername(host: string): string | undefined {
+  // SNI must be a hostname, never an IP literal.
+  return net.isIP(host) === 0 ? host : undefined;
 }
 
-function upgrade(sock: net.Socket, host: string): Promise<tls.TLSSocket> {
+function openSocket(cfg: SmtpConfig): { sock: Sock; ready: Promise<void> } {
+  const opts = { host: cfg.host, port: cfg.port, servername: tlsServername(cfg.host), ca: cfg.ca };
+  const sock = cfg.secure ? tls.connect(opts) : net.connect(opts);
+  const ready = new Promise<void>((resolve, reject) => {
+    sock.once(cfg.secure ? "secureConnect" : "connect", () => resolve());
+    sock.once("error", reject);
+    sock.once("close", () => reject(new Error("SMTP connection closed")));
+  });
+  return { sock, ready };
+}
+
+function upgrade(sock: net.Socket, host: string, ca?: string): Promise<tls.TLSSocket> {
   return new Promise((resolve, reject) => {
-    const t = tls.connect({ socket: sock, servername: host });
+    const t = tls.connect({ socket: sock, servername: tlsServername(host), ca });
     t.once("secureConnect", () => resolve(t));
     t.once("error", reject);
   });
@@ -176,49 +188,79 @@ export async function sendSmtp(cfg: SmtpConfig, msg: SmtpMessage): Promise<void>
   const from = bareAddress(msg.from);
   const to = bareAddress(msg.to);
   const data = buildMessage(msg);
-  const timeout = cfg.timeoutMs ?? 15_000;
+  // Total budget covers DNS, TCP connect, TLS handshake and the whole dialogue:
+  // the receipt is sent inside the Stripe webhook response and must never hang it.
+  const timeout = cfg.timeoutMs ?? 10_000;
 
-  const sock = await connect(cfg);
-  const timer = setTimeout(() => sock.destroy(new Error("SMTP timeout")), timeout);
-  const conv = new Conversation(sock);
+  const { sock, ready } = openSocket(cfg);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error("SMTP timeout"));
+      sock.destroy();
+    }, timeout);
+  });
+  // Losing promises of a race must never surface as unhandled rejections.
+  ready.catch(() => {});
+  deadline.catch(() => {});
+  let ok = false;
+  let conv: Conversation | undefined;
   try {
-    await conv.expect([220], "greeting");
-    let ehlo = await conv.cmd("EHLO revers.local", [250]);
-
-    if (!cfg.secure) {
-      if (/STARTTLS/i.test(ehlo)) {
-        await conv.cmd("STARTTLS", [220]);
-        conv.detach();
-        const secured = await upgrade(sock as net.Socket, cfg.host);
-        conv.attach(secured);
-        ehlo = await conv.cmd("EHLO revers.local", [250]);
-      } else if (!cfg.allowInsecure) {
-        // Refuse to send credentials or donor data in clear text.
-        throw new Error("SMTP server does not offer STARTTLS");
-      }
-    }
-
-    if (cfg.user && cfg.pass) {
-      if (/AUTH[ =][^\n]*PLAIN/i.test(ehlo)) {
-        const token = Buffer.from(`\0${cfg.user}\0${cfg.pass}`, "utf8").toString("base64");
-        await conv.cmd(`AUTH PLAIN ${token}`, [235]);
-      } else {
-        await conv.cmd("AUTH LOGIN", [334]);
-        await conv.cmd(Buffer.from(cfg.user, "utf8").toString("base64"), [334], "AUTH user");
-        await conv.cmd(Buffer.from(cfg.pass, "utf8").toString("base64"), [235], "AUTH pass");
-      }
-    }
-
-    await conv.cmd(`MAIL FROM:<${from}>`, [250]);
-    await conv.cmd(`RCPT TO:<${to}>`, [250, 251]);
-    await conv.cmd("DATA", [354]);
-    // Dot-stuffing (RFC 5321 §4.5.2).
-    const stuffed = data.replace(/(^|\r\n)\./g, "$1..");
-    conv.sock.write(stuffed + (stuffed.endsWith(CRLF) ? "" : CRLF) + "." + CRLF);
-    await conv.expect([250], "DATA end");
-    conv.sock.write("QUIT" + CRLF);
+    await Promise.race([ready, deadline]);
+    conv = new Conversation(sock);
+    const talk = dialogue(conv, cfg, sock, from, to, data);
+    talk.catch(() => {});
+    await Promise.race([talk, deadline]);
+    ok = true;
   } finally {
     clearTimeout(timer);
-    conv.sock.end();
+    const s = conv?.sock ?? sock;
+    if (ok) s.end();
+    else s.destroy();
   }
+}
+
+async function dialogue(
+  conv: Conversation,
+  cfg: SmtpConfig,
+  sock: Sock,
+  from: string,
+  to: string,
+  data: string,
+): Promise<void> {
+  await conv.expect([220], "greeting");
+  let ehlo = await conv.cmd("EHLO revers.local", [250]);
+
+  if (!cfg.secure) {
+    if (/STARTTLS/i.test(ehlo)) {
+      await conv.cmd("STARTTLS", [220]);
+      conv.detach();
+      const secured = await upgrade(sock as net.Socket, cfg.host, cfg.ca);
+      conv.attach(secured);
+      ehlo = await conv.cmd("EHLO revers.local", [250]);
+    } else if (!cfg.allowInsecure) {
+      // Refuse to send credentials or donor data in clear text.
+      throw new Error("SMTP server does not offer STARTTLS");
+    }
+  }
+
+  if (cfg.user && cfg.pass) {
+    if (/AUTH[ =][^\n]*PLAIN/i.test(ehlo)) {
+      const token = Buffer.from(`\0${cfg.user}\0${cfg.pass}`, "utf8").toString("base64");
+      await conv.cmd(`AUTH PLAIN ${token}`, [235]);
+    } else {
+      await conv.cmd("AUTH LOGIN", [334]);
+      await conv.cmd(Buffer.from(cfg.user, "utf8").toString("base64"), [334], "AUTH user");
+      await conv.cmd(Buffer.from(cfg.pass, "utf8").toString("base64"), [235], "AUTH pass");
+    }
+  }
+
+  await conv.cmd(`MAIL FROM:<${from}>`, [250]);
+  await conv.cmd(`RCPT TO:<${to}>`, [250, 251]);
+  await conv.cmd("DATA", [354]);
+  // Dot-stuffing (RFC 5321 §4.5.2).
+  const stuffed = data.replace(/(^|\r\n)\./g, "$1..");
+  conv.sock.write(stuffed + (stuffed.endsWith(CRLF) ? "" : CRLF) + "." + CRLF);
+  await conv.expect([250], "DATA end");
+  conv.sock.write("QUIT" + CRLF);
 }
