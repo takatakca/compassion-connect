@@ -1,5 +1,6 @@
 # Work log
 
+- 2026-12-05 | Taktak (Claude) | taktak/coolify-smtp-live | PR (voir docs/AGENT_HANDOFF.md) | SMTP au lieu de Resend, LIVE seulement (clé/événements test refusés), Dockerfile + docs/COOLIFY.md, cause CI = facturation GitHub; tests 33/33 | feu vert de Matt, puis app Coolify + PostgreSQL REVERS (docs/BLOCAGES.md)
 - 2026-10-16 | GPT-6 | main | done | Replace Checkout donations upsert with conditional update or unique insert to preserve concurrent refund decisions | GitHub source static financial invariant checks 11/11; Actions 38950126897 failed before runner steps; sandbox race tests and production still blocked
 - 2026-10-16 | GPT-6 | main | done | Validate signed Stripe Checkout CAD total against charge, reconcile delayed/refunded events, improve moderator consent status/actions | 12 source-level checks passed; CI run 38949654973 failed before runner allocation; leave deploy gated until production verified
 - 2026-10-15 | GPT-6 | main | done | Validate saved draft before submission, persist 4 legal consents atomically, enforce admin approval consent and permit legacy pending owners to renew consent | 10 structural checks pass; GitHub runner jobs fail before starting; migrate only verified REVERS database and run full CI
