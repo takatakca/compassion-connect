@@ -1,6 +1,6 @@
 # Blocages — REVERS CANADA (compassion-connect)
 
-Mis à jour le 2026-12-06 13:45 (America/Toronto). Signé Taktak. Un blocage = un geste humain ou une ressource manquante ; le reste du travail continue.
+Mis à jour le 2026-12-10 06:10 (America/Toronto). Signé Taktak. Un blocage = un geste humain ou une ressource manquante ; le reste du travail continue.
 
 | ID | Blocage | Preuve | Geste requis | Qui |
 | --- | --- | --- | --- | --- |
@@ -14,3 +14,12 @@ Mis à jour le 2026-12-06 13:45 (America/Toronto). Signé Taktak. Un blocage = u
 | B-08 | Pas d'accès Coolify dans la session du 2026-12-06. | Le shell ne joint pas `coolify.takatak.ca` (allowlist réseau) ; extension Chrome « not connected ». | Reconnecter Claude in Chrome (ou une session avec accès Coolify) ; valeurs LIVE (Stripe central, SMTP, PostgreSQL) prises du coffre, jamais dans le dépôt. | Matt / agent Coolify |
 
 Levés : B-01 — un runner GitHub démarre de nouveau (runs 47683421814, 47684522867, 47684676322 verts). B-06 — typecheck et build exécutés en CI.
+
+## Reconfirmation en direct — 2026-12-08 et 2026-12-10 (Taktak)
+
+- `main` = `ea98704`, inchangé depuis le 2026-12-06 ; CI verte (run 47684832541). Aucune PR ni issue ouverte.
+- `reverscanada.ca` → 200, sert toujours le site RêvPÈRE. `reverscanada.ca/api/health` → 404. compassion-connect n'est publié nulle part.
+- **B-07 inchangé** : aucune décision de domaine consignée dans le dépôt ni dans Drive.
+- **B-08 inchangé** : accès manquant = **Coolify** (`coolify.takatak.ca`). Le shell de la session ne le joint pas ; le 2026-12-08 l'appel au navigateur Claude in Chrome a été refusé ; le 2026-12-10 l'ordre était « notes seulement », le navigateur n'a pas été retenté.
+- **B-09 (nouveau)** : aucun accès SMTP dans la session (aucune variable SMTP, pas de sortie réseau du shell) → le courriel « TERMINÉ — compassion-connect » à takatak@muse.ai ne peut pas partir par SMTP et n'a pas été envoyé autrement.
+- Rien touché : ni le site en ligne, ni Coolify, ni la base. Aucun paiement, aucun achat.

@@ -1,5 +1,12 @@
 # File de tâches — REVERS CANADA
 
+## 2026-12-10 — Taktak : reconfirmation, notes seulement
+- [x] Revérifier en direct : `main` `ea98704` CI verte ; `reverscanada.ca` = RêvPÈRE ; `/api/health` 404.
+- [x] Analyse d'un concurrent direct : `docs/CONCURRENCE.md` (GoFundMe Canada).
+- [ ] Décision de domaine — Matt (B-07).
+- [ ] Accès Coolify (B-08), puis application + PostgreSQL REVERS + migrations (B-02, B-03).
+- [ ] Courriel « TERMINÉ — compassion-connect » : exige un SMTP (B-09) et `/api/health` en ligne.
+
 ## 2026-12-05 — Taktak : cible Coolify, SMTP, LIVE seulement
 - [x] Identifier la cause du refus des runners GitHub : facturation/limite de dépenses du compte (achat → Matt).
 - [x] Exécuter réellement la suite de tests : 33/33 (`bun test tests`).

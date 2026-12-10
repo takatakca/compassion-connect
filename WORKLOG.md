@@ -1,5 +1,6 @@
 # Work log
 
+- 2026-12-10 | Taktak (Claude) | main | blocked: B-07 domaine (Matt) et B-08 accès Coolify, reconfirmés en direct | Reconfirmation des deux blocages + analyse de concurrent direct (docs/CONCURRENCE.md) | décision de domaine et accès Coolify, puis docs/COOLIFY.md
 - 2026-12-06 | Taktak (Claude) | main | blocked: navigateur/Coolify non connectés, domaine et secrets LIVE à fournir | Déploiement LIVE sur Coolify | voir docs/BLOCAGES.md B-02, B-07, B-08
 - 2026-12-05 | Taktak (Claude) | taktak/coolify-smtp-live → PR #2 | done: fusionnée 690aecf (revue APPROVE, CI 47684522867 + main 47684676322 vertes) | SMTP au lieu de Resend, LIVE seulement (clé/événements test refusés), Dockerfile + docs/COOLIFY.md, cause CI = facturation GitHub; tests 33/33 | feu vert de Matt, puis app Coolify + PostgreSQL REVERS (docs/BLOCAGES.md)
 - 2026-10-16 | GPT-6 | main | done | Replace Checkout donations upsert with conditional update or unique insert to preserve concurrent refund decisions | GitHub source static financial invariant checks 11/11; Actions 38950126897 failed before runner steps; sandbox race tests and production still blocked

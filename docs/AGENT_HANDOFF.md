@@ -1,6 +1,18 @@
 # AGENT HANDOFF — REVERS CANADA
 
-## Relève prioritaire — Taktak, 2026-12-06 13:45 (America/Toronto)
+## Relève prioritaire — Taktak, 2026-12-10 06:10 (America/Toronto)
+
+**Vérifié en direct le 2026-12-10** : `main` = `ea98704`, CI verte (run 47684832541), 0 PR, 0 issue. `reverscanada.ca` 200 = site RêvPÈRE ; `/api/health` 404. Même état que le 2026-12-06 et le 2026-12-08.
+
+**Fait** : reconfirmation des blocages B-07 (domaine, Matt) et B-08 (accès Coolify) dans `docs/BLOCAGES.md` ; ajout de `docs/CONCURRENCE.md` (GoFundMe Canada, prix relevés en direct).
+
+**Pas fait, volontairement** : site en ligne non touché, aucune application ni base Coolify créée, aucun don.
+
+**Reste** : décision de domaine (Matt) → accès Coolify → `docs/COOLIFY.md` (application, PostgreSQL REVERS, migrations) → `/api/health` = SHA de `main` en direct → don LIVE approuvé par Matt (B-04) → courriel « TERMINÉ — compassion-connect » par SMTP (B-09 : aucun SMTP dans la session).
+
+---
+
+## Relève du 2026-12-06 13:45 — Taktak
 
 **Fait et vérifié** : PR #2 sortie du brouillon. Revue indépendante : REQUEST_CHANGES sur `fd7771d`, deux défauts SMTP (délai qui ne couvrait pas la connexion/TLS ; ligne de réponse incomplète acceptée), corrigés → APPROVE sur `3cb60d6`. Tests TLS déplacés sous Node (runtime de prod) car Bun 1.3.2 bloque. CI verte sur `5ec71a9` (run 47684522867 : build, typecheck, 36 tests Bun, 5 tests TLS Node, smoke SSR + `/api/health`). **Fusionnée** : `main` = `690aecf`, CI main verte (run 47684676322). GitHub Actions remarche (B-01 levé).
 
