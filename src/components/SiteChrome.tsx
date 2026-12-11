@@ -245,10 +245,10 @@ export function SiteFooter() {
           <FooterCol
             title={t("footer.legal")}
             links={[
-              { to: "/terms", label: "Terms" },
-              { to: "/privacy", label: "Privacy" },
-              { to: "/refund-policy", label: "Refunds" },
-              { to: "/donor-protection", label: "Donor protection" },
+              { to: "/terms", label: t("footer.terms") },
+              { to: "/privacy", label: t("footer.privacy") },
+              { to: "/refund-policy", label: t("footer.refunds") },
+              { to: "/donor-protection", label: t("footer.donorProtection") },
               { to: "/login", label: t("nav.login") },
               { to: "/signup", label: t("footer.signup") },
             ]}

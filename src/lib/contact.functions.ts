@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-export const TOPICS = ["general", "events", "housing", "ventures", "partners", "humanitarian", "mentorship"] as const;
+export const TOPICS = ["general", "events", "housing", "ventures", "partners", "humanitarian", "mentorship", "privacy"] as const;
 
 const schema = z.object({
   topic: z.enum(TOPICS),

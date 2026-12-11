@@ -33,6 +33,7 @@ const LABELS: Record<Topic, { en: string; fr: string }> = {
   partners: { en: "Partnership", fr: "Partenariat" },
   humanitarian: { en: "Humanitarian aid", fr: "Aide humanitaire" },
   mentorship: { en: "Mentorship", fr: "Mentorat" },
+  privacy: { en: "Privacy & my personal information", fr: "Confidentialité et mes renseignements personnels" },
 };
 
 const T = {
