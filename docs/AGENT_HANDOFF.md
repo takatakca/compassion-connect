@@ -1,6 +1,16 @@
 # AGENT HANDOFF — REVERS CANADA
 
-## Relève prioritaire — Taktak, 2026-12-11 17:50 (America/Toronto)
+## Relève prioritaire — Taktak, 2026-12-11 18:40 (America/Toronto)
+
+**PR #3 complétée, toujours non fusionnée** (B-11). Tête `587c5f9`, CI verte run 48894527840 (build, typecheck, 48 tests). Ajouts du soir : sélecteur français / anglais / espagnol, essentiel en espagnol (navigation, pied de page, formulaire de don, politique), export des renseignements et demande de suppression du compte dans Tableau de bord → Sécurité, mention de finalité sous l'inscription, le don et le contact, conditions d'utilisation en français. État détaillé et limites : `docs/LOI25.md` sur la branche.
+
+**Non vérifié en direct** : rien n'est en ligne et aucune base n'existe ; l'export et la demande de suppression n'ont jamais tourné contre une vraie base.
+
+**Reste sans Matt** : espagnol pour l'accueil, la création de collecte et le tableau de bord ; pop-up d'inscription (absent du dépôt, aucun montant de rabais noté). **Reste avec Matt** : texte légal (B-11), domaine (B-07 + B-10), accès Coolify (B-08).
+
+---
+
+## Relève du 2026-12-11 17:50 — Taktak
 
 **Vérifié en direct** : `main` = `d0671ba`, CI verte. `reverscanada.ca/api/health` 404. `reverscanada.ca/healthz` 200 = service `revers-canada-web`, release `8277e52` : le site en ligne vient du dépôt `revers-canada-hope` (application Coolify `reverscanada`), pas d'ici. Voir `docs/BLOCAGES.md` B-10.
 

@@ -1,6 +1,6 @@
 # Blocages — REVERS CANADA (compassion-connect)
 
-Mis à jour le 2026-12-11 17:50 (America/Toronto). Signé Taktak. Un blocage = un geste humain ou une ressource manquante ; le reste du travail continue.
+Mis à jour le 2026-12-11 18:40 (America/Toronto). Signé Taktak. Un blocage = un geste humain ou une ressource manquante ; le reste du travail continue.
 
 | ID | Blocage | Preuve | Geste requis | Qui |
 | --- | --- | --- | --- | --- |
@@ -44,3 +44,5 @@ Sources : fiche Drive « TAKATAK hosting (MochaHost → Coolify) — MAIN FILE �
 ### B-11 (nouveau) — texte légal de la PR #3 à approuver
 
 La politique de confidentialité nomme Pierre Lévesque et engage REVERS (réponse en 30 jours, avis en cas d'incident). Elle décrit le code, mais aucun conseiller ne l'a relue (B-05). Fusion laissée à Matt. La revue automatique GitHub de la PR n'a pas tourné (crédit d'usage épuisé côté organisation ; aucun achat fait).
+
+Mise à jour 18:40 : la PR #3 contient maintenant aussi l'espagnol (essentiel), l'export et la demande de suppression du compte, les mentions sous les formulaires et les conditions en français (tête `587c5f9`, CI verte 48894527840). B-11 s'applique à l'ensemble : politique en trois langues, conditions, et engagement de réponse en 30 jours. Les traductions espagnoles n'ont pas été relues par une personne hispanophone. B-07, B-08, B-09, B-10 inchangés.
