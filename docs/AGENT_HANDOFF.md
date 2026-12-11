@@ -1,6 +1,18 @@
 # AGENT HANDOFF — REVERS CANADA
 
-## Relève prioritaire — Taktak, 2026-12-10 06:10 (America/Toronto)
+## Relève prioritaire — Taktak, 2026-12-11 17:50 (America/Toronto)
+
+**Vérifié en direct** : `main` = `d0671ba`, CI verte. `reverscanada.ca/api/health` 404. `reverscanada.ca/healthz` 200 = service `revers-canada-web`, release `8277e52` : le site en ligne vient du dépôt `revers-canada-hope` (application Coolify `reverscanada`), pas d'ici. Voir `docs/BLOCAGES.md` B-10.
+
+**Fait sans Matt** : PR #3 (branche `taktak/loi25-confidentialite`), CI verte run 48727841852, 41 tests : politique de confidentialité FR/EN avec responsable nommé, sujet « privacy » au contact + migration `supabase/contact-privacy-topic.sql` (non appliquée), pied de page traduit, ligne de frais des conditions corrigée, état dans `docs/LOI25.md` (sur la branche). **Non fusionnée** : B-11.
+
+**Pas touché** : domaine, Coolify, secrets, production, dépôt `revers-canada-hope`. Aucun déploiement, envoi, paiement ou achat.
+
+**Reste** : (1) Matt : approuver le texte de la PR #3 ; (2) Matt : B-07 à la lumière de B-10 ; (3) accès Coolify (B-08) ; (4) reste Loi 25 dans `docs/LOI25.md` : espagnol, libre-service export/suppression, mention sous les formulaires, coordonnées du responsable.
+
+---
+
+## Relève du 2026-12-10 06:10 — Taktak
 
 **Vérifié en direct le 2026-12-10** : `main` = `ea98704`, CI verte (run 47684832541), 0 PR, 0 issue. `reverscanada.ca` 200 = site RêvPÈRE ; `/api/health` 404. Même état que le 2026-12-06 et le 2026-12-08.
 

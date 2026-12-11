@@ -1,5 +1,13 @@
 # File de tâches — REVERS CANADA
 
+## 2026-12-11 — Taktak : Loi 25 et constat sur le site en ligne
+- [x] Revérification en direct ; blocages B-07, B-08, B-09 inchangés.
+- [x] Constat B-10 : `reverscanada.ca` = dépôt `revers-canada-hope` (`/healthz` release `8277e52`).
+- [x] PR #3 Loi 25, CI verte, 41 tests.
+- [ ] Matt : approuver le texte légal puis fusionner la PR #3 (B-11).
+- [ ] Matt : décider B-07 en tenant compte de B-10 (deux applications REVERS).
+- [ ] Reste Loi 25 (`docs/LOI25.md`) : espagnol, export/suppression en libre-service, mention sous chaque formulaire.
+
 ## 2026-12-10 — Taktak : reconfirmation, notes seulement
 - [x] Revérifier en direct : `main` `ea98704` CI verte ; `reverscanada.ca` = RêvPÈRE ; `/api/health` 404.
 - [x] Analyse d'un concurrent direct : `docs/CONCURRENCE.md` (GoFundMe Canada).

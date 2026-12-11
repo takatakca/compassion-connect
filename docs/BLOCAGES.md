@@ -1,6 +1,6 @@
 # Blocages — REVERS CANADA (compassion-connect)
 
-Mis à jour le 2026-12-10 06:10 (America/Toronto). Signé Taktak. Un blocage = un geste humain ou une ressource manquante ; le reste du travail continue.
+Mis à jour le 2026-12-11 17:50 (America/Toronto). Signé Taktak. Un blocage = un geste humain ou une ressource manquante ; le reste du travail continue.
 
 | ID | Blocage | Preuve | Geste requis | Qui |
 | --- | --- | --- | --- | --- |
@@ -23,3 +23,24 @@ Levés : B-01 — un runner GitHub démarre de nouveau (runs 47683421814, 476845
 - **B-08 inchangé** : accès manquant = **Coolify** (`coolify.takatak.ca`). Le shell de la session ne le joint pas ; le 2026-12-08 l'appel au navigateur Claude in Chrome a été refusé ; le 2026-12-10 l'ordre était « notes seulement », le navigateur n'a pas été retenté.
 - **B-09 (nouveau)** : aucun accès SMTP dans la session (aucune variable SMTP, pas de sortie réseau du shell) → le courriel « TERMINÉ — compassion-connect » à takatak@muse.ai ne peut pas partir par SMTP et n'a pas été envoyé autrement.
 - Rien touché : ni le site en ligne, ni Coolify, ni la base. Aucun paiement, aucun achat.
+
+## Reconfirmation en direct — 2026-12-11 17:40 (Taktak)
+
+- `main` = `d0671ba` (code inchangé depuis `ea98704`), CI verte (run 48528902816). PR #3 ouverte (Loi 25), CI verte (run 48727841852), fusionnable, **non fusionnée**.
+- `reverscanada.ca/api/health` → 404 : compassion-connect n'est toujours publié nulle part.
+- **B-07 et B-08 inchangés.** Coolify : le réseau de la session refuse l'hôte `coolify.takatak.ca` (403 du proxy de session, hôte non autorisé) ; navigateur non utilisé, selon l'ordre du jour. B-09 (aucun SMTP) inchangé ; aucun courriel envoyé.
+
+### B-10 (nouveau, constat) — le site en ligne vient d'un AUTRE dépôt
+
+Sources : fiche Drive « TAKATAK hosting (MochaHost → Coolify) — MAIN FILE », et lecture en direct du 2026-12-11.
+
+- `reverscanada.ca` est servi par le dépôt **`takatakca/revers-canada-hope`**, application Coolify **`reverscanada`** (vps2), déploiement automatique depuis son `main`.
+- En direct : `reverscanada.ca/healthz` → 200, `{"ok":true,"service":"revers-canada-web","release":"8277e52…"}`. Son point de santé est `/healthz` (et `/readyz`), pas `/api/health`.
+- Ce dépôt a sa propre base (projet Supabase), ses propres routes de dons et de webhook Stripe, et d'autres agents y travaillent (PR #11 SMTP, PR #12 contenu, selon les notes Drive du 2026-12-08 et du 2026-12-11).
+- **Conséquence pour B-07** : « remplacer le site RêvPÈRE » voudrait dire remplacer une application déjà en service et suivie par d'autres agents, pas un simple changement de DNS. Deux applications REVERS acceptant des dons en parallèle feraient aussi deux webhooks Stripe et deux bases. À trancher par Matt avec B-07 : compassion-connect sur un sous-domaine, fusion des deux projets, ou abandon de l'un.
+- **Contradictions à faire trancher** : la fiche d'hébergement parle d'un compte Stripe REVERS et d'un projet Supabase REVERS ; les règles de la flotte du 2026-12-05 disent un seul compte Stripe central et PostgreSQL sur Coolify. Je n'ai rien supposé.
+- Je n'ai pas accès au dépôt `revers-canada-hope` dans cette session (403) et je n'y ai rien touché.
+
+### B-11 (nouveau) — texte légal de la PR #3 à approuver
+
+La politique de confidentialité nomme Pierre Lévesque et engage REVERS (réponse en 30 jours, avis en cas d'incident). Elle décrit le code, mais aucun conseiller ne l'a relue (B-05). Fusion laissée à Matt. La revue automatique GitHub de la PR n'a pas tourné (crédit d'usage épuisé côté organisation ; aucun achat fait).
