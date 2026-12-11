@@ -1,0 +1,20 @@
+// Pure helpers for Law 25 self-service (no server imports, unit-tested).
+
+/** Columns that must never leave the server in a personal-data export. */
+const INTERNAL_KEYS = new Set(["fraud_score", "risk_flags", "admin_notes", "internal_notes", "reviewer_notes"]);
+
+export function stripInternal<T extends Record<string, unknown>>(row: T): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(row).filter(([k]) => !INTERNAL_KEYS.has(k)));
+}
+
+export const DELETION_MARKER = "[account-deletion-request]";
+
+/** Message stored with a deletion request. Carries the account id so staff can act on it. */
+export function deletionRequestMessage(userId: string, note: string): string {
+  const clean = note.replace(/\s+/g, " ").trim().slice(0, 1000);
+  return `${DELETION_MARKER} user=${userId}${clean ? ` — ${clean}` : ""}`;
+}
+
+export function exportFileName(date = new Date()): string {
+  return `revers-canada-mes-renseignements-${date.toISOString().slice(0, 10)}.json`;
+}

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { AccountDataSection } from "@/components/AccountDataSection";
 import { CheckCircle2, AlertTriangle, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard/security")({
@@ -27,7 +28,7 @@ function Row({ ok, label, action }: { ok: boolean; label: string; action?: React
 }
 
 function SecurityPage() {
-  const { data, refetch } = useQuery({ queryKey: ["my-security"], queryFn: () => getMySecurityStatus() });
+  const { data } = useQuery({ queryKey: ["my-security"], queryFn: () => getMySecurityStatus() });
   const p = data?.profile;
   const [newPwd, setNewPwd] = useState("");
 
@@ -79,10 +80,7 @@ function SecurityPage() {
         </form>
       </section>
 
-      <section className="space-y-2">
-        <h2 className="text-sm font-semibold uppercase text-destructive">Danger zone</h2>
-        <Button variant="outline" onClick={() => { void refetch(); toast.message("Account review requested. Our team will contact you."); }}>Request account review</Button>
-      </section>
+      <AccountDataSection />
     </div>
   );
 }

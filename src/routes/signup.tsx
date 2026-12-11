@@ -11,6 +11,7 @@ import { CaptchaGate } from "@/components/CaptchaGate";
 import { useServerFn } from "@tanstack/react-start";
 import { validateSignupSecurity } from "@/lib/auth-security.functions";
 import { ShieldCheck, Lock, Mail } from "lucide-react";
+import { PrivacyNotice } from "@/components/PrivacyNotice";
 
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
 const IS_PROD = import.meta.env.PROD;
@@ -149,6 +150,7 @@ function SignupPage() {
           <p className="text-[11px] text-muted-foreground">Security check disabled in preview.</p>
         )}
 
+        <PrivacyNotice purpose="signup" />
         <Button type="submit" className="w-full" disabled={loading}>
           {loading ? "Creating account…" : "Create account"}
         </Button>

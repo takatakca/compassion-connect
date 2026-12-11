@@ -1,6 +1,10 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type Lang = "en" | "fr";
+/** Language offered to the visitor. Spanish covers the essentials only (navigation,
+ *  donation path, privacy); everything else falls back to English. */
+export type UiLang = Lang | "es";
+export const UI_LANGS: readonly UiLang[] = ["fr", "en", "es"];
 
 const en = {
   nav: {
@@ -444,6 +448,40 @@ const fr: typeof en = {
   },
 };
 
+// Spanish: essentials only (Matt's order of 2026-12-06: offer the choice, translate the essential).
+const es = {
+  nav: {
+    fathers: "Padres",
+    howWeHelp: "Cómo ayudamos",
+    fundraising: "Colectas",
+    community: "Comunidad",
+    events: "Eventos",
+    housing: "Vivienda",
+    ventures: "Empleo y proyectos",
+    humanitarian: "Ayuda humanitaria",
+    getInvolved: "Participar",
+    getHelp: "Pedir ayuda",
+    startFundraiser: "Crear una colecta",
+    login: "Iniciar sesión",
+    dashboard: "Mi panel",
+    logout: "Cerrar sesión",
+    openMenu: "Abrir menú",
+    closeMenu: "Cerrar menú",
+  },
+  footer: {
+    programs: "Programas",
+    support: "Apoyo",
+    legal: "Legal",
+    terms: "Condiciones",
+    privacy: "Privacidad",
+    refunds: "Reembolsos",
+    donorProtection: "Protección de donantes",
+    account: "Cuenta",
+    signup: "Registrarse",
+    rights: "Todos los derechos reservados.",
+  },
+};
+
 const DICTS: Record<Lang, typeof en> = { en, fr };
 
 type Dict = typeof en;
@@ -456,29 +494,37 @@ function resolve(dict: Dict, path: string): unknown {
 }
 
 interface I18n {
+  /** Content language of fully translated pages: Spanish falls back to English. */
   lang: Lang;
-  setLang: (l: Lang) => void;
+  /** Language chosen by the visitor (fr, en or es). */
+  uiLang: UiLang;
+  setLang: (l: UiLang) => void;
   t: (path: string) => string;
   raw: Dict;
 }
 
 const I18nContext = createContext<I18n>({
   lang: "en",
+  uiLang: "en",
   setLang: () => {},
   t: (p) => p,
   raw: en,
 });
 
 export function LangProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("en");
+  const [uiLang, setLangState] = useState<UiLang>("en");
+  const lang: Lang = uiLang === "es" ? "en" : uiLang;
 
   useEffect(() => {
     try {
       const stored = window.localStorage.getItem("revers-lang");
-      if (stored === "en" || stored === "fr") {
+      const browser = navigator.language?.toLowerCase() ?? "";
+      if (stored === "en" || stored === "fr" || stored === "es") {
         setLangState(stored);
-      } else if (navigator.language?.toLowerCase().startsWith("fr")) {
+      } else if (browser.startsWith("fr")) {
         setLangState("fr");
+      } else if (browser.startsWith("es")) {
+        setLangState("es");
       }
     } catch {
       /* ignore */
@@ -486,10 +532,10 @@ export function LangProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
+    document.documentElement.lang = uiLang;
+  }, [uiLang]);
 
-  const setLang = (l: Lang) => {
+  const setLang = (l: UiLang) => {
     setLangState(l);
     try {
       window.localStorage.setItem("revers-lang", l);
@@ -499,12 +545,15 @@ export function LangProvider({ children }: { children: ReactNode }) {
   };
 
   const t = (path: string): string => {
-    const v = resolve(DICTS[lang], path) ?? resolve(en, path);
+    const v =
+      (uiLang === "es" ? resolve(es as unknown as Dict, path) : undefined) ??
+      resolve(DICTS[lang], path) ??
+      resolve(en, path);
     return typeof v === "string" ? v : path;
   };
 
   return (
-    <I18nContext.Provider value={{ lang, setLang, t, raw: DICTS[lang] }}>
+    <I18nContext.Provider value={{ lang, uiLang, setLang, t, raw: DICTS[lang] }}>
       {children}
     </I18nContext.Provider>
   );

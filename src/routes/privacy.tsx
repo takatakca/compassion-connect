@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type UiLang } from "@/lib/i18n";
 
 // Loi 25 (Québec) : politique en français et en anglais, responsable nommé,
 // finalités déclarées, droits et façon de les exercer. Chaque énoncé décrit ce que
@@ -80,7 +80,7 @@ const fr: Copy = {
         "Retirer votre consentement en tout temps.",
       ],
       p: [
-        "Envoyez votre demande par le formulaire de contact, sujet « Confidentialité et mes renseignements personnels ». Nous répondons dans les 30 jours. Si notre réponse ne vous satisfait pas, vous pouvez vous adresser à la Commission d'accès à l'information du Québec.",
+        "Si vous avez un compte, vous pouvez télécharger vos renseignements et demander la suppression de votre compte dans votre tableau de bord, section Sécurité. Vous pouvez aussi envoyer votre demande par le formulaire de contact, sujet « Confidentialité et mes renseignements personnels ». Nous répondons dans les 30 jours. Si notre réponse ne vous satisfait pas, vous pouvez vous adresser à la Commission d'accès à l'information du Québec.",
       ],
     },
     {
@@ -154,7 +154,7 @@ const en: Copy = {
         "Withdraw your consent at any time.",
       ],
       p: [
-        'Send your request through the contact form, topic "Privacy & my personal information". We answer within 30 days. If our answer does not satisfy you, you may contact the Commission d\'accès à l\'information du Québec.',
+        'If you have an account, you can download your information and ask for your account to be deleted in your dashboard, Security section. You can also send your request through the contact form, topic "Privacy & my personal information". We answer within 30 days. If our answer does not satisfy you, you may contact the Commission d\'accès à l\'information du Québec.',
       ],
     },
     {
@@ -167,7 +167,81 @@ const en: Copy = {
   contactCta: "Write to the person in charge",
 };
 
-export const PRIVACY_COPY = { fr, en };
+const es: Copy = {
+  metaTitle: "Política de privacidad — REVERS CANADA",
+  metaDesc:
+    "Qué datos personales recoge REVERS CANADA, por qué, con quién se comparten y cómo ejercer sus derechos.",
+  title: "Política de privacidad",
+  updated: `Última actualización: ${PRIVACY_UPDATED}`,
+  intro:
+    "REVERS CANADA recoge únicamente los datos necesarios para los servicios descritos aquí. Esta política se aplica a este sitio y respeta la ley de Quebec sobre la protección de los datos personales en el sector privado (Ley 25). En caso de diferencia, prevalece la versión en francés.",
+  sections: [
+    {
+      h: "Responsable de la protección de los datos personales",
+      p: [
+        `${PRIVACY_OFFICER} es la persona responsable de la protección de los datos personales en REVERS CANADA. Para cualquier pregunta o solicitud, use el formulario de contacto y elija el tema de privacidad.`,
+      ],
+    },
+    {
+      h: "Qué recogemos y por qué",
+      li: [
+        "Cuenta: nombre, correo electrónico, teléfono y contraseña (nunca guardada en texto claro), para crear y proteger su cuenta.",
+        "Colecta: el texto, las imágenes y la meta que usted publica, para presentar su colecta al público.",
+        "Verificación de identidad: los documentos que usted sube antes de un primer pago, para prevenir el fraude. Se guardan en un espacio privado, accesible solo al personal autorizado.",
+        "Donaciones: nombre, correo electrónico, importe y mensaje del donante, para registrar la donación, enviar la confirmación y tramitar un reembolso. Nunca vemos ni guardamos el número de su tarjeta.",
+        "Consentimientos: la fecha y la versión de las declaraciones que usted acepta, para conservar la prueba.",
+        "Mensajes: lo que usted escribe en el formulario de contacto o en una solicitud de ayuda, para responderle.",
+        "Seguridad: su dirección IP al iniciar sesión, pedir un código o donar, para limitar los abusos y detectar el fraude.",
+      ],
+    },
+    {
+      h: "Cookies y herramientas de seguimiento",
+      p: [
+        "Este sitio no usa herramientas de medición de audiencia, publicidad ni cookies de seguimiento. Su navegador guarda solo lo necesario para el funcionamiento: su idioma, una preferencia de visualización del menú y, si inicia sesión, su sesión.",
+        "Un control antirrobots (Cloudflare Turnstile) puede aparecer en los formularios de inicio de sesión, registro, donación, denuncia y verificación, únicamente para bloquear abusos.",
+      ],
+    },
+    {
+      h: "Con quién compartimos sus datos",
+      li: [
+        "Stripe, para procesar los pagos con tarjeta y los reembolsos.",
+        "Cloudflare, para el control antirrobots (recibe su dirección IP).",
+        "TAKATAK, nuestro proveedor técnico, solo si usted inicia sesión con una cuenta TAKATAK.",
+        "Nuestro proveedor de correo electrónico, para enviar las confirmaciones.",
+      ],
+      p: [
+        "Estos proveedores pueden tratar datos fuera de Quebec. No vendemos ni alquilamos datos personales. Los datos de contacto privados de un organizador o de un donante nunca se muestran públicamente.",
+      ],
+    },
+    {
+      h: "Conservación",
+      p: [
+        "Conservamos sus datos el tiempo necesario para los fines descritos y para las obligaciones legales que se aplican a las donaciones y a los pagos. Después se eliminan o se anonimizan.",
+      ],
+    },
+    {
+      h: "Sus derechos",
+      li: [
+        "Consultar los datos que tenemos sobre usted.",
+        "Hacerlos corregir si son inexactos o incompletos.",
+        "Pedir su eliminación, salvo lo que la ley nos obliga a conservar.",
+        "Retirar su consentimiento en cualquier momento.",
+      ],
+      p: [
+        "Si tiene una cuenta, puede descargar sus datos y pedir la eliminación de su cuenta en su panel, sección Seguridad. También puede enviar su solicitud por el formulario de contacto, tema de privacidad. Respondemos en un plazo de 30 días. Si nuestra respuesta no le satisface, puede dirigirse a la Commission d'accès à l'information du Québec.",
+      ],
+    },
+    {
+      h: "Incidente de confidencialidad",
+      p: [
+        "Si un incidente presenta un riesgo de perjuicio grave, avisamos a las personas afectadas y a la Commission d'accès à l'information, y lo anotamos en nuestro registro de incidentes.",
+      ],
+    },
+  ],
+  contactCta: "Escribir al responsable",
+};
+
+export const PRIVACY_COPY: Record<UiLang, Copy> = { fr, en, es };
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -180,10 +254,10 @@ export const Route = createFileRoute("/privacy")({
 });
 
 function PrivacyPage() {
-  const { lang } = useI18n();
-  const c = PRIVACY_COPY[lang];
+  const { uiLang } = useI18n();
+  const c = PRIVACY_COPY[uiLang];
   return (
-    <article className="mx-auto max-w-3xl px-4 py-16 prose prose-slate" lang={lang}>
+    <article className="mx-auto max-w-3xl px-4 py-16 prose prose-slate" lang={uiLang}>
       <h1>{c.title}</h1>
       <p className="text-sm text-muted-foreground">{c.updated}</p>
       <p>{c.intro}</p>

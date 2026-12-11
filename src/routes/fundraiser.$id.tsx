@@ -22,6 +22,18 @@ import { VerificationBadges, type CampaignVerificationStatus } from "@/component
 import { getCampaignVerificationStatus } from "@/lib/verification.functions";
 import { CaptchaGate } from "@/components/CaptchaGate";
 import { Honeypot } from "@/components/Honeypot";
+import { PrivacyNotice } from "@/components/PrivacyNotice";
+import { useI18n, type UiLang } from "@/lib/i18n";
+
+// Donation path in the three offered languages (the essential to translate).
+const DONATE_COPY: Record<UiLang, {
+  amount: string; tip: string; tipHint: string; name: string; email: string; message: string;
+  anon: string; redirecting: string; donate: string;
+}> = {
+  en: { amount: "Amount (CAD)", tip: "Platform tip (optional)", tipHint: "Help keep REVERS free", name: "Your name", email: "Email", message: "Message (optional)", anon: "Donate anonymously", redirecting: "Redirecting…", donate: "Donate" },
+  fr: { amount: "Montant (CAD)", tip: "Pourboire à la plateforme (facultatif)", tipHint: "Aidez REVERS à rester gratuit", name: "Votre nom", email: "Courriel", message: "Message (facultatif)", anon: "Donner anonymement", redirecting: "Redirection…", donate: "Donner" },
+  es: { amount: "Importe (CAD)", tip: "Propina a la plataforma (opcional)", tipHint: "Ayude a que REVERS siga siendo gratuito", name: "Su nombre", email: "Correo electrónico", message: "Mensaje (opcional)", anon: "Donar de forma anónima", redirecting: "Redirigiendo…", donate: "Donar" },
+};
 
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
 const IS_PROD = import.meta.env.PROD;
@@ -237,6 +249,8 @@ function DonateCard({ campaign }: { campaign: Campaign }) {
 }
 
 function DonateForm({ campaignId, onClose }: { campaignId: string; onClose: () => void }) {
+  const { uiLang } = useI18n();
+  const d = DONATE_COPY[uiLang];
   const checkout = useServerFn(createDonationCheckout);
   const [amount, setAmount] = useState("50");
   const [tip, setTip] = useState("0");
@@ -291,7 +305,7 @@ function DonateForm({ campaignId, onClose }: { campaignId: string; onClose: () =
     <form onSubmit={submit} className="space-y-3">
       <Honeypot value={hp} onChange={setHp} />
       <div>
-        <Label>Amount (CAD)</Label>
+        <Label>{d.amount}</Label>
         <div className="mt-1 grid grid-cols-3 gap-2">
           {["25", "50", "100"].map((v) => (
             <Button key={v} type="button" variant={amount === v ? "default" : "outline"} onClick={() => setAmount(v)}>
@@ -302,26 +316,26 @@ function DonateForm({ campaignId, onClose }: { campaignId: string; onClose: () =
         <Input type="number" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} className="mt-2" />
       </div>
       <div>
-        <Label>Platform tip (optional)</Label>
-        <Input type="number" min={0} value={tip} onChange={(e) => setTip(e.target.value)} placeholder="Help keep REVERS free" />
+        <Label>{d.tip}</Label>
+        <Input type="number" min={0} value={tip} onChange={(e) => setTip(e.target.value)} placeholder={d.tipHint} />
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <Label>Your name</Label>
+          <Label>{d.name}</Label>
           <Input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} />
         </div>
         <div>
-          <Label>Email</Label>
+          <Label>{d.email}</Label>
           <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={255} />
         </div>
       </div>
       <div>
-        <Label>Message (optional)</Label>
+        <Label>{d.message}</Label>
         <Textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={1000} />
       </div>
       <label className="flex items-center gap-2 text-sm">
         <Checkbox checked={anon} onCheckedChange={(v) => setAnon(Boolean(v))} />
-        Donate anonymously
+        {d.anon}
       </label>
       <label className="flex items-start gap-2 rounded-md border bg-muted/40 p-3 text-xs">
         <Checkbox checked={consent} onCheckedChange={(v) => setConsent(Boolean(v))} className="mt-0.5" />
@@ -335,8 +349,9 @@ function DonateForm({ campaignId, onClose }: { campaignId: string; onClose: () =
       {!SITE_KEY && (
         <p className="text-[11px] text-muted-foreground">Security check disabled in preview.</p>
       )}
+      <PrivacyNotice purpose="donation" />
       <Button type="submit" className="w-full" size="lg" disabled={busy || (CAPTCHA_REQUIRED && !captchaToken)}>
-        {busy ? "Redirecting…" : `Donate ${cad((Number(amount) || 0) + (Number(tip) || 0))}`}
+        {busy ? d.redirecting : `${d.donate} ${cad((Number(amount) || 0) + (Number(tip) || 0))}`}
       </Button>
     </form>
   );

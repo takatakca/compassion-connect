@@ -1,5 +1,6 @@
 # Work log
 
+- 2026-12-11 | Taktak (Claude) | taktak/loi25-confidentialite → PR #3 | active | Reste Loi 25 : espagnol (essentiel), export et demande de suppression du compte, mention sous les formulaires, conditions en français | CI, notes, PR non fusionnée (B-11)
 - 2026-12-11 | Taktak (Claude) | taktak/loi25-confidentialite → PR #3 | PR #3 (CI verte 48727841852, non fusionnée : texte légal à approuver par Matt) | Loi 25 : politique de confidentialité FR/EN, responsable nommé, sujet « confidentialité », pied de page traduit ; constat B-10 (site en ligne = dépôt revers-canada-hope) | oui de Matt sur le texte puis fusion ; B-07, B-08
 - 2026-12-10 | Taktak (Claude) | main | blocked: B-07 domaine (Matt) et B-08 accès Coolify, reconfirmés en direct | Reconfirmation des deux blocages + analyse de concurrent direct (docs/CONCURRENCE.md) | décision de domaine et accès Coolify, puis docs/COOLIFY.md
 - 2026-12-06 | Taktak (Claude) | main | blocked: navigateur/Coolify non connectés, domaine et secrets LIVE à fournir | Déploiement LIVE sur Coolify | voir docs/BLOCAGES.md B-02, B-07, B-08
