@@ -6,7 +6,8 @@
 - [x] PR #3 Loi 25, CI verte, 41 tests.
 - [ ] Matt : approuver le texte légal puis fusionner la PR #3 (B-11).
 - [ ] Matt : décider B-07 en tenant compte de B-10 (deux applications REVERS).
-- [ ] Reste Loi 25 (`docs/LOI25.md`) : espagnol, export/suppression en libre-service, mention sous chaque formulaire.
+- [x] Reste Loi 25 fait sur la PR #3 (`587c5f9`, CI verte 48894527840) : espagnol (essentiel), export et demande de suppression, mentions sous les formulaires, conditions en français.
+- [ ] Espagnol : accueil, création de collecte, tableau de bord. Pop-up d'inscription : absent du dépôt, aucun rabais noté.
 
 ## 2026-12-10 — Taktak : reconfirmation, notes seulement
 - [x] Revérifier en direct : `main` `ea98704` CI verte ; `reverscanada.ca` = RêvPÈRE ; `/api/health` 404.
