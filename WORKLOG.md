@@ -1,5 +1,7 @@
 # Work log
 
+- 2026-12-14 | GPT-6.2 Chat | taktak/loi25-confidentialite → PR #3 | active | Succession from SC4NNER (active PR #14); scoped homepage search/hero accessibility and localization, two-phase release check | No main merge/deploy or financial activity; verify branch and public domain separately.
+
 - 2026-12-11 | Taktak (Claude) | taktak/loi25-confidentialite → PR #3 | PR #3 (CI verte 48894527840 sur 587c5f9, 48 tests ; non fusionnée : texte légal à approuver par Matt, B-11) | Loi 25 : politique FR/EN/ES, responsable nommé, sélecteur 3 langues, export et demande de suppression du compte, mentions sous les formulaires, conditions en français ; constat B-10 | oui de Matt sur le texte puis fusion ; B-07, B-08
 - 2026-12-10 | Taktak (Claude) | main | blocked: B-07 domaine (Matt) et B-08 accès Coolify, reconfirmés en direct | Reconfirmation des deux blocages + analyse de concurrent direct (docs/CONCURRENCE.md) | décision de domaine et accès Coolify, puis docs/COOLIFY.md
 - 2026-12-06 | Taktak (Claude) | main | blocked: navigateur/Coolify non connectés, domaine et secrets LIVE à fournir | Déploiement LIVE sur Coolify | voir docs/BLOCAGES.md B-02, B-07, B-08
