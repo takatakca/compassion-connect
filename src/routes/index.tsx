@@ -9,6 +9,13 @@ import { supabaseConfigured } from "@/lib/supabase";
 import { getHomepageCampaigns } from "@/lib/homepage.functions";
 import type { Campaign } from "@/lib/types";
 import { useState } from "react";
+import { useI18n, type UiLang } from "@/lib/i18n";
+
+const HOME_HERO: Record<UiLang, { badge: string; heading: string; emphasis: string; location: string; intro: string; start: string; donate: string; explore: string; searchLabel: string; search: string; demo: string; imageAlt: string; community: string; built: string }> = {
+  en: { badge: "Made in Canada", heading: "Raise funds. Support people.", emphasis: "Help communities", location: "across Canada.", intro: "Create a fundraiser in minutes, share your story, and receive support from people who care.", start: "Start a fundraiser", donate: "Donate now", explore: "Explore fundraisers", searchLabel: "Search fundraisers", search: "Search", demo: "Demo preview — the fundraisers, donation counts and amounts below are illustrative, not live.", imageAlt: "Canadians supporting each other", community: "Community first", built: "Built for Canadians" },
+  fr: { badge: "Fait au Canada", heading: "Collectez des fonds. Soutenez les gens.", emphasis: "Aidez les communautés", location: "partout au Canada.", intro: "Créez une collecte en quelques minutes, partagez votre histoire et recevez le soutien de personnes qui souhaitent vous aider.", start: "Créer une collecte", donate: "Faire un don", explore: "Explorer les collectes", searchLabel: "Rechercher des collectes", search: "Rechercher", demo: "Aperçu de démonstration — les collectes, le nombre de dons et les montants ci-dessous sont illustratifs et non réels.", imageAlt: "Des Canadiens qui se soutiennent", community: "La communauté d’abord", built: "Conçu pour les Canadiens" },
+  es: { badge: "Hecho en Canadá", heading: "Recauda fondos. Apoya a las personas.", emphasis: "Ayuda a las comunidades", location: "de todo Canadá.", intro: "Crea una colecta en minutos, comparte tu historia y recibe el apoyo de personas que quieren ayudarte.", start: "Crear una colecta", donate: "Donar ahora", explore: "Explorar colectas", searchLabel: "Buscar colectas", search: "Buscar", demo: "Vista de demostración: las colectas, las cantidades de donaciones y los importes son ilustrativos, no reales.", imageAlt: "Canadienses apoyándose mutuamente", community: "La comunidad primero", built: "Diseñado para los canadienses" },
+};
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -42,6 +49,8 @@ function Section({ title, subtitle, icon: Icon, campaigns }: { title: string; su
 
 function HomePage() {
   const navigate = useNavigate();
+  const { uiLang } = useI18n();
+  const copy = HOME_HERO[uiLang];
   const [q, setQ] = useState("");
 
   const { data } = useQuery({
@@ -65,7 +74,7 @@ function HomePage() {
     <>
       {demoMode && (
         <div role="status" className="border-b border-amber-300 bg-amber-50 px-4 py-3 text-center text-sm text-amber-950">
-          Demo preview — the fundraisers, donation counts and amounts below are illustrative, not live.
+          {copy.demo}
         </div>
       )}
       {/* Hero */}
@@ -73,47 +82,48 @@ function HomePage() {
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 md:grid-cols-2 md:py-24">
           <div className="flex flex-col justify-center">
             <span className="mb-4 inline-flex w-fit items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              <Sparkles className="h-3 w-3" /> Made in Canada
+              <Sparkles aria-hidden="true" className="h-3 w-3" /> {copy.badge}
             </span>
             <h1 className="text-4xl font-bold tracking-tight md:text-5xl lg:text-6xl">
-              Raise funds. Support people.{" "}
-              <span className="text-primary">Help communities</span> across Canada.
+              {copy.heading}{" "}
+              <span className="text-primary">{copy.emphasis}</span>{" "}{copy.location}
             </h1>
             <p className="mt-5 text-lg text-muted-foreground">
-              Create a fundraiser in minutes, share your story, and receive support from people who care.
+              {copy.intro}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg"><Link to="/start">Start a fundraiser</Link></Button>
-              <Button asChild size="lg" variant="outline"><Link to="/browse">Donate now</Link></Button>
-              <Button asChild size="lg" variant="ghost"><Link to="/browse">Explore fundraisers</Link></Button>
+              <Button asChild size="lg"><Link to="/start">{copy.start}</Link></Button>
+              <Button asChild size="lg" variant="outline"><Link to="/browse">{copy.donate}</Link></Button>
+              <Button asChild size="lg" variant="ghost"><Link to="/browse">{copy.explore}</Link></Button>
             </div>
             <form
               className="mt-8 flex max-w-md gap-2"
               onSubmit={(e) => { e.preventDefault(); navigate({ to: "/browse", search: { q } as never }); }}
             >
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <div className="relative min-w-0 flex-1">
+                <Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder="Search fundraisers..."
+                  aria-label={copy.searchLabel}
+                  placeholder={copy.searchLabel}
                   className="pl-9"
                 />
               </div>
-              <Button type="submit">Search</Button>
+              <Button type="submit">{copy.search}</Button>
             </form>
           </div>
           <div className="relative">
             <div className="aspect-square overflow-hidden rounded-2xl bg-muted shadow-2xl">
               <img
                 src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=900&q=80"
-                alt="Canadians supporting each other"
+                alt={copy.imageAlt}
                 className="h-full w-full object-cover"
               />
             </div>
             <div className="absolute -bottom-6 -left-6 hidden rounded-xl border bg-card p-4 shadow-lg md:block">
-              <div className="text-xl font-bold text-primary">Community first</div>
-              <div className="text-xs text-muted-foreground">Built for Canadians</div>
+              <div className="text-xl font-bold text-primary">{copy.community}</div>
+              <div className="text-xs text-muted-foreground">{copy.built}</div>
             </div>
           </div>
         </div>
@@ -221,9 +231,9 @@ function HomePage() {
             Whether you need help or you want to give it, REVERS CANADA is the easiest way to bring Canadians together.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button asChild size="lg" variant="secondary"><Link to="/start">Start a fundraiser</Link></Button>
+            <Button asChild size="lg" variant="secondary"><Link to="/start">{copy.start}</Link></Button>
             <Button asChild size="lg" variant="outline" className="bg-transparent text-primary-foreground border-primary-foreground/40 hover:bg-primary-foreground/10">
-              <Link to="/browse">Donate now</Link>
+              <Link to="/browse">{copy.donate}</Link>
             </Button>
           </div>
         </div>
