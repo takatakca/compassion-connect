@@ -1,6 +1,6 @@
 # Blocages — REVERS CANADA (compassion-connect)
 
-Mis à jour le 2026-12-16 15:00 (America/Toronto). Signé Taktak. Un blocage = un geste humain ou une ressource manquante ; le reste du travail continue.
+Mis à jour le 2026-12-16 12:30 (America/Toronto). Signé Taktak. Un blocage = un geste humain ou une ressource manquante ; le reste du travail continue.
 
 | ID | Blocage | Preuve | Geste requis | Qui |
 | --- | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ La politique de confidentialité nomme Pierre Lévesque et engage REVERS (répon
 
 Mise à jour 18:40 : la PR #3 contient maintenant aussi l'espagnol (essentiel), l'export et la demande de suppression du compte, les mentions sous les formulaires et les conditions en français (tête `587c5f9`, CI verte 48894527840). B-11 s'applique à l'ensemble : politique en trois langues, conditions, et engagement de réponse en 30 jours. Les traductions espagnoles n'ont pas été relues par une personne hispanophone. B-07, B-08, B-09, B-10 inchangés.
 
-## Reconfirmation en direct — 2026-12-16 13:00 (Taktak)
+## Reconfirmation en direct — 2026-12-16 12:15 (Taktak)
 
 - `main` = `cb96fcc`, inchangé depuis le 2026-12-11. PR #3 ouverte, non fusionnée, tête `a54df5c` puis commit de notes.
 - `reverscanada.ca/api/health` → 404 : compassion-connect n'est toujours publié nulle part. B-07, B-08, B-09, B-10, B-11 inchangés.
@@ -59,4 +59,6 @@ Run 49857395931 (2026-12-16, tête `a54df5c`) : `runner_id=0`, 0 étape, annotat
 
 Contournement utilisé le 2026-12-16, sans achat : copie exacte de `a54df5c`, dépendances du fichier de verrouillage prises sur le registre npm public, puis build, typecheck, 57 tests, 5 tests TLS Node et démarrage du serveur compilé (`/api/health` = `a54df5c`). Détail dans `docs/LOI25.md` (branche de la PR). Ce n'est pas une CI : Bun 1.4.4 au lieu de 1.3.2.
 
-Mise à jour 15:00 (2026-12-16) : état en direct inchangé (`reverscanada.ca/api/health` 404 ; PR #3 ouverte, non fusionnée). La PR contient maintenant aussi parcourir, connexion, inscription, confirmation de don et 77 messages d'erreur du serveur en trois langues (code `1d3940b`, vérifié hors CI). B-01 toujours actif : les runs 49857395931 et 49857961975 ont été refusés pour facturation. Nouveau point pour B-11 : les deux cases de consentement de l'inscription et la phrase de consentement du don s'affichent maintenant dans la langue choisie ; leurs traductions sont à valider avec le reste du texte légal.
+Mise à jour 12:30 (2026-12-16) : état en direct inchangé (`reverscanada.ca/api/health` 404 ; PR #3 ouverte, non fusionnée). La PR contient maintenant aussi parcourir, connexion, inscription, confirmation de don et 77 messages d'erreur du serveur en trois langues (code `1d3940b`, vérifié hors CI). B-01 toujours actif : les runs 49857395931 et 49857961975 ont été refusés pour facturation. Nouveau point pour B-11 : les deux cases de consentement de l'inscription et la phrase de consentement du don s'affichent maintenant dans la langue choisie ; leurs traductions sont à valider avec le reste du texte légal.
+
+Correction : les heures du 2026-12-16 inscrites plus tôt dans ces notes (13:00, 13:30, 15:00) étaient en avance ; les heures réelles sont environ 12:15, 12:20 et 12:30 (America/Toronto). Les deux notes Drive du jour portent encore 13:30 et 15:00 dans leur titre intérieur.
