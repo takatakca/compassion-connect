@@ -7,7 +7,9 @@
 - [ ] Matt : facturation GitHub Actions (achat) — B-01 rouvert.
 - [ ] Page Vérification du tableau de bord en trois langues.
 - [x] Parcourir, connexion, inscription, don et messages d'erreur du serveur en trois langues (`1d3940b`, 61 tests, vérifié hors CI).
-- [ ] Pages d'information non-politiques en trois langues ; espagnol des pages déjà FR/EN ; pages secondaires de connexion (liste dans `docs/LOI25.md`).
+- [x] Huit pages d'information non-politiques en trois langues (PR #3, `1ca1eb7`, vérifié hors CI le 2026-12-16).
+- [ ] Espagnol des dix pages déjà FR/EN ; titres d'onglet ; pages secondaires de connexion (liste dans `docs/LOI25.md`).
+- [ ] Après B-11 seulement : traduire les six pages de politiques.
 - [ ] Six pages de politiques : à traduire après validation du texte légal (B-11).
 - [ ] Voir FR et ES dans un navigateur.
 

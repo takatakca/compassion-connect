@@ -1,5 +1,15 @@
 # AGENT HANDOFF — REVERS CANADA
 
+## Relève prioritaire — Taktak, 2026-12-16 12:50 (America/Toronto)
+
+**Fait sur la PR #3 (non fusionnée, B-11)** : huit pages d'information non-politiques en français, anglais et espagnol (`src/lib/copy/info.ts`) : `about`, `help`, `how-it-works`, `categories`, `pricing`, `trust-safety`, `security`, `fundraising-tips`. Les six pages de politiques et la page Vérification ne sont pas touchées (un test le vérifie). Deux corrections de contenu : frais du centre d'aide alignés sur la page de prix ; notes pour opérateurs retirées de la page Sécurité.
+
+**Vérifié hors CI** (B-01 actif, run 49859928168 refusé) sur copie exacte de `1ca1eb7` : build, typecheck, 66 tests, 5 tests TLS Node, serveur compilé 200 sur les huit pages et `/api/health` = `1ca1eb7`. **Non vérifié** : affichage FR/ES dans un navigateur ; relecture de l'espagnol ; les affirmations publiques listées dans `docs/LOI25.md`.
+
+**Reste sans Matt** : espagnol des dix pages déjà FR/EN (`for-fathers`, `how-we-help`, `community`, `events`, `housing`, `ventures`, `humanitarian.cuba`, `get-involved`, `get-help`, `contact`) ; titres d'onglet (`head`) ; pages secondaires de connexion. **Reste avec Matt** : B-01 (achat), B-11 (texte légal, six pages de politiques, affirmations à confirmer, fusion), B-07 + B-10 (domaine), B-08 (Coolify), coordonnées du responsable de la protection des renseignements.
+
+---
+
 ## Relève prioritaire — Taktak, 2026-12-16 12:30 (America/Toronto)
 
 **Fait sur la PR #3 (non fusionnée, B-11)** : parcourir, connexion, inscription, formulaire de don (validation, consentement), confirmation et annulation de don en français, anglais et espagnol (`src/lib/copy/public.ts`) ; 77 messages d'erreur du serveur traduits à l'affichage (`src/lib/copy/errors.ts`), sans toucher au serveur. Page Vérification du tableau de bord non touchée.
