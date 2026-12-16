@@ -100,3 +100,5 @@ Reste en anglais seulement, quelle que soit la langue :
 - Pages secondaires de connexion (`auth.otp`, `auth.sms`, `auth.verify-email`, `auth.verify-phone`, `auth.reset-password`, `auth.callback`), la page d'une collecte hors formulaire de don, les cartes de collecte, le signalement.
 - Les messages venant du fournisseur de connexion (mot de passe invalide, etc.) et ceux réservés à l'administration.
 - La page Vérification du tableau de bord.
+
+Vérification de l'après-midi du 2026-12-16 : CI GitHub toujours refusée (B-01). Sur une copie exacte du commit `1d3940b` : build réussi, `tsc --noEmit` sans erreur, 61 tests sur 61, 5 tests TLS sous Node, et le serveur compilé répond 200 sur `/`, `/login`, `/signup`, `/start`, `/privacy`, `/terms`, `/donation/cancel`, `/dashboard` et `/browse` (après sa redirection habituelle vers `?sort=newest`), avec `/api/health` = `1d3940b`. Mêmes écarts que le matin : Bun 1.4.4, aucun affichage vu dans un navigateur.
