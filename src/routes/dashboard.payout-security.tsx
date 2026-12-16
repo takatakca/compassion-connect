@@ -4,6 +4,8 @@ import { listMyVerifications } from "@/lib/verification.functions";
 import { getMySecurityStatus } from "@/lib/fraud.functions";
 import { CheckCircle2, AlertTriangle, Banknote } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n";
+import { DASHBOARD_COPY } from "@/lib/copy/dashboard";
 
 export const Route = createFileRoute("/dashboard/payout-security")({
   head: () => ({ meta: [{ title: "Payout security — REVERS CANADA" }] }),
@@ -23,6 +25,8 @@ function Item({ ok, label, action }: { ok: boolean; label: string; action?: Reac
 }
 
 function PayoutSecurityPage() {
+  const { uiLang } = useI18n();
+  const t = DASHBOARD_COPY[uiLang].payout;
   const { data: vs } = useQuery({ queryKey: ["my-verifications"], queryFn: () => listMyVerifications() });
   const { data: sec } = useQuery({ queryKey: ["my-security"], queryFn: () => getMySecurityStatus() });
   const rows = vs?.rows ?? [];
@@ -39,30 +43,27 @@ function PayoutSecurityPage() {
     <div className="space-y-6">
       <header className="flex items-center gap-2">
         <Banknote className="h-6 w-6 text-primary" />
-        <h1 className="text-2xl font-bold">Payout security</h1>
+        <h1 className="text-2xl font-bold">{t.title}</h1>
       </header>
 
       <div className={`rounded-md border-2 p-4 ${canWithdraw ? "border-green-500 bg-green-50 dark:bg-green-950/20" : "border-amber-500 bg-amber-50 dark:bg-amber-950/20"}`}>
-        <p className="font-semibold">{canWithdraw ? "Withdrawals unlocked" : "Withdrawals locked"}</p>
-        <p className="text-sm text-muted-foreground">Security score: {100 - score}/100 · Risk: {risk}</p>
+        <p className="font-semibold">{canWithdraw ? t.unlocked : t.locked}</p>
+        <p className="text-sm text-muted-foreground">{t.score} {100 - score}/100 · {t.risk} {t.riskLevels[risk] ?? risk}</p>
       </div>
 
       <section className="space-y-2">
-        <h2 className="text-sm font-semibold uppercase text-muted-foreground">Required for payout</h2>
-        <Item ok={identity} label="Identity verification approved" action={!identity && <Button asChild size="sm" variant="outline"><Link to="/dashboard/verification">Submit</Link></Button>} />
-        <Item ok={beneficiary} label="Beneficiary verification approved (if applicable)" action={!beneficiary && <Button asChild size="sm" variant="outline"><Link to="/dashboard/verification">Submit</Link></Button>} />
-        <Item ok={payout} label="Payout verification approved" action={!payout && <Button asChild size="sm" variant="outline"><Link to="/dashboard/verification">Submit</Link></Button>} />
-        <Item ok={false} label="Stripe Connect onboarding (placeholder)" />
-        <Item ok={!profile?.suspended} label="Account in good standing" />
+        <h2 className="text-sm font-semibold uppercase text-muted-foreground">{t.required}</h2>
+        <Item ok={identity} label={t.identity} action={!identity && <Button asChild size="sm" variant="outline"><Link to="/dashboard/verification">{t.submit}</Link></Button>} />
+        <Item ok={beneficiary} label={t.beneficiary} action={!beneficiary && <Button asChild size="sm" variant="outline"><Link to="/dashboard/verification">{t.submit}</Link></Button>} />
+        <Item ok={payout} label={t.payoutCheck} action={!payout && <Button asChild size="sm" variant="outline"><Link to="/dashboard/verification">{t.submit}</Link></Button>} />
+        <Item ok={false} label={t.stripe} />
+        <Item ok={!profile?.suspended} label={t.standing} />
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-sm font-semibold uppercase text-muted-foreground">Document checklist</h2>
+        <h2 className="text-sm font-semibold uppercase text-muted-foreground">{t.checklist}</h2>
         <ul className="list-disc pl-5 text-sm text-muted-foreground">
-          <li>Government-issued photo ID</li>
-          <li>Proof of address (utility bill, bank statement)</li>
-          <li>Void cheque or bank confirmation letter</li>
-          <li>If beneficiary is different: signed consent letter</li>
+          {t.docs.map((x) => <li key={x}>{x}</li>)}
         </ul>
       </section>
     </div>

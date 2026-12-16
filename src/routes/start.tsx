@@ -13,6 +13,9 @@ import { saveDraftCampaign, getDraftCampaignById, publishDraftCampaign } from "@
 import { useAuth } from "@/hooks/use-auth";
 import { cad, pct } from "@/lib/format";
 import { validateDraftForReview } from "@/lib/fundraiser-review";
+import { useI18n } from "@/lib/i18n";
+import { START_COPY } from "@/lib/copy/start";
+import { categoryLabel } from "@/lib/copy/home";
 
 export const Route = createFileRoute("/start")({
   validateSearch: (s: Record<string, unknown>): { draft?: string } =>
@@ -21,7 +24,7 @@ export const Route = createFileRoute("/start")({
   component: StartPage,
 });
 
-const STEPS = ["Beneficiary", "Category", "Basics", "Story", "Organizer", "Media", "Preview"] as const;
+const STEP_COUNT = 7;
 
 interface FormData {
   beneficiary_type: string;
@@ -69,19 +72,14 @@ const empty: FormData = {
 
 const DRAFT_KEY = "revers_draft_campaign";
 
-const STORY_PROMPTS = [
-  "Who are the funds for?",
-  "What happened?",
-  "Why is support needed now?",
-  "How will the money be used?",
-  "What impact will donations make?",
-];
 
 function wordCount(s: string) { return s.trim() ? s.trim().split(/\s+/).length : 0; }
 function emailValid(e: string) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
 
 function StartPage() {
   const navigate = useNavigate();
+  const { uiLang } = useI18n();
+  const c = START_COPY[uiLang];
   const { draft: draftId } = Route.useSearch();
   const { user, configured } = useAuth();
   const [step, setStep] = useState(0);
@@ -146,24 +144,24 @@ function StartPage() {
     const invalid = validateDraftForReview(data);
     if (invalid) return invalid;
     if (!data.consent_truthful || !data.consent_permission || !data.consent_verification || !data.consent_terms) {
-      return "Please accept all four legal consent checkboxes in the Preview step";
+      return c.tConsents;
     }
     return null;
   }
 
   async function handleImageUpload(file: File) {
     if (!configured || !user) {
-      toast.error("Sign in to upload images. You can paste an image URL for now.");
+      toast.error(c.tSignInUpload);
       return;
     }
     setUploading(true);
     try {
       const url = await uploadCoverImage(file, user.id, currentDraftId);
       set("cover_image_url", url);
-      toast.success("Image uploaded");
+      toast.success(c.tUploaded);
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : "Upload failed";
-      toast.error(`Upload failed: ${msg}. You can paste an image URL instead.`);
+      console.error("cover upload failed", e instanceof Error ? e.message : e);
+      toast.error(c.tUploadFailed);
     } finally { setUploading(false); }
   }
 
@@ -191,7 +189,7 @@ function StartPage() {
   async function saveDraft() {
     if (!configured || !user) {
       try { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); } catch { /* noop */ }
-      toast.success("Draft saved locally. Sign in to save it to your account.");
+      toast.success(c.tDraftLocal);
       return;
     }
     setSavingDraft(true);
@@ -200,7 +198,7 @@ function StartPage() {
       if (!res.ok) { toast.error(res.error); return; }
       setCurrentDraftId(res.id);
       try { localStorage.removeItem(DRAFT_KEY); } catch { /* noop */ }
-      toast.success("Draft saved to your account");
+      toast.success(c.tDraftSaved);
     } finally { setSavingDraft(false); }
   }
 
@@ -208,14 +206,14 @@ function StartPage() {
     const err = validateForPublish();
     if (err) { toast.error(err); return; }
     if (wordCount(data.story) < 100) {
-      if (!confirm("Your story is under 100 words. Publish anyway?")) return;
+      if (!confirm(c.confirmShort)) return;
     }
     if (!configured) {
-      toast.success("Preview mode — connect Supabase to publish real fundraisers.");
+      toast.success(c.tPreviewOnly);
       return;
     }
     if (!user) {
-      toast.error("Please sign in to publish a campaign.");
+      toast.error(c.tSignInPublish);
       navigate({ to: "/signup" });
       return;
     }
@@ -233,10 +231,10 @@ function StartPage() {
       } });
       if (!pub.ok) { toast.error(pub.error); return; }
       try { localStorage.removeItem(DRAFT_KEY); } catch { /* noop */ }
-      toast.success("Fundraiser submitted for review!");
+      toast.success(c.tSubmitted);
       navigate({ to: "/fundraiser/$id", params: { id: pub.id } });
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : "Publish failed";
+      const msg = e instanceof Error ? e.message : c.tPublishFailed;
       toast.error(msg);
     } finally { setSubmitting(false); }
   }
@@ -249,51 +247,51 @@ function StartPage() {
     <div className="mx-auto max-w-2xl px-4 py-12">
       {!configured && (
         <div className="mb-6 rounded-md border border-dashed bg-muted/40 p-3 text-xs text-muted-foreground">
-          Preview mode — drafts saved locally. Connect Supabase to publish real fundraisers.
+          {c.previewMode}
         </div>
       )}
       <div className="mb-8 flex items-center gap-1">
-        {STEPS.map((label, i) => (
+        {c.steps.map((label, i) => (
           <div key={label} className="flex flex-1 items-center gap-1">
             <div className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${
               i <= step ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
             }`}>{i + 1}</div>
-            {i < STEPS.length - 1 && <div className={`h-1 flex-1 rounded ${i < step ? "bg-primary" : "bg-muted"}`} />}
+            {i < STEP_COUNT - 1 && <div className={`h-1 flex-1 rounded ${i < step ? "bg-primary" : "bg-muted"}`} />}
           </div>
         ))}
       </div>
-      <h1 className="text-2xl font-bold">{STEPS[step]}</h1>
+      <h1 className="text-2xl font-bold">{c.steps[step]}</h1>
 
       <div className="mt-6 space-y-4 rounded-xl border bg-card p-6">
         {step === 0 && (
           <div className="grid gap-3">
-            <Label>Who are you fundraising for?</Label>
+            <Label>{c.who}</Label>
             {BENEFICIARY_TYPES.map((b) => (
               <label key={b.value} className={`flex cursor-pointer items-center gap-2 rounded-md border p-3 hover:bg-accent ${data.beneficiary_type === b.value ? "border-primary bg-accent" : ""}`}>
                 <input type="radio" checked={data.beneficiary_type === b.value} onChange={() => set("beneficiary_type", b.value)} />
-                <span>{b.label}</span>
+                <span>{c.beneficiary[b.value] ?? b.label}</span>
               </label>
             ))}
           </div>
         )}
         {step === 1 && (
           <div className="grid grid-cols-2 gap-3">
-            {CATEGORIES.map((c) => (
-              <button key={c} type="button" onClick={() => set("category", c)}
-                className={`rounded-md border p-4 text-left text-sm font-semibold ${data.category === c ? "border-primary bg-accent" : ""}`}>
-                {c}
+            {CATEGORIES.map((cat) => (
+              <button key={cat} type="button" onClick={() => set("category", cat)}
+                className={`rounded-md border p-4 text-left text-sm font-semibold ${data.category === cat ? "border-primary bg-accent" : ""}`}>
+                {categoryLabel(cat, uiLang).name}
               </button>
             ))}
           </div>
         )}
         {step === 2 && (
           <div className="space-y-4">
-            <div><Label>Fundraiser title</Label><Input value={data.title} onChange={(e) => set("title", e.target.value)} placeholder="A clear, hopeful title" /></div>
-            <div><Label>Goal amount (CAD)</Label><Input type="number" min={100} value={data.goal_amount} onChange={(e) => set("goal_amount", Number(e.target.value))} /></div>
+            <div><Label>{c.title}</Label><Input value={data.title} onChange={(e) => set("title", e.target.value)} placeholder={c.titlePh} /></div>
+            <div><Label>{c.goal}</Label><Input type="number" min={100} value={data.goal_amount} onChange={(e) => set("goal_amount", Number(e.target.value))} /></div>
             <div className="grid grid-cols-2 gap-3">
-              <div><Label>City</Label><Input value={data.city} onChange={(e) => set("city", e.target.value)} /></div>
+              <div><Label>{c.city}</Label><Input value={data.city} onChange={(e) => set("city", e.target.value)} /></div>
               <div>
-                <Label>Province</Label>
+                <Label>{c.province}</Label>
                 <select className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
                   value={data.province} onChange={(e) => set("province", e.target.value)}>
                   {PROVINCES.map((p) => <option key={p}>{p}</option>)}
@@ -302,14 +300,14 @@ function StartPage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Urgency</Label>
+                <Label>{c.urgency}</Label>
                 <select className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
                   value={data.urgency} onChange={(e) => set("urgency", e.target.value as Urgency)}>
-                  <option value="normal">Normal</option><option value="urgent">Urgent</option><option value="critical">Critical</option>
+                  <option value="normal">{c.urgencyLabels.normal}</option><option value="urgent">{c.urgencyLabels.urgent}</option><option value="critical">{c.urgencyLabels.critical}</option>
                 </select>
               </div>
               <div>
-                <Label>Deadline (optional)</Label>
+                <Label>{c.deadline}</Label>
                 <Input type="date" value={data.deadline} onChange={(e) => set("deadline", e.target.value)} />
               </div>
             </div>
@@ -317,15 +315,15 @@ function StartPage() {
         )}
         {step === 3 && (
           <div>
-            <Label>Tell your story</Label>
-            <Textarea rows={12} value={data.story} onChange={(e) => set("story", e.target.value)} placeholder="Share why this fundraiser matters." />
+            <Label>{c.story}</Label>
+            <Textarea rows={12} value={data.story} onChange={(e) => set("story", e.target.value)} placeholder={c.storyPh} />
             <div className="mt-2 flex items-center justify-between text-xs">
-              <span className={wc < 100 ? "text-muted-foreground" : "text-success"}>{wc} words {wc < 100 && `(at least 100 recommended)`}</span>
+              <span className={wc < 100 ? "text-muted-foreground" : "text-success"}>{wc} {c.words} {wc < 100 && c.wordsHint}</span>
             </div>
             <div className="mt-4 rounded-md bg-muted/50 p-3 text-xs">
-              <strong className="block mb-1">Helpful prompts:</strong>
+              <strong className="block mb-1">{c.promptsTitle}</strong>
               <ul className="list-disc pl-5 space-y-0.5 text-muted-foreground">
-                {STORY_PROMPTS.map((p) => <li key={p}>{p}</li>)}
+                {c.prompts.map((p) => <li key={p}>{p}</li>)}
               </ul>
             </div>
           </div>
@@ -333,34 +331,34 @@ function StartPage() {
         {step === 4 && (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
-              <div><Label>Organizer full name</Label><Input value={data.organizer_name} onChange={(e) => set("organizer_name", e.target.value)} /></div>
-              <div><Label>Organizer email</Label><Input type="email" value={data.organizer_email} onChange={(e) => set("organizer_email", e.target.value)} /></div>
+              <div><Label>{c.orgName}</Label><Input value={data.organizer_name} onChange={(e) => set("organizer_name", e.target.value)} /></div>
+              <div><Label>{c.orgEmail}</Label><Input type="email" value={data.organizer_email} onChange={(e) => set("organizer_email", e.target.value)} /></div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div><Label>Organizer phone</Label><Input type="tel" value={data.organizer_phone} onChange={(e) => set("organizer_phone", e.target.value)} /></div>
-              <div><Label>Relationship to beneficiary</Label><Input value={data.organizer_relationship} onChange={(e) => set("organizer_relationship", e.target.value)} placeholder="e.g. parent, friend" /></div>
+              <div><Label>{c.orgPhone}</Label><Input type="tel" value={data.organizer_phone} onChange={(e) => set("organizer_phone", e.target.value)} /></div>
+              <div><Label>{c.orgRel}</Label><Input value={data.organizer_relationship} onChange={(e) => set("organizer_relationship", e.target.value)} placeholder={c.orgRelPh} /></div>
             </div>
-            <div><Label>Beneficiary name (optional)</Label><Input value={data.beneficiary_name} onChange={(e) => set("beneficiary_name", e.target.value)} /></div>
+            <div><Label>{c.benName}</Label><Input value={data.beneficiary_name} onChange={(e) => set("beneficiary_name", e.target.value)} /></div>
             <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
-              Identity verification will be required before any funds can be withdrawn. We may contact you for documentation.
+              {c.verifyNote}
             </p>
           </div>
         )}
         {step === 5 && (
           <div className="space-y-4">
             <div>
-              <Label>Cover image (upload)</Label>
+              <Label>{c.cover}</Label>
               <Input type="file" accept="image/*" disabled={uploading}
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageUpload(f); }} />
-              {uploading && <p className="mt-1 text-xs text-muted-foreground">Uploading…</p>}
+              {uploading && <p className="mt-1 text-xs text-muted-foreground">{c.uploading}</p>}
             </div>
             <div>
-              <Label>Or paste an image URL</Label>
+              <Label>{c.coverUrl}</Label>
               <Input value={data.cover_image_url} onChange={(e) => set("cover_image_url", e.target.value)} placeholder="https://..." />
             </div>
             {(data.cover_image_url || PLACEHOLDER_COVER) && (
               <div className="aspect-video overflow-hidden rounded-lg border bg-muted">
-                <img src={data.cover_image_url || PLACEHOLDER_COVER} alt="Preview" className="h-full w-full object-cover" />
+                <img src={data.cover_image_url || PLACEHOLDER_COVER} alt={c.previewAlt} className="h-full w-full object-cover" />
               </div>
             )}
           </div>
@@ -372,34 +370,29 @@ function StartPage() {
                 <img src={data.cover_image_url || PLACEHOLDER_COVER} alt="" className="h-full w-full object-cover" />
               </div>
               <div className="p-4">
-                <div className="text-xs uppercase text-muted-foreground">{data.category || "Category"}</div>
-                <h3 className="mt-1 font-semibold">{data.title || "Untitled fundraiser"}</h3>
+                <div className="text-xs uppercase text-muted-foreground">{data.category ? categoryLabel(data.category, uiLang).name : c.category}</div>
+                <h3 className="mt-1 font-semibold">{data.title || c.untitled}</h3>
                 <div className="mt-1 text-xs text-muted-foreground">{data.city}, {data.province}</div>
                 <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                   <div className="h-full bg-primary" style={{ width: `${pct(0, data.goal_amount)}%` }} />
                 </div>
-                <div className="mt-2 text-xs"><strong>{cad(0)}</strong> raised of {cad(data.goal_amount)}</div>
+                <div className="mt-2 text-xs"><strong>{cad(0)}</strong> {c.raisedOf} {cad(data.goal_amount)}</div>
               </div>
             </div>
             <div className="rounded-md border p-4 text-sm">
               <div className="font-semibold">{data.title}</div>
-              <div className="mt-1 text-xs text-muted-foreground">By {data.organizer_name || "—"} · {data.urgency}</div>
-              <p className="mt-3 line-clamp-5 whitespace-pre-line text-muted-foreground">{data.story || "No story yet."}</p>
+              <div className="mt-1 text-xs text-muted-foreground">{c.by} {data.organizer_name || "—"} · {c.urgencyLabels[data.urgency] ?? data.urgency}</div>
+              <p className="mt-3 line-clamp-5 whitespace-pre-line text-muted-foreground">{data.story || c.noStory}</p>
             </div>
             <div className="space-y-3 rounded-md border bg-muted/30 p-4 text-sm">
-              <div className="font-semibold">Legal consent</div>
-              {[
-                ["consent_truthful", "All information I've provided is truthful and accurate."],
-                ["consent_permission", "I have permission from the beneficiary (or am the beneficiary)."],
-                ["consent_verification", "I agree to identity and beneficiary verification if requested."],
-                ["consent_terms", "I agree to the Terms, Refund Policy, and Community Guidelines."],
-              ].map(([key, label]) => (
+              <div className="font-semibold">{c.legal}</div>
+              {(["consent_truthful", "consent_permission", "consent_verification", "consent_terms"] as const).map((key) => (
                 <label key={key} className="flex items-start gap-2">
                   <Checkbox
-                    checked={(data as any)[key]}
-                    onCheckedChange={(v) => set(key as keyof typeof data, Boolean(v) as any)}
+                    checked={data[key]}
+                    onCheckedChange={(v) => set(key, Boolean(v))}
                   />
-                  <span>{label}</span>
+                  <span>{c.consents[key]}</span>
                 </label>
               ))}
             </div>
@@ -408,22 +401,22 @@ function StartPage() {
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
-        <Button variant="outline" disabled={step === 0} onClick={() => setStep((s) => s - 1)}>Back</Button>
+        <Button variant="outline" disabled={step === 0} onClick={() => setStep((s) => s - 1)}>{c.back}</Button>
         <div className="flex gap-2">
           <Button variant="outline" onClick={saveDraft} disabled={savingDraft || submitting}>
-            {savingDraft ? "Saving…" : "Save draft"}
+            {savingDraft ? c.saving : c.saveDraft}
           </Button>
-          {step < STEPS.length - 1 ? (
-            <Button onClick={() => setStep((s) => s + 1)}>Next</Button>
+          {step < STEP_COUNT - 1 ? (
+            <Button onClick={() => setStep((s) => s + 1)}>{c.next}</Button>
           ) : (
-            <Button onClick={publish} disabled={submitting}>{submitting ? "Publishing…" : "Publish for review"}</Button>
+            <Button onClick={publish} disabled={submitting}>{submitting ? c.publishing : c.publish}</Button>
           )}
         </div>
       </div>
 
       {!user && configured && (
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          You'll need an account to publish. <Link to="/signup" className="text-primary">Sign up</Link>
+          {c.needAccount} <Link to="/signup" className="text-primary">{c.signUp}</Link>
         </p>
       )}
     </div>

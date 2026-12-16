@@ -44,3 +44,34 @@ Limites :
 - L'espagnol ne couvre pas la page d'accueil, la création de collecte ni le tableau de bord. Le pop-up d'inscription de l'ordre du 2026-12-06 n'existe pas dans ce dépôt : non fait, et aucun montant de rabais n'est noté pour ce projet.
 - Les traductions espagnoles n'ont pas été relues par une personne hispanophone.
 - Points 1 à 3 de la liste « Reste à faire » ci-dessus toujours ouverts (validation juridique, coordonnées du responsable, fournisseur de courriel).
+
+## Mise à jour du 2026-12-16 — Taktak
+
+Suite du commit `2d01f10` (GPT-6.2, 2026-12-14 : haut de la page d'accueil en trois langues). Toujours sur la branche de la PR #3, non fusionnée.
+
+| Zone | État | Preuve |
+| --- | --- | --- |
+| Accueil, sous le haut de page | **Fait en français, anglais et espagnol** | `src/lib/copy/home.ts` ; sections, catégories, étapes, confiance, appels à l'action |
+| Création de collecte (`/start`) | **Fait en trois langues** | `src/lib/copy/start.ts` : étapes, champs, aide, aperçu, quatre déclarations, messages |
+| Tableau de bord | **Fait en trois langues**, sauf la page Vérification | `src/lib/copy/dashboard.ts` : menu, aperçu, mes collectes, dons, notifications, retraits, sécurité, sécurité des versements, modification, nouvelles |
+| Noms des catégories | **Traduits à l'affichage** | `categoryLabel` ; la valeur enregistrée reste en anglais |
+| Dates | Suivent la langue choisie | `DATE_LOCALE` |
+
+Ces pages étaient en anglais seulement : le français y manquait aussi.
+
+Garde-fous (`tests/i18n-copy.test.ts`) : mêmes clés dans les trois langues, aucun texte vide, aucune phrase anglaise restée dans les pages traduites, valeurs enregistrées inchangées.
+
+Limites :
+
+- **Page Vérification du tableau de bord non traduite** (`dashboard.verification.tsx`) : elle porte le téléversement des pièces d'identité ; laissée telle quelle dans cette passe.
+- **Les quatre déclarations légales** sont maintenant affichées dans la langue choisie, mais l'enregistrement ne garde que quatre cases cochées et la version `revers-fundraiser-2026-10`, pas la langue ni le texte vus. Les traductions de ces déclarations doivent être validées avec le reste (B-05, B-11).
+- Les messages d'erreur renvoyés par le serveur (validation d'une collecte, retrait refusé) restent en anglais.
+- En espagnol, les pages hors de cette liste (parcourir, page d'une collecte hors formulaire de don, connexion, inscription, pages d'information) s'affichent en anglais.
+- Aucune traduction espagnole n'a été relue par une personne hispanophone. Le haut de la page d'accueil a été passé au vouvoiement (« usted ») pour s'accorder avec le reste.
+- Rien n'a été vu dans un navigateur : vérification par compilation, typecheck et tests seulement.
+
+Constats notés en passant, non corrigés :
+
+- L'accueil affiche douze catégories (`CATEGORY_META`) différentes des douze offertes à la création (`CATEGORIES`).
+- La page Sécurité montre à l'utilisateur son « score de fraude », alors que l'export de ses renseignements l'exclut.
+- L'aperçu du tableau de bord affichait « Vérification : non commencée » en dur, quel que soit l'état réel ; remplacé par un lien vers la page Vérification.
