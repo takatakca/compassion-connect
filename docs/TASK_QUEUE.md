@@ -6,7 +6,9 @@
 - [x] Vérification hors CI : build, typecheck, tests, démarrage SSR.
 - [ ] Matt : facturation GitHub Actions (achat) — B-01 rouvert.
 - [ ] Page Vérification du tableau de bord en trois langues.
-- [ ] Espagnol : parcourir, connexion, inscription, pages d'information ; messages d'erreur du serveur.
+- [x] Parcourir, connexion, inscription, don et messages d'erreur du serveur en trois langues (`1d3940b`, 61 tests, vérifié hors CI).
+- [ ] Pages d'information non-politiques en trois langues ; espagnol des pages déjà FR/EN ; pages secondaires de connexion (liste dans `docs/LOI25.md`).
+- [ ] Six pages de politiques : à traduire après validation du texte légal (B-11).
 - [ ] Voir FR et ES dans un navigateur.
 
 ## 2026-12-11 — Taktak : Loi 25 et constat sur le site en ligne

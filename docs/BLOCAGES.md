@@ -1,6 +1,6 @@
 # Blocages — REVERS CANADA (compassion-connect)
 
-Mis à jour le 2026-12-16 13:30 (America/Toronto). Signé Taktak. Un blocage = un geste humain ou une ressource manquante ; le reste du travail continue.
+Mis à jour le 2026-12-16 15:00 (America/Toronto). Signé Taktak. Un blocage = un geste humain ou une ressource manquante ; le reste du travail continue.
 
 | ID | Blocage | Preuve | Geste requis | Qui |
 | --- | --- | --- | --- | --- |
@@ -58,3 +58,5 @@ Mise à jour 18:40 : la PR #3 contient maintenant aussi l'espagnol (essentiel), 
 Run 49857395931 (2026-12-16, tête `a54df5c`) : `runner_id=0`, 0 étape, annotation « The job was not started because recent account payments have failed or your spending limit needs to be increased ». Même cause qu'en octobre. C'est un **achat** : oui explicite de Matt requis, rien fait. Les commits `2d01f10`, `0cf6f2e` (2026-12-14) n'ont eu aucun run non plus.
 
 Contournement utilisé le 2026-12-16, sans achat : copie exacte de `a54df5c`, dépendances du fichier de verrouillage prises sur le registre npm public, puis build, typecheck, 57 tests, 5 tests TLS Node et démarrage du serveur compilé (`/api/health` = `a54df5c`). Détail dans `docs/LOI25.md` (branche de la PR). Ce n'est pas une CI : Bun 1.4.4 au lieu de 1.3.2.
+
+Mise à jour 15:00 (2026-12-16) : état en direct inchangé (`reverscanada.ca/api/health` 404 ; PR #3 ouverte, non fusionnée). La PR contient maintenant aussi parcourir, connexion, inscription, confirmation de don et 77 messages d'erreur du serveur en trois langues (code `1d3940b`, vérifié hors CI). B-01 toujours actif : les runs 49857395931 et 49857961975 ont été refusés pour facturation. Nouveau point pour B-11 : les deux cases de consentement de l'inscription et la phrase de consentement du don s'affichent maintenant dans la langue choisie ; leurs traductions sont à valider avec le reste du texte légal.
