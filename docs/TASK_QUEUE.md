@@ -1,5 +1,14 @@
 # File de tâches — REVERS CANADA
 
+## 2026-12-16 — Taktak : trois langues pour l'accueil, la création de collecte et le tableau de bord
+- [x] Revérification en direct ; `2d01f10` (GPT-6.2) conservé.
+- [x] Accueil, `/start` et tableau de bord en FR/EN/ES sur la PR #3 (`a54df5c`), 57 tests.
+- [x] Vérification hors CI : build, typecheck, tests, démarrage SSR.
+- [ ] Matt : facturation GitHub Actions (achat) — B-01 rouvert.
+- [ ] Page Vérification du tableau de bord en trois langues.
+- [ ] Espagnol : parcourir, connexion, inscription, pages d'information ; messages d'erreur du serveur.
+- [ ] Voir FR et ES dans un navigateur.
+
 ## 2026-12-11 — Taktak : Loi 25 et constat sur le site en ligne
 - [x] Revérification en direct ; blocages B-07, B-08, B-09 inchangés.
 - [x] Constat B-10 : `reverscanada.ca` = dépôt `revers-canada-hope` (`/healthz` release `8277e52`).
