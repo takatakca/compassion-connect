@@ -75,3 +75,5 @@ Constats notés en passant, non corrigés :
 - L'accueil affiche douze catégories (`CATEGORY_META`) différentes des douze offertes à la création (`CATEGORIES`).
 - La page Sécurité montre à l'utilisateur son « score de fraude », alors que l'export de ses renseignements l'exclut.
 - L'aperçu du tableau de bord affichait « Vérification : non commencée » en dur, quel que soit l'état réel ; remplacé par un lien vers la page Vérification.
+
+Vérification du 2026-12-16 : la CI GitHub n'a pas tourné (run 49857395931 refusé avant toute étape : facturation du compte, `docs/BLOCAGES.md` B-01 rouvert). À la place, sur une copie exacte du commit `a54df5c`, avec les versions du fichier de verrouillage téléchargées depuis le registre npm public : `bun run build` réussi, `tsc --noEmit` sans erreur, 57 tests sur 57, 5 tests TLS sous Node, et le serveur compilé répond 200 sur `/`, `/start`, `/privacy`, `/terms`, `/dashboard`, `/contact`, avec `/api/health` = `a54df5c`. Écarts avec la CI : Bun 1.4.4 au lieu de 1.3.2, et aucun affichage en français ou en espagnol vu dans un navigateur.
