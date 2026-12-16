@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { recordPendingFundraiserConsents } from "@/lib/consent.functions";
 import { toast } from "sonner";
+import { localizeError } from "@/lib/copy/errors";
 
 const AGREEMENTS = [
   ["consent_truthful", "All information provided is truthful and accurate."],
@@ -31,7 +32,7 @@ export function PendingFundraiserConsent({
     setBusy(true);
     try {
       const result = await record({ data: { id: fundraiserId, ...checked } });
-      if (!result.ok) toast.error(result.error);
+      if (!result.ok) toast.error(localizeError(result.error));
       else {
         toast.success("Your consent has been recorded. Review is still pending.");
         onAccepted();

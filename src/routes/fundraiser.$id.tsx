@@ -24,6 +24,8 @@ import { CaptchaGate } from "@/components/CaptchaGate";
 import { Honeypot } from "@/components/Honeypot";
 import { PrivacyNotice } from "@/components/PrivacyNotice";
 import { useI18n, type UiLang } from "@/lib/i18n";
+import { PUBLIC_COPY } from "@/lib/copy/public";
+import { localizeError } from "@/lib/copy/errors";
 
 // Donation path in the three offered languages (the essential to translate).
 const DONATE_COPY: Record<UiLang, {
@@ -251,6 +253,7 @@ function DonateCard({ campaign }: { campaign: Campaign }) {
 function DonateForm({ campaignId, onClose }: { campaignId: string; onClose: () => void }) {
   const { uiLang } = useI18n();
   const d = DONATE_COPY[uiLang];
+  const pd = PUBLIC_COPY[uiLang].donation;
   const checkout = useServerFn(createDonationCheckout);
   const [amount, setAmount] = useState("50");
   const [tip, setTip] = useState("0");
@@ -268,10 +271,10 @@ function DonateForm({ campaignId, onClose }: { campaignId: string; onClose: () =
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const amt = Number(amount);
-    if (!(amt >= 1)) { toast.error("Minimum donation is $1 CAD"); return; }
-    if (!name.trim() || !email.trim()) { toast.error("Name and email are required"); return; }
-    if (!consent) { toast.error("Please accept the donation terms to continue"); return; }
-    if (CAPTCHA_REQUIRED && !captchaToken) { toast.error("Please complete the security check."); return; }
+    if (!(amt >= 1)) { toast.error(pd.vMin); return; }
+    if (!name.trim() || !email.trim()) { toast.error(pd.vNameEmail); return; }
+    if (!consent) { toast.error(pd.vAccept); return; }
+    if (CAPTCHA_REQUIRED && !captchaToken) { toast.error(pd.vCaptcha); return; }
     setBusy(true);
     try {
       const res = await checkout({
@@ -288,16 +291,16 @@ function DonateForm({ campaignId, onClose }: { campaignId: string; onClose: () =
         },
       });
       if (!res.ok) {
-        toast.error(res.error || "Could not start checkout");
+        toast.error(res.error ? localizeError(res.error, uiLang) : pd.startFailed);
         if (res.error?.toLowerCase().includes("not configured")) {
-          toast.message("Preview mode — payments disabled");
+          toast.message(pd.previewPayments);
         }
         return;
       }
       if (res.url) window.location.href = res.url;
-      else toast.error("No checkout URL");
+      else toast.error(pd.noCheckout);
     } catch (e: any) {
-      toast.error(e?.message ?? "Checkout failed");
+      toast.error(e?.message ? localizeError(e.message, uiLang) : pd.checkoutFailed);
     } finally { setBusy(false); onClose(); }
   }
 
@@ -340,14 +343,14 @@ function DonateForm({ campaignId, onClose }: { campaignId: string; onClose: () =
       <label className="flex items-start gap-2 rounded-md border bg-muted/40 p-3 text-xs">
         <Checkbox checked={consent} onCheckedChange={(v) => setConsent(Boolean(v))} className="mt-0.5" />
         <span>
-          I understand this is a donation, I agree to the{" "}
-          <Link to="/terms" className="text-primary underline">payment terms</Link> and{" "}
-          <Link to="/refund-policy" className="text-primary underline">refund policy</Link> — refunds are reviewed case by case.
+          {pd.consentA}{" "}
+          <Link to="/terms" className="text-primary underline">{pd.paymentTerms}</Link> {pd.consentAnd}{" "}
+          <Link to="/refund-policy" className="text-primary underline">{pd.refundPolicy}</Link> {pd.consentB}
         </span>
       </label>
       <CaptchaGate onToken={onToken} />
       {!SITE_KEY && (
-        <p className="text-[11px] text-muted-foreground">Security check disabled in preview.</p>
+        <p className="text-[11px] text-muted-foreground">{pd.captchaOff}</p>
       )}
       <PrivacyNotice purpose="donation" />
       <Button type="submit" className="w-full" size="lg" disabled={busy || (CAPTCHA_REQUIRED && !captchaToken)}>

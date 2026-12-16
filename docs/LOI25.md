@@ -77,3 +77,26 @@ Constats notés en passant, non corrigés :
 - L'aperçu du tableau de bord affichait « Vérification : non commencée » en dur, quel que soit l'état réel ; remplacé par un lien vers la page Vérification.
 
 Vérification du 2026-12-16 : la CI GitHub n'a pas tourné (run 49857395931 refusé avant toute étape : facturation du compte, `docs/BLOCAGES.md` B-01 rouvert). À la place, sur une copie exacte du commit `a54df5c`, avec les versions du fichier de verrouillage téléchargées depuis le registre npm public : `bun run build` réussi, `tsc --noEmit` sans erreur, 57 tests sur 57, 5 tests TLS sous Node, et le serveur compilé répond 200 sur `/`, `/start`, `/privacy`, `/terms`, `/dashboard`, `/contact`, avec `/api/health` = `a54df5c`. Écarts avec la CI : Bun 1.4.4 au lieu de 1.3.2, et aucun affichage en français ou en espagnol vu dans un navigateur.
+
+## Mise à jour du 2026-12-16 (après-midi) — Taktak
+
+Toujours sur la branche de la PR #3, non fusionnée. Page Vérification du tableau de bord **non touchée**.
+
+| Zone | État | Preuve |
+| --- | --- | --- |
+| Parcourir les collectes | **Trois langues** | `src/lib/copy/public.ts` (`browse`) ; filtres nommés pour les lecteurs d'écran |
+| Connexion (mot de passe, code par courriel, code par texto) | **Trois langues** | `public.ts` (`login`) |
+| Inscription | **Trois langues**, y compris les messages de validation et les deux cases de consentement | `public.ts` (`signup`) |
+| Formulaire de don : validation, consentement, erreurs | **Trois langues** | `public.ts` (`donation`), `fundraiser.$id.tsx` |
+| Confirmation et annulation de don | **Trois langues** | `donation.success.tsx`, `donation.cancel.tsx` |
+| Messages d'erreur du serveur | **Affichés dans la langue choisie** pour ce qu'un visiteur peut déclencher | `src/lib/copy/errors.ts` : 77 messages. Le texte et la logique du serveur ne changent pas ; un message non listé s'affiche tel que reçu |
+
+Retiré de l'affichage : les indications techniques « (Enable Google in Supabase Auth) » et « (Enable SMS provider in Supabase Auth) » ajoutées aux erreurs de connexion.
+
+Reste en anglais seulement, quelle que soit la langue :
+
+- **Pages d'information à texte fixe**, non traduites dans cette passe : `about`, `help`, `how-it-works`, `categories`, `pricing`, `trust-safety`, `security`, `fundraising-tips`, `donor-protection`, `refund-policy`, `community-guidelines`, `fraud-prevention`, `payout-policy`, `verification-policy`. Six d'entre elles sont des politiques (remboursement, protection des donateurs, versements, vérification, règles de la communauté, prévention de la fraude) : leur traduction doit suivre la validation du texte légal (B-05, B-11).
+- **Pages déjà en français et en anglais, sans espagnol** : `for-fathers`, `how-we-help`, `community`, `events`, `housing`, `ventures`, `humanitarian.cuba`, `get-involved`, `get-help`, `contact`.
+- Pages secondaires de connexion (`auth.otp`, `auth.sms`, `auth.verify-email`, `auth.verify-phone`, `auth.reset-password`, `auth.callback`), la page d'une collecte hors formulaire de don, les cartes de collecte, le signalement.
+- Les messages venant du fournisseur de connexion (mot de passe invalide, etc.) et ceux réservés à l'administration.
+- La page Vérification du tableau de bord.

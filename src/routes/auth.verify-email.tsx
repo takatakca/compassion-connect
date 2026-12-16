@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Mail } from "lucide-react";
 import { z } from "zod";
+import { localizeError } from "@/lib/copy/errors";
 
 const searchSchema = z.object({ email: z.string().email().optional() });
 
@@ -25,7 +26,7 @@ function VerifyEmailPage() {
   const [showOtp, setShowOtp] = useState(false);
 
   async function resend() {
-    if (!supabaseConfigured || !supabase) return toast.error("Auth not configured.");
+    if (!supabaseConfigured || !supabase) return toast.error(localizeError("Auth not configured."));
     if (!email) return toast.error("Enter your email first.");
     setLoading(true);
     const { error } = await supabase.auth.resend({

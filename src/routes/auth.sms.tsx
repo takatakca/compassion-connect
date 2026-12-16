@@ -9,6 +9,7 @@ import { Honeypot } from "@/components/Honeypot";
 import { CaptchaGate } from "@/components/CaptchaGate";
 import { useServerFn } from "@tanstack/react-start";
 import { validateSmsOtpRequestSecurity } from "@/lib/auth-security.functions";
+import { localizeError } from "@/lib/copy/errors";
 
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
 const IS_PROD = import.meta.env.PROD;
@@ -34,11 +35,11 @@ function SmsOtpPage() {
   async function sendCode(e: React.FormEvent) {
     e.preventDefault();
     if (hp) return;
-    if (!supabaseConfigured || !supabase) return toast.error("Auth not configured.");
+    if (!supabaseConfigured || !supabase) return toast.error(localizeError("Auth not configured."));
     if (CAPTCHA_REQUIRED && !captchaToken) return toast.error("Please complete the security check.");
     setLoading(true);
     const pre = await precheck({ data: { phone, hp, captcha_token: captchaToken } });
-    if (!pre.ok) { setLoading(false); return toast.error(pre.error); }
+    if (!pre.ok) { setLoading(false); return toast.error(localizeError(pre.error)); }
     const { error } = await supabase.auth.signInWithOtp({ phone });
     setLoading(false);
     if (error) return toast.error(error.message + " (Enable SMS provider in Supabase Auth)");

@@ -16,6 +16,7 @@ import { validateDraftForReview } from "@/lib/fundraiser-review";
 import { useI18n } from "@/lib/i18n";
 import { START_COPY } from "@/lib/copy/start";
 import { categoryLabel } from "@/lib/copy/home";
+import { localizeError } from "@/lib/copy/errors";
 
 export const Route = createFileRoute("/start")({
   validateSearch: (s: Record<string, unknown>): { draft?: string } =>
@@ -142,7 +143,7 @@ function StartPage() {
 
   function validateForPublish(): string | null {
     const invalid = validateDraftForReview(data);
-    if (invalid) return invalid;
+    if (invalid) return localizeError(invalid, uiLang);
     if (!data.consent_truthful || !data.consent_permission || !data.consent_verification || !data.consent_terms) {
       return c.tConsents;
     }
@@ -195,7 +196,7 @@ function StartPage() {
     setSavingDraft(true);
     try {
       const res = await saveDraftCampaign({ data: toDraftPayload() });
-      if (!res.ok) { toast.error(res.error); return; }
+      if (!res.ok) { toast.error(localizeError(res.error)); return; }
       setCurrentDraftId(res.id);
       try { localStorage.removeItem(DRAFT_KEY); } catch { /* noop */ }
       toast.success(c.tDraftSaved);
@@ -221,7 +222,7 @@ function StartPage() {
     try {
       // Ensure draft exists in DB, then publish
       const saved = await saveDraftCampaign({ data: toDraftPayload() });
-      if (!saved.ok) { toast.error(saved.error); return; }
+      if (!saved.ok) { toast.error(localizeError(saved.error)); return; }
       const pub = await publishDraftCampaign({ data: {
         id: saved.id,
         consent_truthful: data.consent_truthful,
@@ -229,7 +230,7 @@ function StartPage() {
         consent_verification: data.consent_verification,
         consent_terms: data.consent_terms,
       } });
-      if (!pub.ok) { toast.error(pub.error); return; }
+      if (!pub.ok) { toast.error(localizeError(pub.error)); return; }
       try { localStorage.removeItem(DRAFT_KEY); } catch { /* noop */ }
       toast.success(c.tSubmitted);
       navigate({ to: "/fundraiser/$id", params: { id: pub.id } });

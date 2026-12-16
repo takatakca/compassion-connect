@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { localizeError } from "@/lib/copy/errors";
 
 export const Route = createFileRoute("/auth/verify-phone")({
   head: () => ({ meta: [{ title: "Verify phone — REVERS CANADA" }] }),
@@ -19,7 +20,7 @@ function VerifyPhonePage() {
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
-    if (!supabase) return toast.error("Auth not configured.");
+    if (!supabase) return toast.error(localizeError("Auth not configured."));
     setLoading(true);
     const { error } = await supabase.auth.updateUser({ phone });
     setLoading(false);

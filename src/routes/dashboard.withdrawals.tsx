@@ -13,6 +13,7 @@ import type { Campaign } from "@/lib/types";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
 import { DASHBOARD_COPY, DATE_LOCALE } from "@/lib/copy/dashboard";
+import { localizeError } from "@/lib/copy/errors";
 
 export const Route = createFileRoute("/dashboard/withdrawals")({
   head: () => ({ meta: [{ title: "Withdrawals — REVERS CANADA" }] }),
@@ -49,7 +50,7 @@ function Page() {
       campaign_id: campaignId, organizer_id: user.id, amount: Number(amount), payout_method: method,
     } });
     setBusy(false);
-    if (!res.ok) { toast.error(res.error); return; }
+    if (!res.ok) { toast.error(localizeError(res.error)); return; }
     toast.success(t.requested);
     setAmount(""); refresh();
   }

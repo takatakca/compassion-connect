@@ -7,6 +7,9 @@ import { join } from "node:path";
 import { HOME_COPY, CATEGORY_LABELS, categoryLabel } from "../src/lib/copy/home";
 import { START_COPY } from "../src/lib/copy/start";
 import { DASHBOARD_COPY, DATE_LOCALE } from "../src/lib/copy/dashboard";
+import { PUBLIC_COPY } from "../src/lib/copy/public";
+import { ERROR_COPY, localizeError } from "../src/lib/copy/errors";
+import { readdirSync } from "node:fs";
 
 const root = new URL("..", import.meta.url).pathname;
 const read = (p: string) => readFileSync(join(root, p), "utf8");
@@ -23,7 +26,7 @@ function blanks(v: unknown, path = ""): string[] {
   return [];
 }
 
-for (const [name, copy] of Object.entries({ home: HOME_COPY, start: START_COPY, dashboard: DASHBOARD_COPY })) {
+for (const [name, copy] of Object.entries({ home: HOME_COPY, start: START_COPY, dashboard: DASHBOARD_COPY, public: PUBLIC_COPY })) {
   test(`${name}: French and Spanish cover exactly the English keys, with no empty text`, () => {
     const c = copy as Record<string, unknown>;
     assert.deepEqual(Object.keys(c).sort(), ["en", "es", "fr"]);
@@ -38,7 +41,7 @@ test("French and Spanish are real translations, not copies of the English", () =
     typeof a === "string" ? (a === b && a.length > 12 ? [a] : [])
       : a && typeof a === "object" ? Object.keys(a).flatMap((k) => same((a as never)[k], (b as never)?.[k])) : [];
   const allowed = new Set(["Notifications"]); // same word in French
-  for (const copy of [HOME_COPY, START_COPY, DASHBOARD_COPY]) {
+  for (const copy of [HOME_COPY, START_COPY, DASHBOARD_COPY, PUBLIC_COPY]) {
     assert.deepEqual(same(copy.fr, copy.en).filter((x) => !allowed.has(x)), []);
     assert.deepEqual(same(copy.es, copy.en), []);
   }
@@ -80,6 +83,12 @@ test("pages read their text from the copy for the chosen language", () => {
     ["src/routes/dashboard.payout-security.tsx", /DASHBOARD_COPY\[uiLang\]\.payout/],
     ["src/routes/dashboard.campaigns.$id.edit.tsx", /DASHBOARD_COPY\[uiLang\]\.edit/],
     ["src/routes/dashboard.campaigns.$id.updates.tsx", /DASHBOARD_COPY\[uiLang\]\.updates/],
+    ["src/routes/browse.tsx", /PUBLIC_COPY\[uiLang\]\.browse/],
+    ["src/routes/login.tsx", /PUBLIC_COPY\[uiLang\]\.login/],
+    ["src/routes/signup.tsx", /PUBLIC_COPY\[uiLang\]\.signup/],
+    ["src/routes/donation.success.tsx", /PUBLIC_COPY\[uiLang\]\.donation/],
+    ["src/routes/donation.cancel.tsx", /PUBLIC_COPY\[uiLang\]\.donation/],
+    ["src/routes/fundraiser.$id.tsx", /PUBLIC_COPY\[uiLang\]\.donation/],
   ];
   for (const [file, re] of uses) assert.match(read(file), re, file);
 });
@@ -93,6 +102,8 @@ test("no English sentence is left hardcoded in the translated pages", () => {
     "src/routes/dashboard.campaigns.index.tsx", "src/routes/dashboard.donations.tsx", "src/routes/dashboard.notifications.tsx",
     "src/routes/dashboard.withdrawals.tsx", "src/routes/dashboard.security.tsx", "src/routes/dashboard.payout-security.tsx",
     "src/routes/dashboard.campaigns.$id.edit.tsx", "src/routes/dashboard.campaigns.$id.updates.tsx",
+    "src/routes/browse.tsx", "src/routes/login.tsx", "src/routes/signup.tsx",
+    "src/routes/donation.success.tsx", "src/routes/donation.cancel.tsx",
   ];
   const hits: string[] = [];
   for (const f of files) {
@@ -109,4 +120,40 @@ test("dates follow the chosen language", () => {
   for (const f of ["src/routes/dashboard.donations.tsx", "src/routes/dashboard.notifications.tsx", "src/routes/dashboard.withdrawals.tsx"]) {
     assert.ok(!read(f).includes('"en-CA"'), f);
   }
+});
+
+test("server error messages: every translated message still exists in the server code", () => {
+  const dir = join(root, "src/lib");
+  const sources = readdirSync(dir).filter((f) => f.endsWith(".ts")).map((f) => readFileSync(join(dir, f), "utf8")).join("\n")
+    + readdirSync(join(root, "src/routes")).filter((f) => f.startsWith("auth.")).map((f) => read(`src/routes/${f}`)).join("\n");
+  const stale = Object.keys(ERROR_COPY).filter((k) => !sources.includes(`"${k}"`));
+  assert.deepEqual(stale, []);
+  for (const [k, v] of Object.entries(ERROR_COPY)) {
+    assert.ok(v.fr.trim() && v.es.trim(), k);
+    assert.notEqual(v.fr, k);
+  }
+});
+
+test("server error messages: what a visitor can trigger is covered, and nothing else is altered", () => {
+  // Messages returned by the functions behind sign-up, sign-in codes, fundraiser creation, donation and withdrawal.
+  const files = ["src/lib/fundraiser-review.ts", "src/lib/drafts.functions.ts", "src/lib/auth-security.functions.ts", "src/lib/withdrawals.functions.ts", "src/lib/donations.functions.ts"];
+  const adminOnly = /refund ID|Stripe refund|Stripe has not|verified Stripe payment|Unable to record verified refund|Unable to update refund|Refund request not found|processed refund|rejected refund|Only completed donations|Withdrawal (not found|was changed)|approved or paid withdrawal|Forbidden — admin/;
+  const missing: string[] = [];
+  for (const f of files) {
+    for (const m of read(f).matchAll(/(?:error: |return |refine\(Boolean, )"([A-Z][^"]{6,})"/g)) {
+      if (!ERROR_COPY[m[1]] && !adminOnly.test(m[1])) missing.push(`${f}: ${m[1]}`);
+    }
+  }
+  assert.deepEqual(missing, []);
+  assert.equal(localizeError("City is required", "en"), "City is required");
+  assert.equal(localizeError("City is required", "fr"), "La ville est obligatoire.");
+  assert.equal(localizeError("City is required", "es"), "La ciudad es obligatoria.");
+  assert.equal(localizeError("Some provider message", "fr"), "Some provider message");
+  assert.equal(localizeError(undefined, "fr"), "");
+});
+
+test("the identity-document page and the server messages themselves are untouched", () => {
+  assert.ok(!read("src/routes/dashboard.verification.tsx").includes("localizeError"));
+  assert.ok(!read("src/routes/dashboard.verification.tsx").includes("@/lib/copy"));
+  assert.match(read("src/lib/fundraiser-review.ts"), /return "City is required"/);
 });
