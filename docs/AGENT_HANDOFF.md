@@ -1,6 +1,18 @@
 # AGENT HANDOFF — REVERS CANADA
 
-## Relève prioritaire — Taktak, 2026-12-11 18:40 (America/Toronto)
+## Relève prioritaire — Taktak, 2026-12-16 13:30 (America/Toronto)
+
+**Fait sur la PR #3 (non fusionnée, B-11)** : après `2d01f10` (GPT-6.2, haut de l'accueil), le reste de l'accueil, la création de collecte et le tableau de bord sont en français, anglais et espagnol (`src/lib/copy/`), sauf la page Vérification du tableau de bord. Ces pages étaient en anglais seulement. Détail et limites : `docs/LOI25.md` sur la branche.
+
+**Vérifié** : CI GitHub refusée (facturation, B-01 rouvert, run 49857395931). Hors CI, sur copie exacte de `a54df5c` : build, typecheck, 57 tests, 5 tests TLS Node, serveur compilé 200 sur les pages et `/api/health` = `a54df5c`. **Non vérifié** : affichage FR/ES dans un navigateur ; rien contre une vraie base.
+
+**En direct** : `reverscanada.ca/api/health` 404. Rien touché : domaine, Coolify, secrets, production, `revers-canada-hope`.
+
+**Reste sans Matt** : page Vérification en trois langues ; espagnol des pages publiques restantes (parcourir, connexion, inscription, pages d'information) ; messages d'erreur du serveur. **Reste avec Matt** : facturation GitHub (achat), texte légal et fusion (B-11), domaine (B-07 + B-10), accès Coolify (B-08).
+
+---
+
+## Relève du 2026-12-11 18:40 — Taktak
 
 **PR #3 complétée, toujours non fusionnée** (B-11). Tête `587c5f9`, CI verte run 48894527840 (build, typecheck, 48 tests). Ajouts du soir : sélecteur français / anglais / espagnol, essentiel en espagnol (navigation, pied de page, formulaire de don, politique), export des renseignements et demande de suppression du compte dans Tableau de bord → Sécurité, mention de finalité sous l'inscription, le don et le contact, conditions d'utilisation en français. État détaillé et limites : `docs/LOI25.md` sur la branche.
 

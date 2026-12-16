@@ -1,6 +1,6 @@
 # Blocages — REVERS CANADA (compassion-connect)
 
-Mis à jour le 2026-12-11 18:40 (America/Toronto). Signé Taktak. Un blocage = un geste humain ou une ressource manquante ; le reste du travail continue.
+Mis à jour le 2026-12-16 13:30 (America/Toronto). Signé Taktak. Un blocage = un geste humain ou une ressource manquante ; le reste du travail continue.
 
 | ID | Blocage | Preuve | Geste requis | Qui |
 | --- | --- | --- | --- | --- |
@@ -46,3 +46,15 @@ Sources : fiche Drive « TAKATAK hosting (MochaHost → Coolify) — MAIN FILE �
 La politique de confidentialité nomme Pierre Lévesque et engage REVERS (réponse en 30 jours, avis en cas d'incident). Elle décrit le code, mais aucun conseiller ne l'a relue (B-05). Fusion laissée à Matt. La revue automatique GitHub de la PR n'a pas tourné (crédit d'usage épuisé côté organisation ; aucun achat fait).
 
 Mise à jour 18:40 : la PR #3 contient maintenant aussi l'espagnol (essentiel), l'export et la demande de suppression du compte, les mentions sous les formulaires et les conditions en français (tête `587c5f9`, CI verte 48894527840). B-11 s'applique à l'ensemble : politique en trois langues, conditions, et engagement de réponse en 30 jours. Les traductions espagnoles n'ont pas été relues par une personne hispanophone. B-07, B-08, B-09, B-10 inchangés.
+
+## Reconfirmation en direct — 2026-12-16 13:00 (Taktak)
+
+- `main` = `cb96fcc`, inchangé depuis le 2026-12-11. PR #3 ouverte, non fusionnée, tête `a54df5c` puis commit de notes.
+- `reverscanada.ca/api/health` → 404 : compassion-connect n'est toujours publié nulle part. B-07, B-08, B-09, B-10, B-11 inchangés.
+- Entre-temps un autre agent (GPT-6.2, 2026-12-14) a poussé `2d01f10` sur la branche de la PR (haut de la page d'accueil en trois langues) ; son travail est conservé.
+
+### B-01 ROUVERT — GitHub Actions ne démarre plus
+
+Run 49857395931 (2026-12-16, tête `a54df5c`) : `runner_id=0`, 0 étape, annotation « The job was not started because recent account payments have failed or your spending limit needs to be increased ». Même cause qu'en octobre. C'est un **achat** : oui explicite de Matt requis, rien fait. Les commits `2d01f10`, `0cf6f2e` (2026-12-14) n'ont eu aucun run non plus.
+
+Contournement utilisé le 2026-12-16, sans achat : copie exacte de `a54df5c`, dépendances du fichier de verrouillage prises sur le registre npm public, puis build, typecheck, 57 tests, 5 tests TLS Node et démarrage du serveur compilé (`/api/health` = `a54df5c`). Détail dans `docs/LOI25.md` (branche de la PR). Ce n'est pas une CI : Bun 1.4.4 au lieu de 1.3.2.
