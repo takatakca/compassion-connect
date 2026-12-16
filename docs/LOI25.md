@@ -102,3 +102,23 @@ Reste en anglais seulement, quelle que soit la langue :
 - La page Vérification du tableau de bord.
 
 Vérification de l'après-midi du 2026-12-16 : CI GitHub toujours refusée (B-01). Sur une copie exacte du commit `1d3940b` : build réussi, `tsc --noEmit` sans erreur, 61 tests sur 61, 5 tests TLS sous Node, et le serveur compilé répond 200 sur `/`, `/login`, `/signup`, `/start`, `/privacy`, `/terms`, `/donation/cancel`, `/dashboard` et `/browse` (après sa redirection habituelle vers `?sort=newest`), avec `/api/health` = `1d3940b`. Mêmes écarts que le matin : Bun 1.4.4, aucun affichage vu dans un navigateur.
+
+## Mise à jour du 2026-12-16 (12:50) — Taktak
+
+Huit pages d'information à texte fixe sont maintenant en français, anglais et espagnol (`src/lib/copy/info.ts`) : `about`, `help`, `how-it-works`, `categories`, `pricing`, `trust-safety`, `security`, `fundraising-tips`. Traduction fidèle du texte anglais existant. **Les six pages de politiques ne sont pas touchées** (`refund-policy`, `donor-protection`, `payout-policy`, `verification-policy`, `community-guidelines`, `fraud-prevention`) : validation du texte légal par Matt en attente (B-11).
+
+Deux changements de contenu, dans les trois langues :
+
+- Centre d'aide, question sur les frais : la réponse disait « frais de plateforme transparents », ce qui contredisait la page de prix (0 $). Elle dit maintenant qu'il n'y a aucuns frais de plateforme.
+- Page Sécurité : le paragraphe destiné aux opérateurs (noms des variables Turnstile, lien vers le tableau de bord Cloudflare) est retiré de la page publique. L'information reste dans `.env.example` et `docs/COOLIFY.md`.
+
+Affirmations traduites telles quelles, **non vérifiées**, à confirmer par Matt avant le lancement (elles existaient déjà en anglais) :
+
+- « Conçu et hébergé au Canada » (`about`) : l'emplacement des serveurs n'est pas établi dans les notes.
+- « Une vraie équipe canadienne de confiance et de sécurité » (`about`), et l'examen des signalements « dans un délai de 1 à 3 jours ouvrables » (`trust-safety`).
+- « Les donateurs reçoivent un reçu par courriel » (`trust-safety`) : seulement si le SMTP est configuré, et c'est une confirmation de paiement, pas un reçu fiscal.
+- « Garantie de sécurité REVERS » (`trust-safety`) : engagement de remboursement « lorsque c'est possible ».
+- « Chiffrement au repos » (`security`) et les chiffres de `fundraising-tips` (2 à 3 fois plus de dons, 80 % de l'objectif en deux semaines) : aucune source.
+- `security` nomme Supabase pour l'authentification ; à revoir quand la base PostgreSQL sur Coolify sera choisie.
+
+Reste en anglais seulement : les six pages de politiques ; les titres d'onglet et descriptions (`head`) de toutes les pages. Sans espagnol : `for-fathers`, `how-we-help`, `community`, `events`, `housing`, `ventures`, `humanitarian.cuba`, `get-involved`, `get-help`, `contact` (non faites dans cette passe). Pages secondaires de connexion et page Vérification : inchangées.

@@ -8,10 +8,13 @@ import { HOME_COPY, CATEGORY_LABELS, categoryLabel } from "../src/lib/copy/home"
 import { START_COPY } from "../src/lib/copy/start";
 import { DASHBOARD_COPY, DATE_LOCALE } from "../src/lib/copy/dashboard";
 import { PUBLIC_COPY } from "../src/lib/copy/public";
+import { INFO_COPY } from "../src/lib/copy/info";
 import { ERROR_COPY, localizeError } from "../src/lib/copy/errors";
 import { readdirSync } from "node:fs";
 
 const root = new URL("..", import.meta.url).pathname;
+const INFO_PAGES = ["about", "help", "how-it-works", "categories", "pricing", "trust-safety", "security", "fundraising-tips"];
+const POLICY_PAGES = ["refund-policy", "donor-protection", "payout-policy", "verification-policy", "community-guidelines", "fraud-prevention"];
 const read = (p: string) => readFileSync(join(root, p), "utf8");
 
 function shape(v: unknown, path = ""): string[] {
@@ -26,7 +29,7 @@ function blanks(v: unknown, path = ""): string[] {
   return [];
 }
 
-for (const [name, copy] of Object.entries({ home: HOME_COPY, start: START_COPY, dashboard: DASHBOARD_COPY, public: PUBLIC_COPY })) {
+for (const [name, copy] of Object.entries({ home: HOME_COPY, start: START_COPY, dashboard: DASHBOARD_COPY, public: PUBLIC_COPY, info: INFO_COPY })) {
   test(`${name}: French and Spanish cover exactly the English keys, with no empty text`, () => {
     const c = copy as Record<string, unknown>;
     assert.deepEqual(Object.keys(c).sort(), ["en", "es", "fr"]);
@@ -41,7 +44,7 @@ test("French and Spanish are real translations, not copies of the English", () =
     typeof a === "string" ? (a === b && a.length > 12 ? [a] : [])
       : a && typeof a === "object" ? Object.keys(a).flatMap((k) => same((a as never)[k], (b as never)?.[k])) : [];
   const allowed = new Set(["Notifications"]); // same word in French
-  for (const copy of [HOME_COPY, START_COPY, DASHBOARD_COPY, PUBLIC_COPY]) {
+  for (const copy of [HOME_COPY, START_COPY, DASHBOARD_COPY, PUBLIC_COPY, INFO_COPY]) {
     assert.deepEqual(same(copy.fr, copy.en).filter((x) => !allowed.has(x)), []);
     assert.deepEqual(same(copy.es, copy.en), []);
   }
@@ -104,6 +107,7 @@ test("no English sentence is left hardcoded in the translated pages", () => {
     "src/routes/dashboard.campaigns.$id.edit.tsx", "src/routes/dashboard.campaigns.$id.updates.tsx",
     "src/routes/browse.tsx", "src/routes/login.tsx", "src/routes/signup.tsx",
     "src/routes/donation.success.tsx", "src/routes/donation.cancel.tsx",
+    ...INFO_PAGES.map((n) => `src/routes/${n}.tsx`),
   ];
   const hits: string[] = [];
   for (const f of files) {
@@ -156,4 +160,39 @@ test("the identity-document page and the server messages themselves are untouche
   assert.ok(!read("src/routes/dashboard.verification.tsx").includes("localizeError"));
   assert.ok(!read("src/routes/dashboard.verification.tsx").includes("@/lib/copy"));
   assert.match(read("src/lib/fundraiser-review.ts"), /return "City is required"/);
+});
+
+test("information pages use the copy for the chosen language", () => {
+  for (const n of INFO_PAGES) {
+    const src = read(`src/routes/${n}.tsx`);
+    assert.match(src, /INFO_COPY\[uiLang\]\./, n);
+    assert.match(src, /lang=\{uiLang\}/, n);
+  }
+  // Same number of FAQ entries, steps and sections in every language.
+  for (const l of ["fr", "es"] as const) {
+    assert.equal(INFO_COPY[l].help.faq.length, INFO_COPY.en.help.faq.length);
+    assert.equal(INFO_COPY[l].how.steps.length, INFO_COPY.en.how.steps.length);
+    assert.equal(INFO_COPY[l].trust.sections.length, 6);
+  }
+});
+
+test("fee wording agrees everywhere: no platform fee", () => {
+  for (const l of ["en", "fr", "es"] as const) {
+    const fee = INFO_COPY[l].help.faq[1][1];
+    assert.ok(/no platform fee|aucuns frais de plateforme|no cobra tarifa de plataforma/.test(fee), l);
+  }
+  assert.ok(!JSON.stringify(INFO_COPY.en).includes("transparent platform fee plus"));
+});
+
+test("the six policy pages are left in their approved-pending state (not translated here)", () => {
+  for (const n of POLICY_PAGES) {
+    const src = read(`src/routes/${n}.tsx`);
+    assert.ok(!src.includes("@/lib/copy"), n);
+    assert.ok(!src.includes("useI18n"), n);
+  }
+});
+
+test("operator setup notes are not shown on the public security page", () => {
+  const src = read("src/routes/security.tsx");
+  assert.ok(!/TURNSTILE_SECRET_KEY|dash\.cloudflare\.com/.test(src));
 });
