@@ -7,6 +7,27 @@ export function stripInternal<T extends Record<string, unknown>>(row: T): Record
   return Object.fromEntries(Object.entries(row).filter(([k]) => !INTERNAL_KEYS.has(k)));
 }
 
+export async function collectAccountExportRows(
+  readPage: (afterId: string | null) => Promise<Record<string, unknown>[]>,
+): Promise<Record<string, unknown>[]> {
+  const exported: Record<string, unknown>[] = [];
+  let afterId: string | null = null;
+
+  while (true) {
+    const page = await readPage(afterId);
+    // The REST server can return a short page while more rows remain.
+    if (page.length === 0) return exported;
+
+    const lastId = page[page.length - 1].id;
+    if (typeof lastId !== "string" || !lastId || (afterId !== null && lastId <= afterId)) {
+      throw new Error("Account export page did not advance");
+    }
+
+    exported.push(...page.map(stripInternal));
+    afterId = lastId;
+  }
+}
+
 export const DELETION_MARKER = "[account-deletion-request]";
 
 /** Message stored with a deletion request. Carries the account id so staff can act on it. */

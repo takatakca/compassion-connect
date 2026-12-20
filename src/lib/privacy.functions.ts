@@ -6,15 +6,19 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getAuthedUser } from "./auth.server";
 import { supabaseAdmin } from "./supabase-admin.server";
-import { DELETION_MARKER, deletionRequestMessage, stripInternal } from "./account-data";
+import { collectAccountExportRows, DELETION_MARKER, deletionRequestMessage } from "./account-data";
 
-type Row = Record<string, unknown>;
+async function rows(table: string, column: string, id: string) {
+  const admin = supabaseAdmin;
+  if (!admin) return [];
 
-async function rows(table: string, column: string, id: string): Promise<Row[]> {
-  if (!supabaseAdmin) return [];
-  const { data, error } = await supabaseAdmin.from(table).select("*").eq(column, id);
-  if (error) throw new Error(`export:${table}`);
-  return ((data ?? []) as Row[]).map(stripInternal);
+  return collectAccountExportRows(async (afterId) => {
+    let query = admin.from(table).select("*").eq(column, id).order("id", { ascending: true }).limit(500);
+    if (afterId !== null) query = query.gt("id", afterId);
+    const { data, error } = await query;
+    if (error || !Array.isArray(data)) throw new Error(`export:${table}`);
+    return data;
+  });
 }
 
 export const exportMyData = createServerFn({ method: "POST" }).handler(async () => {
