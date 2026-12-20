@@ -18,13 +18,15 @@ export async function collectAccountExportRows(
     // The REST server can return a short page while more rows remain.
     if (page.length === 0) return exported;
 
-    const lastId = page[page.length - 1].id;
-    if (typeof lastId !== "string" || !lastId || (afterId !== null && lastId <= afterId)) {
-      throw new Error("Account export page did not advance");
-    }
+    for (const row of page) {
+      const { id } = row;
+      if (typeof id !== "string" || !id || (afterId !== null && id <= afterId)) {
+        throw new Error("Account export page did not advance");
+      }
 
-    exported.push(...page.map(stripInternal));
-    afterId = lastId;
+      exported.push(stripInternal(row));
+      afterId = id;
+    }
   }
 }
 

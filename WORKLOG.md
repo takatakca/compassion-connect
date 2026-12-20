@@ -1,5 +1,7 @@
 # Work log
 
+- 2026-12-20 | Codex | taktak/loi25-confidentialite → PR #3 | six tests isolés réussis | Refuser un export dont une page contient un identifiant de ligne invalide, déjà lu ou désordonné | CI de la révision exacte et validation juridique B-11 restent requises avant fusion.
+
 - 2026-12-20 | Codex | taktak/loi25-confidentialite → PR #3 | défaut reproduit, 5 contrôles synthétiques réussis | Exporter toutes les pages du compte, dont les dons au-delà de la limite PostgREST | confirmer la CI du SHA puis vérifier le parcours sur une base isolée connue
 
 - 2026-12-16 | Taktak (Claude) | taktak/loi25-confidentialite → PR #3 | PR #3 (non fusionnée, B-11) ; CI GitHub toujours bloquée (B-01) | Huit pages d'information non-politiques en trois langues ; six pages de politiques non touchées ; 66 tests ; build et typecheck vérifiés hors CI | espagnol des dix pages déjà FR/EN ; Matt : B-01, B-11 (dont affirmations à confirmer, docs/LOI25.md), B-07, B-08
