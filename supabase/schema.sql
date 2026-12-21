@@ -311,10 +311,11 @@ create policy "campaigns admin delete" on public.campaigns for delete using (pub
 -- Donations: no public SELECT. The signed server public feed redacts anonymous donors.
 -- Public SELECT on this table would expose donor emails and Stripe IDs through PostgREST.
 drop policy if exists "donations public feed" on public.donations;
+-- No organizer or admin SELECT policy either: a table policy returns every column, so an
+-- organizer could read the name and email of an anonymous donor through PostgREST.
+-- Organizers and admins read donations through getOrganizerDonations / getAllDonations
+-- (server side, service role), which authorize the caller and redact anonymous donors.
 drop policy if exists "donations read by organizer" on public.donations;
-create policy "donations read by organizer" on public.donations for select using (
-  exists(select 1 from public.campaigns c where c.id = campaign_id and (c.organizer_id = auth.uid() or public.has_role(auth.uid(),'admin')))
-);
 drop policy if exists "donations donor read own" on public.donations;
 create policy "donations donor read own" on public.donations for select using (donor_user_id = auth.uid());
 -- Inserts only via service role (webhook). No client insert policy.
