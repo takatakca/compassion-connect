@@ -1,0 +1,40 @@
+name: Donations SQL and RLS (isolated PR)
+on:
+  pull_request:
+    paths:
+      - "supabase/**"
+      - "tests/ci-donations-postgres.sql"
+      - "tests/donations-database-privacy.test.ts"
+      - ".github/workflows/donations-rls-pr.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  donations-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: isolated-ci-only
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: isolated-ci-only
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify real PostgreSQL schema and donor RLS
+        run: psql -X -v ON_ERROR_STOP=1 -f tests/ci-donations-postgres.sql
