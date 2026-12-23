@@ -28,6 +28,10 @@ grant usage on schema public, auth, storage to anon, authenticated, service_role
 \i supabase/donations-privacy-hotfix.sql
 -- Idempotent schema replay, as required for installation on an existing database.
 \i supabase/schema.sql
+\i supabase/schema-phase8c-contact.sql
+\i supabase/contact-privacy-topic.sql
+\i supabase/account-deletion-idempotency.sql
+\i supabase/account-deletion-idempotency.sql
 -- CI assertions are not part of the application schema.
 create or replace function public.ci_assert(_condition boolean, _why text)
 returns void language plpgsql as $$
@@ -103,3 +107,26 @@ set role service_role;
 select public.ci_assert((select count(*)=3 from public.donations),'service role reads all three');
 reset role;
 \echo 'PASS isolated schema install, schema replay, privacy hotfix, donor RLS, and synthetic financial totals'
+
+-- Exercise the actual partial unique index, not a mock.
+do $$
+declare
+  marker text := '[account-deletion-request] user=00000000-0000-4000-8000-000000000002';
+  first_id uuid;
+begin
+  insert into public.contact_requests(topic,name,email,message)
+    values ('privacy','Synthetic','test@example.invalid',marker) returning id into first_id;
+  begin
+    insert into public.contact_requests(topic,name,email,message)
+      values ('privacy','Synthetic','test@example.invalid',marker || ' — retry');
+    raise exception 'Duplicate open deletion was accepted';
+  exception when unique_violation then
+    if not exists (select 1 from public.contact_requests where id=first_id) then raise; end if;
+  end;
+  update public.contact_requests set status='closed' where id=first_id;
+  insert into public.contact_requests(topic,name,email,message)
+    values ('privacy','Synthetic','test@example.invalid',marker);
+  perform public.ci_assert((select count(*)=2 from public.contact_requests where message=marker), 'closed history preserved and new request accepted');
+end
+$$;
+\echo 'PASS account deletion migration replay, duplicate rejection, closed history and new request'
