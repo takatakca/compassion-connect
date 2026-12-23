@@ -1,7 +1,7 @@
 -- Phase 8C: internal contact requests (replaces placeholder mailto links). Idempotent.
 create table if not exists public.contact_requests (
   id uuid primary key default gen_random_uuid(),
-  topic text not null check (topic in ('general','events','housing','ventures','partners','humanitarian','mentorship')),
+  topic text not null check (topic in ('general','events','housing','ventures','partners','humanitarian','mentorship','privacy')),
   name text not null,
   email text not null,
   phone text,

@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shield, CheckCircle2, FileSearch, BadgeCheck, AlertTriangle } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
+import { INFO_COPY } from "@/lib/copy/info";
 
 export const Route = createFileRoute("/trust-safety")({
   head: () => ({ meta: [
@@ -12,24 +14,18 @@ export const Route = createFileRoute("/trust-safety")({
 });
 
 function Page() {
-  const sections = [
-    { icon: BadgeCheck, title: "Organizer verification", body: "Every organizer must verify their identity (and beneficiary relationship when applicable) before any funds can be withdrawn." },
-    { icon: Shield, title: "Donor protection", body: "Every donation is processed by Stripe with bank-grade encryption. Donors receive an email receipt and a unique reference number." },
-    { icon: FileSearch, title: "Report a fundraiser", body: "Every public fundraiser has a Report button. Concerns are reviewed by our trust team within 1–3 business days." },
-    { icon: CheckCircle2, title: "How funds are reviewed", body: "Withdrawal requests are reviewed for legitimacy, identity, and beneficiary intent before being approved and paid out." },
-    { icon: AlertTriangle, title: "Refund policy", body: "Refunds are reviewed on a case-by-case basis. Confirmed fraud is fully refundable where possible." },
-    { icon: Shield, title: "Fraud prevention", body: "We combine automated risk signals with human review. Suspicious accounts are suspended pending investigation." },
-  ];
+  const { uiLang } = useI18n();
+  const c = INFO_COPY[uiLang].trust;
+  const icons = [BadgeCheck, Shield, FileSearch, CheckCircle2, AlertTriangle, Shield];
+  const sections = c.sections.map(([title, body], i) => ({ icon: icons[i] ?? Shield, title, body }));
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-16">
+    <div className="mx-auto max-w-4xl px-4 py-16" lang={uiLang}>
       <div className="flex items-center gap-3">
         <Shield className="h-10 w-10 text-primary" />
-        <h1 className="text-4xl font-bold">Trust & Safety</h1>
+        <h1 className="text-4xl font-bold">{c.title}</h1>
       </div>
-      <p className="mt-3 text-lg text-muted-foreground">
-        Your safety, and the safety of every donor and beneficiary on REVERS CANADA, is our highest priority.
-      </p>
+      <p className="mt-3 text-lg text-muted-foreground">{c.lead}</p>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2">
         {sections.map((s) => (
@@ -42,15 +38,12 @@ function Page() {
       </div>
 
       <div className="mt-12 rounded-2xl border bg-secondary p-6 text-secondary-foreground">
-        <h2 className="text-xl font-bold">Our REVERS Safety Guarantee</h2>
-        <p className="mt-2 text-sm">
-          If a donation made on REVERS CANADA is later determined to be fraudulent, our trust team will work to issue a refund where possible.
-          This commitment is part of our promise to keep Canadian fundraising trustworthy.
-        </p>
+        <h2 className="text-xl font-bold">{c.guaranteeTitle}</h2>
+        <p className="mt-2 text-sm">{c.guarantee}</p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link to="/donor-protection" className="text-sm font-semibold underline">Donor protection →</Link>
-          <Link to="/refund-policy" className="text-sm font-semibold underline">Refund policy →</Link>
-          <Link to="/community-guidelines" className="text-sm font-semibold underline">Community guidelines →</Link>
+          <Link to="/donor-protection" className="text-sm font-semibold underline">{c.linkDonor}</Link>
+          <Link to="/refund-policy" className="text-sm font-semibold underline">{c.linkRefund}</Link>
+          <Link to="/community-guidelines" className="text-sm font-semibold underline">{c.linkGuidelines}</Link>
         </div>
       </div>
     </div>

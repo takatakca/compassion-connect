@@ -23,7 +23,7 @@ Aucune valeur dans le dépôt, les notes ou les PR.
 ## 3. Base de données
 
 - PostgreSQL **auto-hébergé sur Coolify** avec la couche compatible `supabase-js` (REST + Auth + Storage). Pas de Supabase Cloud, pas de MongoDB.
-- Ordre : sauvegarde → `supabase/read-only-predeploy-audit.sql` → `schema.sql` + phases → hotfix (`campaign-privacy`, `donations-privacy`, `financial-rls`, `stripe-event-idempotency`, `withdrawal-reservation`, `kyc-profile-privilege`, `fundraiser-consent-migration`) → relancer l'audit.
+- Ordre : sauvegarde → `supabase/read-only-predeploy-audit.sql` → `schema.sql` + phases → hotfix (`campaign-privacy`, `donations-privacy`, `financial-rls`, `stripe-event-idempotency`, `withdrawal-reservation`, `kyc-profile-privilege`, `fundraiser-consent-migration`, `contact-privacy-topic`) → relancer l'audit.
 - Bucket Storage privé pour les pièces KYC (voir `kyc-profile-privilege-hotfix.sql`).
 
 ## 4. Stripe (LIVE seulement)

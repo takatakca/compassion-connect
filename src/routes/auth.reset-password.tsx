@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { localizeError } from "@/lib/copy/errors";
 
 export const Route = createFileRoute("/auth/reset-password")({
   head: () => ({ meta: [{ title: "Reset password — REVERS CANADA" }] }),
@@ -23,7 +24,7 @@ function ResetPasswordPage() {
 
   async function sendLink(e: React.FormEvent) {
     e.preventDefault();
-    if (!supabaseConfigured || !supabase) return toast.error("Auth not configured.");
+    if (!supabaseConfigured || !supabase) return toast.error(localizeError("Auth not configured."));
     setLoading(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: typeof window !== "undefined" ? `${window.location.origin}/auth/reset-password` : undefined,

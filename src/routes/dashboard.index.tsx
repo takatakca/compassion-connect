@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { getMyCampaigns } from "@/lib/campaigns";
 import type { Campaign } from "@/lib/types";
+import { useI18n } from "@/lib/i18n";
+import { DASHBOARD_COPY } from "@/lib/copy/dashboard";
 
 export const Route = createFileRoute("/dashboard/")({
   component: DashboardOverview,
@@ -13,6 +15,8 @@ export const Route = createFileRoute("/dashboard/")({
 
 function DashboardOverview() {
   const { user } = useAuth();
+  const { uiLang } = useI18n();
+  const o = DASHBOARD_COPY[uiLang].overview;
   const [items, setItems] = useState<Campaign[]>([]);
   useEffect(() => {
     if (user) getMyCampaigns(user.id).then(setItems);
@@ -25,14 +29,14 @@ function DashboardOverview() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Welcome back</h1>
-      <p className="text-muted-foreground">Here's what's happening with your fundraisers.</p>
+      <h1 className="text-2xl font-bold">{o.welcome}</h1>
+      <p className="text-muted-foreground">{o.sub}</p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          ["Total raised", cad(totalRaised)],
-          ["Active fundraisers", String(active)],
-          ["Pending review", String(pending)],
-          ["Donations received", String(donations)],
+          [o.totalRaised, cad(totalRaised)],
+          [o.active, String(active)],
+          [o.pending, String(pending)],
+          [o.donations, String(donations)],
         ].map(([l, v]) => (
           <Card key={l} className="p-4">
             <div className="text-xs text-muted-foreground">{l}</div>
@@ -42,18 +46,19 @@ function DashboardOverview() {
       </div>
       {items.length === 0 ? (
         <div className="mt-8 rounded-xl border p-8 text-center">
-          <h2 className="text-lg font-semibold">No fundraisers yet</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Start your first fundraiser in just a few minutes.</p>
-          <Button asChild className="mt-4"><Link to="/start">Start a fundraiser</Link></Button>
+          <h2 className="text-lg font-semibold">{o.emptyTitle}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{o.emptyText}</p>
+          <Button asChild className="mt-4"><Link to="/start">{o.start}</Link></Button>
         </div>
       ) : (
         <div className="mt-8 flex justify-end">
-          <Button asChild><Link to="/dashboard/campaigns">View my fundraisers</Link></Button>
+          <Button asChild><Link to="/dashboard/campaigns">{o.viewMine}</Link></Button>
         </div>
       )}
       <div className="mt-6 rounded-xl border p-4 text-sm">
-        <strong>Verification status:</strong>{" "}
-        <span className="text-muted-foreground">Not started — required before withdrawing funds.</span>
+        <strong>{o.verification}</strong>{" "}
+        <span className="text-muted-foreground">{o.verificationText}</span>{" "}
+        <Link to="/dashboard/verification" className="underline">{o.verificationLink}</Link>
       </div>
     </div>
   );

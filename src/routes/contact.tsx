@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
 import { submitContactRequest, TOPICS } from "@/lib/contact.functions";
+import { PrivacyNotice } from "@/components/PrivacyNotice";
 
 type Topic = (typeof TOPICS)[number];
 
@@ -33,6 +34,7 @@ const LABELS: Record<Topic, { en: string; fr: string }> = {
   partners: { en: "Partnership", fr: "Partenariat" },
   humanitarian: { en: "Humanitarian aid", fr: "Aide humanitaire" },
   mentorship: { en: "Mentorship", fr: "Mentorat" },
+  privacy: { en: "Privacy & my personal information", fr: "Confidentialité et mes renseignements personnels" },
 };
 
 const T = {
@@ -95,6 +97,7 @@ function ContactPage() {
           <label className="grid gap-2 text-sm font-medium">{c.phone}<Input name="phone" type="tel" maxLength={40} /></label>
           <label className="grid gap-2 text-sm font-medium">{c.message}<Textarea name="message" required minLength={5} maxLength={4000} rows={6} /></label>
           <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+          <PrivacyNotice purpose="contact" />
           <Button type="submit" size="lg" disabled={busy} className="rounded-full">{c.send}</Button>
         </form>
       )}

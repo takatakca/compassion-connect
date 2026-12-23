@@ -4,7 +4,7 @@ import { Menu, X, LayoutDashboard, LogOut, Globe } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth, signOut } from "@/hooks/use-auth";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, UI_LANGS, type UiLang } from "@/lib/i18n";
 import { isHeroRoute } from "@/lib/chrome";
 
 const NAV = [
@@ -52,21 +52,39 @@ export function Wordmark({ tone = "dark" }: { tone?: "dark" | "light" }) {
 }
 
 function LangToggle({ tone }: { tone: "dark" | "light" }) {
-  const { lang, setLang } = useI18n();
+  const { uiLang, setLang } = useI18n();
+  const names: Record<UiLang, string> = { fr: "Français", en: "English", es: "Español" };
   return (
-    <button
-      type="button"
-      onClick={() => setLang(lang === "en" ? "fr" : "en")}
-      aria-label={lang === "en" ? "Passer en français" : "Switch to English"}
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors ${
-        tone === "light"
-          ? "border-white/25 text-ink-foreground hover:bg-white/10"
-          : "border-border text-foreground/70 hover:bg-muted"
+    <div
+      role="group"
+      aria-label="Langue / Language / Idioma"
+      className={`inline-flex shrink-0 items-center gap-0.5 rounded-full border px-1.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] ${
+        tone === "light" ? "border-white/25 text-ink-foreground" : "border-border text-foreground/70"
       }`}
     >
-      <Globe className="h-3.5 w-3.5" />
-      {lang === "en" ? "FR" : "EN"}
-    </button>
+      <Globe className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
+      {UI_LANGS.map((l) => (
+        <button
+          key={l}
+          type="button"
+          lang={l}
+          onClick={() => setLang(l)}
+          aria-label={names[l]}
+          aria-pressed={uiLang === l}
+          className={`rounded-full px-2 py-0.5 transition-colors ${
+            uiLang === l
+              ? tone === "light"
+                ? "bg-white/20"
+                : "bg-muted text-foreground"
+              : tone === "light"
+                ? "hover:bg-white/10"
+                : "hover:bg-muted"
+          }`}
+        >
+          {l.toUpperCase()}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -245,10 +263,10 @@ export function SiteFooter() {
           <FooterCol
             title={t("footer.legal")}
             links={[
-              { to: "/terms", label: "Terms" },
-              { to: "/privacy", label: "Privacy" },
-              { to: "/refund-policy", label: "Refunds" },
-              { to: "/donor-protection", label: "Donor protection" },
+              { to: "/terms", label: t("footer.terms") },
+              { to: "/privacy", label: t("footer.privacy") },
+              { to: "/refund-policy", label: t("footer.refunds") },
+              { to: "/donor-protection", label: t("footer.donorProtection") },
               { to: "/login", label: t("nav.login") },
               { to: "/signup", label: t("footer.signup") },
             ]}
