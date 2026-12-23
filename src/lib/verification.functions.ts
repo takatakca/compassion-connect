@@ -142,7 +142,7 @@ export const updateVerification = createServerFn({ method: "POST" })
           metadata: { type: current.type, notes: data.admin_notes },
         });
         await notifyUser(current.user_id, "verification.update", "Verification rejected",
-          `Your ${current.type} verification was rejected. ${data.admin_notes || ""}`, "/dashboard/verification");
+          `Your ${current.type} verification was rejected.`, "/dashboard/verification");
       }
     }
     const { error: auditError } = await supabaseAdmin.from("admin_audit_logs").insert({
