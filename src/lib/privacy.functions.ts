@@ -8,12 +8,23 @@ import { getAuthedUser } from "./auth.server";
 import { supabaseAdmin } from "./supabase-admin.server";
 import { collectAccountExportRows, DELETION_MARKER, deletionRequestMessage } from "./account-data";
 
-async function rows(table: string, column: string, id: string) {
+// Explicit export projection from supabase/schema.sql; omit processor IDs,
+ // third-party beneficiary details, internal notes and arbitrary metadata.
+const EXPORT_COLUMNS = {
+  profiles: "id,full_name,email,phone,created_at",
+  campaigns: "id,organizer_id,title,story,category,goal_amount,raised_amount,city,province,urgency,status,donation_count,organizer_name,organizer_email,organizer_phone,organizer_relationship,deadline,legal_consented_at,created_at,updated_at",
+  donations: "id,campaign_id,donor_user_id,donor_name,donor_email,amount,platform_tip,processing_fee,message,anonymous,payment_status,stripe_fee,net_amount,receipt_number,created_at",
+  withdrawal_requests: "id,campaign_id,organizer_id,amount,payout_method,status,created_at",
+  verification_requests: "id,user_id,campaign_id,type,status,legal_name,date_of_birth,address_line1,city,province,postal_code,country,notes,created_at,updated_at",
+  notifications: "id,user_id,type,title,message,read,created_at",
+} as const;
+
+async function rows(table: keyof typeof EXPORT_COLUMNS, column: string, id: string) {
   const admin = supabaseAdmin;
-  if (!admin) return [];
+  if (!admin) throw new Error("export:not_configured");
 
   return collectAccountExportRows(async (afterId) => {
-    let query = admin.from(table).select("*").eq(column, id).order("id", { ascending: true }).limit(500);
+    let query = admin.from(table).select(EXPORT_COLUMNS[table]).eq(column, id).order("id", { ascending: true }).limit(500);
     if (afterId !== null) query = query.gt("id", afterId);
     const { data, error } = await query;
     if (error || !Array.isArray(data)) throw new Error(`export:${table}`);
@@ -65,23 +76,29 @@ export const requestAccountDeletion = createServerFn({ method: "POST" })
     if (!user.email) return { ok: false as const, error: "no_email" };
 
     // One open request per account.
-    const { data: existing } = await supabaseAdmin
+    const { data: existing, error: lookupError } = await supabaseAdmin
       .from("contact_requests")
       .select("id")
       .eq("topic", "privacy")
       .neq("status", "closed")
       .like("message", `${DELETION_MARKER} user=${user.id}%`)
       .limit(1);
+    if (lookupError) return { ok: false as const, error: "error" };
     if (existing && existing.length > 0) return { ok: true as const, already: true };
 
-    const { data: profile } = await supabaseAdmin
+    const { data: profile, error: profileError } = await supabaseAdmin
       .from("profiles").select("full_name").eq("id", user.id).maybeSingle();
+    if (profileError) return { ok: false as const, error: "error" };
     const { error } = await supabaseAdmin.from("contact_requests").insert({
       topic: "privacy",
       name: (profile?.full_name as string | null) || user.email,
       email: user.email,
       message: deletionRequestMessage(user.id, data.note),
     });
+    if (error?.code === "23505") {
+      const { data: duplicate, error: duplicateError } = await supabaseAdmin.from("contact_requests").select("id").eq("topic", "privacy").neq("status", "closed").like("message", `${DELETION_MARKER} user=${user.id}%`).limit(1);
+      if (!duplicateError && duplicate?.length) return { ok: true as const, already: true };
+    }
     if (error) {
       console.error("[privacy] deletion request failed");
       return { ok: false as const, error: "error" };
