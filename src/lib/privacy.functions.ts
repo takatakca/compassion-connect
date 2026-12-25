@@ -10,7 +10,7 @@ import { collectAccountExportRows, DELETION_MARKER, deletionRequestMessage } fro
 
 async function rows(table: string, column: string, id: string) {
   const admin = supabaseAdmin;
-  if (!admin) return [];
+  if (!admin) throw new Error("export:not_configured");
 
   return collectAccountExportRows(async (afterId) => {
     let query = admin.from(table).select("*").eq(column, id).order("id", { ascending: true }).limit(500);
@@ -65,23 +65,29 @@ export const requestAccountDeletion = createServerFn({ method: "POST" })
     if (!user.email) return { ok: false as const, error: "no_email" };
 
     // One open request per account.
-    const { data: existing } = await supabaseAdmin
+    const { data: existing, error: lookupError } = await supabaseAdmin
       .from("contact_requests")
       .select("id")
       .eq("topic", "privacy")
       .neq("status", "closed")
       .like("message", `${DELETION_MARKER} user=${user.id}%`)
       .limit(1);
+    if (lookupError) return { ok: false as const, error: "error" };
     if (existing && existing.length > 0) return { ok: true as const, already: true };
 
-    const { data: profile } = await supabaseAdmin
+    const { data: profile, error: profileError } = await supabaseAdmin
       .from("profiles").select("full_name").eq("id", user.id).maybeSingle();
+    if (profileError) return { ok: false as const, error: "error" };
     const { error } = await supabaseAdmin.from("contact_requests").insert({
       topic: "privacy",
       name: (profile?.full_name as string | null) || user.email,
       email: user.email,
       message: deletionRequestMessage(user.id, data.note),
     });
+    if (error?.code === "23505") {
+      const { data: duplicate, error: duplicateError } = await supabaseAdmin.from("contact_requests").select("id").eq("topic", "privacy").neq("status", "closed").like("message", `${DELETION_MARKER} user=${user.id}%`).limit(1);
+      if (!duplicateError && duplicate?.length) return { ok: true as const, already: true };
+    }
     if (error) {
       console.error("[privacy] deletion request failed");
       return { ok: false as const, error: "error" };

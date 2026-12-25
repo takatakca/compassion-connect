@@ -136,3 +136,12 @@ test("account-data helpers", () => {
   assert.equal(deletionRequestMessage("u-1", ""), `${DELETION_MARKER} user=u-1`);
   assert.equal(exportFileName(new Date("2026-12-11T10:00:00Z")), "revers-canada-mes-renseignements-2026-12-11.json");
 });
+
+test("verification rejection notification does not disclose administrative notes", () => {
+  const source = read("src/lib/verification.functions.ts");
+  const notification = source.match(/await notifyUser\(current\.user_id, "verification\.update", "Verification rejected",[\s\S]*?\);/);
+  assert.ok(notification, "rejection notification must remain present");
+  assert.match(notification[0], /`Your \$\{current\.type\} verification was rejected\.`/);
+  assert.doesNotMatch(notification[0], /admin_notes/);
+  assert.match(source, /metadata: \{ type: current\.type, notes: data\.admin_notes \}/);
+});
