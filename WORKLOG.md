@@ -1,5 +1,6 @@
 # Work log
 
+- 2026-12-25 | Claude (lane Claude) | klean/compassion-p0-05-20261223 → PR #7 | done : échec fermé, notes admin hors notification, anti-doublon SQL (NON appliqué en production) ; projection d'export retirée (perdait consentements, IP/date de connexion, remboursements) | Pierre : décider quelles colonnes l'export Loi 25 peut omettre ; appliquer supabase/account-deletion-idempotency.sql après contrôle des doublons
 - 2026-12-20 | ChatGPT / SOCIO Agent Lévesque | taktak/schema-dollar-quote-donor-privacy → PR #4 | blocked: GitHub Actions runner avant étapes (50720444236, BlobNotFound 404) | CI PR isolée PostgreSQL 17 + tests RLS synthétiques ajoutés (0a2d6615, 51d3574e), aucun secret ni déploiement ; tests non exécutés | attendre disponibilité des runners, obtenir CI PostgreSQL verte sur HEAD exacte puis validation coordinateur ; ne pas fusionner
 
 - 2026-12-16 | Taktak (Claude) | taktak/loi25-confidentialite → PR #3 | PR #3 (non fusionnée, B-11) ; CI GitHub toujours bloquée (B-01) | Huit pages d'information non-politiques en trois langues ; six pages de politiques non touchées ; 66 tests ; build et typecheck vérifiés hors CI | espagnol des dix pages déjà FR/EN ; Matt : B-01, B-11 (dont affirmations à confirmer, docs/LOI25.md), B-07, B-08

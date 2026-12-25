@@ -8,23 +8,12 @@ import { getAuthedUser } from "./auth.server";
 import { supabaseAdmin } from "./supabase-admin.server";
 import { collectAccountExportRows, DELETION_MARKER, deletionRequestMessage } from "./account-data";
 
-// Explicit export projection from supabase/schema.sql; omit processor IDs,
- // third-party beneficiary details, internal notes and arbitrary metadata.
-const EXPORT_COLUMNS = {
-  profiles: "id,full_name,email,phone,created_at",
-  campaigns: "id,organizer_id,title,story,category,goal_amount,raised_amount,city,province,urgency,status,donation_count,organizer_name,organizer_email,organizer_phone,organizer_relationship,deadline,legal_consented_at,created_at,updated_at",
-  donations: "id,campaign_id,donor_user_id,donor_name,donor_email,amount,platform_tip,processing_fee,message,anonymous,payment_status,stripe_fee,net_amount,receipt_number,created_at",
-  withdrawal_requests: "id,campaign_id,organizer_id,amount,payout_method,status,created_at",
-  verification_requests: "id,user_id,campaign_id,type,status,legal_name,date_of_birth,address_line1,city,province,postal_code,country,notes,created_at,updated_at",
-  notifications: "id,user_id,type,title,message,read,created_at",
-} as const;
-
-async function rows(table: keyof typeof EXPORT_COLUMNS, column: string, id: string) {
+async function rows(table: string, column: string, id: string) {
   const admin = supabaseAdmin;
   if (!admin) throw new Error("export:not_configured");
 
   return collectAccountExportRows(async (afterId) => {
-    let query = admin.from(table).select(EXPORT_COLUMNS[table]).eq(column, id).order("id", { ascending: true }).limit(500);
+    let query = admin.from(table).select("*").eq(column, id).order("id", { ascending: true }).limit(500);
     if (afterId !== null) query = query.gt("id", afterId);
     const { data, error } = await query;
     if (error || !Array.isArray(data)) throw new Error(`export:${table}`);
