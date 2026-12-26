@@ -13,7 +13,7 @@ const RecordInput = z.object({
   donation_id: z.string().uuid().nullable().optional(),
   event_type: z.string().min(1).max(80),
   score: z.number().min(0).max(100).default(0),
-  metadata: z.record(z.any()).optional().default({}),
+  metadata: z.record(z.string(), z.any()).optional().default({}),
 });
 
 export const recordFraudEvent = createServerFn({ method: "POST" })
