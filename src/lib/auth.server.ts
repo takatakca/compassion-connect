@@ -5,6 +5,7 @@ import { supabaseAdmin, supabaseAdminConfigured } from "./supabase-admin.server"
 export interface AuthedUser {
   id: string;
   email: string | null;
+  emailConfirmed: boolean;
 }
 
 /**
@@ -19,15 +20,25 @@ export async function getAuthedUser(): Promise<AuthedUser | null> {
   if (!token) return null;
   const { data, error } = await supabaseAdmin.auth.getUser(token);
   if (error || !data?.user) return null;
-  return { id: data.user.id, email: data.user.email ?? null };
+  return {
+    id: data.user.id,
+    email: data.user.email ?? null,
+    emailConfirmed: Boolean(data.user.email_confirmed_at),
+  };
 }
 
-export async function requireAdmin(): Promise<{ ok: true; user: AuthedUser } | { ok: false; error: string }> {
+export async function requireAdmin(): Promise<
+  { ok: true; user: AuthedUser } | { ok: false; error: string }
+> {
   const user = await getAuthedUser();
   if (!user) return { ok: false, error: "Unauthorized" };
   if (!supabaseAdmin) return { ok: false, error: "Server not configured" };
   const { data, error } = await supabaseAdmin
-    .from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .eq("role", "admin")
+    .maybeSingle();
   if (error) return { ok: false, error: error.message };
   if (!data) return { ok: false, error: "Forbidden — admin role required" };
   return { ok: true, user };
@@ -42,8 +53,16 @@ export async function calculateAvailableBalance(campaignId: string): Promise<num
   // Refunded rows have already left the 'succeeded' set. Subtracting them
   // again would double-count refunds and understate the organizer's balance.
   const [{ data: succeeded }, { data: paidWithdrawals }] = await Promise.all([
-    supabaseAdmin.from("donations").select("amount").eq("campaign_id", campaignId).eq("payment_status", "succeeded"),
-    supabaseAdmin.from("withdrawal_requests").select("amount").eq("campaign_id", campaignId).in("status", ["pending", "approved", "paid"]),
+    supabaseAdmin
+      .from("donations")
+      .select("amount")
+      .eq("campaign_id", campaignId)
+      .eq("payment_status", "succeeded"),
+    supabaseAdmin
+      .from("withdrawal_requests")
+      .select("amount")
+      .eq("campaign_id", campaignId)
+      .in("status", ["pending", "approved", "paid"]),
   ]);
   const sum = (rows: { amount: number | string }[] | null) =>
     (rows ?? []).reduce((s, r) => s + Number(r.amount || 0), 0);
