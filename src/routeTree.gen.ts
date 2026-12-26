@@ -51,6 +51,7 @@ import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminVerificationsRouteImport } from './routes/admin.verifications'
 import { Route as AdminWithdrawalsRouteImport } from './routes/admin.withdrawals'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as AuthOtpRouteImport } from './routes/auth.otp'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-password'
@@ -283,6 +284,11 @@ const AdminWithdrawalsRoute = AdminWithdrawalsRouteImport.update({
   path: '/withdrawals',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
   path: '/auth/callback',
@@ -433,6 +439,7 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AdminUsersRoute
   '/admin/verifications': typeof AdminVerificationsRoute
   '/admin/withdrawals': typeof AdminWithdrawalsRoute
+  '/api/health': typeof ApiHealthRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/otp': typeof AuthOtpRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
@@ -496,6 +503,7 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AdminUsersRoute
   '/admin/verifications': typeof AdminVerificationsRoute
   '/admin/withdrawals': typeof AdminWithdrawalsRoute
+  '/api/health': typeof ApiHealthRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/otp': typeof AuthOtpRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
@@ -562,6 +570,7 @@ export interface FileRoutesById {
   '/admin/users': typeof AdminUsersRoute
   '/admin/verifications': typeof AdminVerificationsRoute
   '/admin/withdrawals': typeof AdminWithdrawalsRoute
+  '/api/health': typeof ApiHealthRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/otp': typeof AuthOtpRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
@@ -629,6 +638,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/admin/verifications'
     | '/admin/withdrawals'
+    | '/api/health'
     | '/auth/callback'
     | '/auth/otp'
     | '/auth/reset-password'
@@ -692,6 +702,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/admin/verifications'
     | '/admin/withdrawals'
+    | '/api/health'
     | '/auth/callback'
     | '/auth/otp'
     | '/auth/reset-password'
@@ -757,6 +768,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/admin/verifications'
     | '/admin/withdrawals'
+    | '/api/health'
     | '/auth/callback'
     | '/auth/otp'
     | '/auth/reset-password'
@@ -814,6 +826,7 @@ export interface RootRouteChildren {
   TrustSafetyRoute: typeof TrustSafetyRoute
   VenturesRoute: typeof VenturesRoute
   VerificationPolicyRoute: typeof VerificationPolicyRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   AuthOtpRoute: typeof AuthOtpRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
@@ -1123,6 +1136,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminWithdrawalsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/callback': {
       id: '/auth/callback'
       path: '/auth/callback'
@@ -1364,6 +1384,7 @@ const rootRouteChildren: RootRouteChildren = {
   TrustSafetyRoute: TrustSafetyRoute,
   VenturesRoute: VenturesRoute,
   VerificationPolicyRoute: VerificationPolicyRoute,
+  ApiHealthRoute: ApiHealthRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   AuthOtpRoute: AuthOtpRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
