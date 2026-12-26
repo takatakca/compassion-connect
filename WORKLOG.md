@@ -1,5 +1,6 @@
 # Work log
 
+- 2026-12-26 | Claude (mission Matt) | claude/loi25-export-complet-20261226 → PR Loi 25 | done, non déployé | Export Loi 25 complet (toutes les tables liées au compte) ; index de suppression inchangé ; PR #3 non touchée | avant déploiement : confirmer que la confirmation de courriel est obligatoire (Supabase) ; Pierre décide pour notes staff, fraud_events, compliance_reviews, côté mentor, admin_notes
 - 2026-12-25 | Claude (lane Claude) | klean/compassion-p0-05-20261223 → PR #7 | done : échec fermé, notes admin hors notification, anti-doublon SQL (NON appliqué en production) ; projection d'export retirée (perdait consentements, IP/date de connexion, remboursements) | Pierre : décider quelles colonnes l'export Loi 25 peut omettre ; appliquer supabase/account-deletion-idempotency.sql après contrôle des doublons
 - 2026-12-20 | ChatGPT / SOCIO Agent Lévesque | taktak/schema-dollar-quote-donor-privacy → PR #4 | blocked: GitHub Actions runner avant étapes (50720444236, BlobNotFound 404) | CI PR isolée PostgreSQL 17 + tests RLS synthétiques ajoutés (0a2d6615, 51d3574e), aucun secret ni déploiement ; tests non exécutés | attendre disponibilité des runners, obtenir CI PostgreSQL verte sur HEAD exacte puis validation coordinateur ; ne pas fusionner
 

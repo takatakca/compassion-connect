@@ -6,49 +6,53 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getAuthedUser } from "./auth.server";
 import { supabaseAdmin } from "./supabase-admin.server";
-import { collectAccountExportRows, DELETION_MARKER, deletionRequestMessage } from "./account-data";
+import { DELETION_MARKER, deletionRequestMessage } from "./account-data";
+import { collectAccountData, type ReadPage } from "./account-export";
 
-async function rows(table: string, column: string, id: string) {
+const readPage: ReadPage = async (table, column, values, afterId) => {
   const admin = supabaseAdmin;
   if (!admin) throw new Error("export:not_configured");
-
-  return collectAccountExportRows(async (afterId) => {
-    let query = admin.from(table).select("*").eq(column, id).order("id", { ascending: true }).limit(500);
-    if (afterId !== null) query = query.gt("id", afterId);
-    const { data, error } = await query;
-    if (error || !Array.isArray(data)) throw new Error(`export:${table}`);
-    return data;
-  });
-}
+  let query = admin
+    .from(table)
+    .select("*")
+    .in(column, values)
+    .order("id", { ascending: true })
+    .limit(500);
+  if (afterId !== null) query = query.gt("id", afterId);
+  const { data, error } = await query;
+  // A table that this database never installed holds nothing; it is named in the file.
+  if (error?.code === "PGRST205" || error?.code === "42P01")
+    return { rows: [], missingTable: true };
+  if (error || !Array.isArray(data)) throw new Error(`export:${table}`);
+  return { rows: data };
+};
 
 export const exportMyData = createServerFn({ method: "POST" }).handler(async () => {
   const user = await getAuthedUser();
   if (!user) return { ok: false as const, error: "unauthorized" };
   if (!supabaseAdmin) return { ok: false as const, error: "not_configured" };
   try {
-    const [profile, campaigns, donations, withdrawals, verifications, notifications] = await Promise.all([
-      rows("profiles", "id", user.id),
-      rows("campaigns", "organizer_id", user.id),
-      rows("donations", "donor_user_id", user.id),
-      rows("withdrawal_requests", "organizer_id", user.id),
-      rows("verification_requests", "user_id", user.id),
-      rows("notifications", "user_id", user.id),
-    ]);
+    const { sections, unavailable } = await collectAccountData(
+      { id: user.id, confirmedEmail: user.emailConfirmed ? user.email : null },
+      readPage,
+    );
+    const { profiles, ...rest } = sections;
     // Returned as a JSON string: rows are arbitrary columns, the client only saves the file.
     return {
       ok: true as const,
-      json: JSON.stringify({
-        exported_at: new Date().toISOString(),
-        account: { id: user.id, email: user.email },
-        profile: profile[0] ?? null,
-        campaigns,
-        donations,
-        withdrawal_requests: withdrawals,
-        // Request records only. Identity documents stay in private storage and
-        // are provided on request by the person in charge.
-        verification_requests: verifications,
-        notifications,
-      }, null, 2),
+      json: JSON.stringify(
+        {
+          exported_at: new Date().toISOString(),
+          account: { id: user.id, email: user.email },
+          profile: profiles[0] ?? null,
+          // Records only. Files (identity and case documents) stay in private storage
+          // and are provided on request by the person in charge.
+          ...rest,
+          unavailable_sections: unavailable,
+        },
+        null,
+        2,
+      ),
     };
   } catch {
     console.error("[privacy] export failed");
@@ -57,7 +61,9 @@ export const exportMyData = createServerFn({ method: "POST" }).handler(async () 
 });
 
 export const requestAccountDeletion = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ note: z.string().max(1000).optional().default("") }).parse(d))
+  .inputValidator((d: unknown) =>
+    z.object({ note: z.string().max(1000).optional().default("") }).parse(d),
+  )
   .handler(async ({ data }) => {
     const user = await getAuthedUser();
     if (!user) return { ok: false as const, error: "unauthorized" };
@@ -76,7 +82,10 @@ export const requestAccountDeletion = createServerFn({ method: "POST" })
     if (existing && existing.length > 0) return { ok: true as const, already: true };
 
     const { data: profile, error: profileError } = await supabaseAdmin
-      .from("profiles").select("full_name").eq("id", user.id).maybeSingle();
+      .from("profiles")
+      .select("full_name")
+      .eq("id", user.id)
+      .maybeSingle();
     if (profileError) return { ok: false as const, error: "error" };
     const { error } = await supabaseAdmin.from("contact_requests").insert({
       topic: "privacy",
@@ -85,7 +94,13 @@ export const requestAccountDeletion = createServerFn({ method: "POST" })
       message: deletionRequestMessage(user.id, data.note),
     });
     if (error?.code === "23505") {
-      const { data: duplicate, error: duplicateError } = await supabaseAdmin.from("contact_requests").select("id").eq("topic", "privacy").neq("status", "closed").like("message", `${DELETION_MARKER} user=${user.id}%`).limit(1);
+      const { data: duplicate, error: duplicateError } = await supabaseAdmin
+        .from("contact_requests")
+        .select("id")
+        .eq("topic", "privacy")
+        .neq("status", "closed")
+        .like("message", `${DELETION_MARKER} user=${user.id}%`)
+        .limit(1);
       if (!duplicateError && duplicate?.length) return { ok: true as const, already: true };
     }
     if (error) {
