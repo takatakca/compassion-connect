@@ -37,10 +37,10 @@ test("privacy policy is linked from the footer of every page, with a translated 
 });
 
 test("privacy requests have a dedicated contact topic accepted by code and database", () => {
-  assert.match(read("src/lib/contact.functions.ts"), /"privacy"\] as const/);
+  assert.match(read("src/lib/contact.ts"), /"privacy",?\s*\] as const/);
   assert.match(read("supabase/schema-phase8c-contact.sql"), /'mentorship','privacy'\)/);
   assert.match(read("supabase/contact-privacy-topic.sql"), /'mentorship','privacy'\)/);
-  assert.match(read("src/routes/contact.tsx"), /privacy: \{ en: /);
+  assert.match(read("src/lib/copy/support.ts"), /privacy: "Confidentialité/);
 });
 
 test("no analytics or tracking script is loaded (nothing to consent to)", () => {
@@ -68,11 +68,12 @@ test("the policy declares what the code really collects and shares", () => {
 // --- 2026-12-11 (suite) : espagnol, libre-service, mentions sous les formulaires, conditions en français ---
 import { deletionRequestMessage, DELETION_MARKER, exportFileName, stripInternal } from "../src/lib/account-data";
 
-test("language choice offers French, English and Spanish, remembered and defaulting to the browser", () => {
+test("language choice offers French, English and Spanish, remembered and defaulting to French per audit #12", () => {
   const i18n = read("src/lib/i18n.tsx");
   assert.match(i18n, /UI_LANGS: readonly UiLang\[\] = \["fr", "en", "es"\]/);
   assert.match(i18n, /stored === "en" \|\| stored === "fr" \|\| stored === "es"/);
-  assert.match(i18n, /browser\.startsWith\("es"\)/);
+  assert.ok(i18n.includes('useState<UiLang>("fr")'));
+  assert.doesNotMatch(i18n, /navigator\.language/);
   assert.match(i18n, /localStorage\.setItem\("revers-lang", l\)/);
   assert.match(read("src/components/SiteChrome.tsx"), /UI_LANGS\.map/);
 });

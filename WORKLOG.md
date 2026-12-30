@@ -1,5 +1,6 @@
 # Work log
 
+- 2026-12-29 | Codex | codex/compassion-audit-v2 → PR | blocked: B-11 et domaine | Audit #12, aide, Loi 25, FR/EN/ES et vérifications locales | Matt valide chaque élément, aucune mise en ligne
 - 2026-12-26 | Claude (lane Claude) | claude/deps-audit-20261226 → PR | done, non déployé | Dépendances : bun audit 86 (3 critiques, 41 hautes) → 1 faible ; zod 4. typecheck, 80 tests, SMTP Node, build verts en local ; lint échoue comme avant (2411, inchangé). CI non lancée [skip ci] | déploiement par le propriétaire
 - 2026-12-26 | Claude (mission Matt) | claude/routetree-health-20261226 → PR | done | routeTree.gen.ts régénéré (route /api/health) : typecheck vert sur checkout propre ; export PR #9 vérifié (80/80, SMTP 5/5, SQL PG16) | aucun déploiement
 - 2026-12-26 | Claude (mission Matt) | claude/loi25-export-complet-20261226 → PR Loi 25 | done, non déployé | Export Loi 25 complet (toutes les tables liées au compte) ; index de suppression inchangé ; PR #3 non touchée | avant déploiement : confirmer que la confirmation de courriel est obligatoire (Supabase) ; Pierre décide pour notes staff, fraud_events, compliance_reviews, côté mentor, admin_notes

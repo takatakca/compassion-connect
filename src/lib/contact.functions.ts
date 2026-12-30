@@ -1,32 +1,30 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
-
-export const TOPICS = ["general", "events", "housing", "ventures", "partners", "humanitarian", "mentorship", "privacy"] as const;
-
-const schema = z.object({
-  topic: z.enum(TOPICS),
-  name: z.string().trim().min(1).max(120),
-  email: z.string().trim().email().max(255),
-  phone: z.string().trim().max(40).optional().default(""),
-  message: z.string().trim().min(5).max(4000),
-  website: z.string().max(0).optional().default(""), // honeypot
-});
+import { contactInput, contactRecord } from "./contact";
 
 export const submitContactRequest = createServerFn({ method: "POST" })
-  .inputValidator((d) => schema.parse(d))
+  .validator((data: unknown) => contactInput.safeParse(data).data ?? null)
   .handler(async ({ data }) => {
+    if (!data) return { ok: false as const, reason: "invalid" };
     const { supabaseAdmin } = await import("./supabase-admin.server");
     if (!supabaseAdmin) return { ok: false as const, reason: "not_configured" };
-    const { error } = await supabaseAdmin.from("contact_requests").insert({
-      topic: data.topic,
-      name: data.name,
-      email: data.email,
-      phone: data.phone || null,
-      message: data.message,
-    });
-    if (error) {
-      console.error("contact insert failed", error.message);
-      return { ok: false as const, reason: "error" };
+    try {
+      const { getAuthedUser } = await import("./auth.server");
+      const user = await getAuthedUser();
+      const requesterId = user?.emailConfirmed && user.email === data.email ? user.id : null;
+      const { data: saved, error } = await supabaseAdmin
+        .from("contact_requests")
+        .insert(contactRecord(data, requesterId))
+        .select("id,created_at")
+        .single();
+      if (!error && saved?.id && saved.created_at) {
+        return {
+          ok: true as const,
+          reference: String(saved.id),
+          received: String(saved.created_at),
+        };
+      }
+    } catch {
+      // A database or authentication failure must never echo the submission into logs.
     }
-    return { ok: true as const };
+    return { ok: false as const, reason: "error" };
   });

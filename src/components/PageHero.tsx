@@ -4,7 +4,23 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/lib/motion";
 
-type Cta = { to: "/get-help" | "/start" | "/how-we-help" | "/browse" | "/get-involved" | "/events" | "/community" | "/humanitarian/cuba" | "/ventures" | "/housing" | "/for-fathers" | "/signup"; label: string; hash?: string };
+type Cta = {
+  to:
+    | "/get-help"
+    | "/start"
+    | "/how-we-help"
+    | "/browse"
+    | "/get-involved"
+    | "/events"
+    | "/community"
+    | "/humanitarian/cuba"
+    | "/ventures"
+    | "/housing"
+    | "/for-fathers"
+    | "/signup";
+  label: string;
+  hash?: string;
+};
 
 export function PageHero({
   image,
@@ -100,9 +116,15 @@ export function PageHero({
         )}
         {(primary || secondary) && (
           <Reveal delay={260}>
-            <div className={`mt-9 flex flex-wrap gap-3 ${align === "center" ? "justify-center" : ""}`}>
+            <div
+              className={`mt-9 flex flex-wrap gap-3 ${align === "center" ? "justify-center" : ""}`}
+            >
               {primary && (
-                <Button asChild size="lg" className="btn-sweep h-13 rounded-full px-7 text-[15px]">
+                <Button
+                  asChild
+                  size="lg"
+                  className="btn-sweep min-h-12 h-auto whitespace-normal rounded-full px-7 text-[15px]"
+                >
                   <Link to={primary.to} hash={primary.hash}>
                     {primary.label}
                     <ArrowRight className="h-4 w-4" />
@@ -114,9 +136,11 @@ export function PageHero({
                   asChild
                   size="lg"
                   variant="outline"
-                  className="glass-light h-13 rounded-full border-white/25 bg-transparent px-7 text-[15px] text-ink-foreground hover:bg-white/15 hover:text-ink-foreground"
+                  className="glass-light min-h-12 h-auto whitespace-normal rounded-full border-white/25 bg-transparent px-7 text-[15px] text-ink-foreground hover:bg-white/15 hover:text-ink-foreground"
                 >
-                  <Link to={secondary.to} hash={secondary.hash}>{secondary.label}</Link>
+                  <Link to={secondary.to} hash={secondary.hash}>
+                    {secondary.label}
+                  </Link>
                 </Button>
               )}
             </div>

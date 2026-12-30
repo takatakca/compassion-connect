@@ -20,7 +20,7 @@ export const Route = createFileRoute("/donor-protection")({
           "Organizer identity is verified before funds are released.",
           "All payments are processed by Stripe with PCI-DSS Level 1 security.",
           "Suspicious activity is investigated by our trust team.",
-          "Every donation comes with an email receipt and a unique reference number.",
+          "Keep the payment reference. This platform does not issue official donation receipts for tax purposes.",
           "Confirmed fraud is eligible for refund.",
         ].map((t) => (
           <li key={t} className="flex items-start gap-2 rounded-lg border p-4">

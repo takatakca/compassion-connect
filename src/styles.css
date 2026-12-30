@@ -224,3 +224,20 @@
   .progress-anim { transition: none; }
   .card-depth, .card-depth:hover { transform: none; transition: none; }
 }
+
+/* Keep keyboard navigation clear of the fixed site header. */
+html { scroll-padding-top: 6rem; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+
+/* Long words, translated links and larger text must reflow on small screens. */
+main { overflow-wrap: anywhere; }
+@media (max-width: 40rem) {
+  .home-page :is(a, button).whitespace-nowrap {
+    height: auto;
+    min-height: 2.75rem;
+    max-width: 100%;
+    text-align: center;
+    white-space: normal;
+  }
+  .home-page .grid > * { min-width: 0; }
+}

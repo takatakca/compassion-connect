@@ -4,5 +4,5 @@
 begin;
 alter table public.contact_requests drop constraint if exists contact_requests_topic_check;
 alter table public.contact_requests add constraint contact_requests_topic_check
-  check (topic in ('general','events','housing','ventures','partners','humanitarian','mentorship','privacy'));
+  check (topic in ('help','general','events','housing','ventures','partners','humanitarian','mentorship','privacy'));
 commit;

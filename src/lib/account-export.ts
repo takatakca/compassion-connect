@@ -16,7 +16,7 @@ type Source = {
   /** Column matched against the account id, the confirmed email, or a parent's row ids. */
   by: [column: string, from: "user" | "email" | string][];
   /** Keep only rows passing this test. */
-  keep?: (row: Row) => boolean;
+  keep?: (row: Row, accountId: string) => boolean;
 };
 
 const own = (table: string, column = "user_id"): Source => ({ table, by: [[column, "user"]] });
@@ -84,7 +84,12 @@ export const EXPORT_SOURCES: Source[] = [
   own("goods_donations", "donor_user_id"),
   child("goods_donation_items", "goods_donation_id", "goods_donations"),
   child("collection_appointments", "goods_donation_id", "goods_donations"),
-  { table: "contact_requests", by: [["email", "email"]] },
+  {
+    table: "contact_requests",
+    by: [["email", "email"]],
+    // A visitor can type another person's email. Guest messages require manual identity review.
+    keep: (row, id) => row.consent_version == null || row.requester_id === id,
+  },
   { table: "reports", by: [["reporter_email", "email"]] },
 ];
 
@@ -119,7 +124,7 @@ export async function collectAccountData(
           return page.rows;
         });
         for (const row of rows)
-          if (!source.keep || source.keep(row)) found.set(row.id as string, row);
+          if (!source.keep || source.keep(row, account.id)) found.set(row.id as string, row);
       }
     }
     sections[source.table] = [...found.values()];

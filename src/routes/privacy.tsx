@@ -6,7 +6,7 @@ import { useI18n, type UiLang } from "@/lib/i18n";
 // le code fait réellement (voir docs/LOI25.md). Texte à faire valider par un
 // conseiller juridique avant le lancement (docs/BLOCAGES.md B-05).
 export const PRIVACY_OFFICER = "Pierre Lévesque";
-export const PRIVACY_UPDATED = "2026-12-11";
+export const PRIVACY_UPDATED = "2026-12-29";
 
 type Section = { h: string; p?: string[]; li?: string[] };
 type Copy = {
@@ -26,7 +26,7 @@ const fr: Copy = {
   title: "Politique de confidentialité",
   updated: `Dernière mise à jour : ${PRIVACY_UPDATED}`,
   intro:
-    "REVERS CANADA recueille seulement les renseignements nécessaires aux services décrits ici. Cette politique s'applique à ce site et respecte la Loi sur la protection des renseignements personnels dans le secteur privé du Québec (Loi 25).",
+    "Cette politique explique le traitement de vos renseignements personnels sur ce site et vos recours au Québec.",
   sections: [
     {
       h: "Responsable de la protection des renseignements personnels",
@@ -42,7 +42,7 @@ const fr: Copy = {
         "Vérification d'identité : les pièces que vous téléversez avant un premier versement, pour prévenir la fraude. Elles sont conservées dans un espace privé, accessible seulement à l'équipe autorisée.",
         "Dons : nom, courriel, montant et message du donateur, pour enregistrer le don, envoyer la confirmation et traiter un remboursement. Nous ne voyons ni ne conservons votre numéro de carte.",
         "Consentements : la date et la version des déclarations que vous acceptez, pour en garder la preuve.",
-        "Messages : ce que vous écrivez dans le formulaire de contact ou une demande d'aide, pour vous répondre.",
+        "Demandes en ligne · Notre équipe autorisée utilise le sujet, votre courriel et votre message pour répondre. Nous enregistrons une référence, la date, la langue et la version de votre accord et le suivi. Si votre adresse correspond à celle de votre compte connecté et confirmé, nous y lions la demande. Pour accéder à un message envoyé sans compte, contactez le responsable qui vérifiera votre identité.",
         "Sécurité : votre adresse IP lors d'une connexion, d'une demande de code ou d'un don, pour limiter les abus et détecter la fraude.",
       ],
     },
@@ -59,6 +59,7 @@ const fr: Copy = {
         "Stripe, pour traiter les paiements par carte et les remboursements.",
         "Cloudflare, pour le contrôle anti-robot (il reçoit votre adresse IP).",
         "TAKATAK, notre fournisseur technique, seulement si vous vous connectez avec un compte TAKATAK.",
+        "Les services d’hébergement et de base de données utilisant Supabase, pour conserver les demandes et gérer les comptes.",
         "Notre fournisseur de courriel, pour envoyer les confirmations.",
       ],
       p: [
@@ -68,6 +69,7 @@ const fr: Copy = {
     {
       h: "Conservation",
       p: [
+        "À la clôture d’une demande en ligne, nous vérifions si un suivi reste nécessaire. Une fois le suivi terminé, les renseignements sont détruits, sauf obligation légale de conservation. Vous pouvez demander la durée de conservation ou adresser une plainte au responsable.",
         "Nous conservons vos renseignements le temps nécessaire aux fins décrites ci-dessus et aux obligations légales qui s'appliquent aux dons et aux versements. Ils sont ensuite supprimés ou rendus anonymes.",
       ],
     },
@@ -86,7 +88,7 @@ const fr: Copy = {
     {
       h: "Incident de confidentialité",
       p: [
-        "Si un incident présente un risque de préjudice sérieux, nous avisons les personnes touchées et la Commission d'accès à l'information, et nous l'inscrivons à notre registre des incidents.",
+        "Nous inscrivons chaque incident de confidentialité au registre et prenons des mesures pour limiter les risques. En cas de risque de préjudice sérieux, nous avisons rapidement la Commission d’accès à l’information du Québec et les personnes concernées, sous réserve des exceptions légales.",
       ],
     },
   ],
@@ -100,7 +102,7 @@ const en: Copy = {
   title: "Privacy Policy",
   updated: `Last updated: ${PRIVACY_UPDATED}`,
   intro:
-    "REVERS CANADA collects only the information needed for the services described here. This policy applies to this site and follows Quebec's Act respecting the protection of personal information in the private sector (Law 25).",
+    "This policy explains how this site handles personal information and how to exercise your rights in Québec.",
   sections: [
     {
       h: "Person in charge of the protection of personal information",
@@ -116,7 +118,7 @@ const en: Copy = {
         "Identity verification: the documents you upload before a first payout, to prevent fraud. They are kept in a private space, accessible only to authorized staff.",
         "Donations: the donor's name, email, amount and message, to record the donation, send the confirmation and process a refund. We never see or store your card number.",
         "Consents: the date and version of the statements you accept, to keep proof of them.",
-        "Messages: what you write in the contact form or a help request, so we can answer you.",
+        "Online requests · Authorized staff use your topic, email and message to reply. We record a reference, date, consent language and version, and follow-up status. If you sign in and use your confirmed account email, we link the request to your account. To access a guest message, contact the privacy officer for an identity check.",
         "Security: your IP address when you sign in, request a code or donate, to limit abuse and detect fraud.",
       ],
     },
@@ -133,6 +135,7 @@ const en: Copy = {
         "Stripe, to process card payments and refunds.",
         "Cloudflare, for the anti-bot check (it receives your IP address).",
         "TAKATAK, our technical provider, only if you sign in with a TAKATAK account.",
+        "Hosting and database services using Supabase to store requests and manage accounts.",
         "Our email provider, to send confirmations.",
       ],
       p: [
@@ -142,6 +145,7 @@ const en: Copy = {
     {
       h: "Retention",
       p: [
+        "We review online requests at closure and destroy personal information once follow-up is complete, unless the law requires retention. You may ask the privacy officer about retention or make a complaint.",
         "We keep your information for as long as needed for the purposes above and for the legal obligations that apply to donations and payouts. It is then deleted or anonymized.",
       ],
     },
@@ -160,7 +164,7 @@ const en: Copy = {
     {
       h: "Confidentiality incident",
       p: [
-        "If an incident presents a risk of serious injury, we notify the people affected and the Commission d'accès à l'information, and we record it in our incident register.",
+        "We record each confidentiality incident and take steps to reduce risks. Where there is a risk of serious injury, we promptly notify the Commission d’accès à l’information du Québec and those affected, subject to legal exceptions.",
       ],
     },
   ],
@@ -174,7 +178,7 @@ const es: Copy = {
   title: "Política de privacidad",
   updated: `Última actualización: ${PRIVACY_UPDATED}`,
   intro:
-    "REVERS CANADA recoge únicamente los datos necesarios para los servicios descritos aquí. Esta política se aplica a este sitio y respeta la ley de Quebec sobre la protección de los datos personales en el sector privado (Ley 25). En caso de diferencia, prevalece la versión en francés.",
+    "Esta política explica cómo se tratan sus datos personales en este sitio y cómo ejercer sus derechos en Quebec.",
   sections: [
     {
       h: "Responsable de la protección de los datos personales",
@@ -190,7 +194,7 @@ const es: Copy = {
         "Verificación de identidad: los documentos que usted sube antes de un primer pago, para prevenir el fraude. Se guardan en un espacio privado, accesible solo al personal autorizado.",
         "Donaciones: nombre, correo electrónico, importe y mensaje del donante, para registrar la donación, enviar la confirmación y tramitar un reembolso. Nunca vemos ni guardamos el número de su tarjeta.",
         "Consentimientos: la fecha y la versión de las declaraciones que usted acepta, para conservar la prueba.",
-        "Mensajes: lo que usted escribe en el formulario de contacto o en una solicitud de ayuda, para responderle.",
+        "Solicitudes en línea · El personal autorizado usa el tema, correo y mensaje para responder. Registramos la referencia, fecha, idioma y versión del consentimiento y el seguimiento. Si inicia sesión y usa su correo confirmado, vinculamos la solicitud con su cuenta. Para acceder a un mensaje enviado sin cuenta, solicite la verificación de identidad al responsable.",
         "Seguridad: su dirección IP al iniciar sesión, pedir un código o donar, para limitar los abusos y detectar el fraude.",
       ],
     },
@@ -207,6 +211,7 @@ const es: Copy = {
         "Stripe, para procesar los pagos con tarjeta y los reembolsos.",
         "Cloudflare, para el control antirrobots (recibe su dirección IP).",
         "TAKATAK, nuestro proveedor técnico, solo si usted inicia sesión con una cuenta TAKATAK.",
+        "Servicios de alojamiento y base de datos que usan Supabase para guardar solicitudes y gestionar cuentas.",
         "Nuestro proveedor de correo electrónico, para enviar las confirmaciones.",
       ],
       p: [
@@ -216,6 +221,7 @@ const es: Copy = {
     {
       h: "Conservación",
       p: [
+        "Al cerrar la solicitud revisamos si requiere seguimiento y destruimos los datos al concluirlo, salvo obligación legal de conservarlos. Puede consultar el plazo de conservación o presentar una queja al responsable.",
         "Conservamos sus datos el tiempo necesario para los fines descritos y para las obligaciones legales que se aplican a las donaciones y a los pagos. Después se eliminan o se anonimizan.",
       ],
     },
@@ -234,7 +240,7 @@ const es: Copy = {
     {
       h: "Incidente de confidencialidad",
       p: [
-        "Si un incidente presenta un riesgo de perjuicio grave, avisamos a las personas afectadas y a la Commission d'accès à l'information, y lo anotamos en nuestro registro de incidentes.",
+        "Registramos cada incidente de confidencialidad y tomamos medidas para reducir los riesgos. Si existe riesgo de perjuicio grave, avisamos sin demora a la Commission d’accès à l’information du Québec y a las personas afectadas, salvo las excepciones legales.",
       ],
     },
   ],
@@ -257,7 +263,7 @@ function PrivacyPage() {
   const { uiLang } = useI18n();
   const c = PRIVACY_COPY[uiLang];
   return (
-    <article className="mx-auto max-w-3xl px-4 py-16 prose prose-slate" lang={uiLang}>
+    <article className="mx-auto max-w-3xl px-5 pb-20 pt-32 leading-relaxed [&_h1]:text-4xl [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-semibold [&_p]:mt-4 [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6" lang={uiLang}>
       <h1>{c.title}</h1>
       <p className="text-sm text-muted-foreground">{c.updated}</p>
       <p>{c.intro}</p>

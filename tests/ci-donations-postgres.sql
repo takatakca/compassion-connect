@@ -130,3 +130,43 @@ begin
 end
 $$;
 \echo 'PASS account deletion migration replay, duplicate rejection, closed history and new request'
+
+\i supabase/contact-intake.sql
+\i supabase/contact-intake.sql
+select public.ci_assert(
+  not has_table_privilege('anon','public.contact_requests','INSERT')
+  and not has_table_privilege('authenticated','public.contact_requests','INSERT')
+  and not has_column_privilege('authenticated','public.contact_requests','consent_language','UPDATE'),
+  'clients cannot create requests or change consent');
+set role service_role;
+do $$
+begin
+  begin
+    insert into public.contact_requests(topic,name,email,message) values ('help','','test@example.invalid','Test');
+    raise exception 'Help without consent accepted';
+  exception when check_violation then null;
+  end;
+  insert into public.contact_requests(topic,name,email,message,consent_version,consent_language)
+  select 'help','','local@example.invalid','Test','contact-2026-12-29',lang
+  from unnest(array['fr','en','es']) lang;
+  begin
+    insert into public.contact_requests(topic,name,email,message,consent_version,consent_language)
+      values ('help','','LOCAL@example.invalid','Test','contact-2026-12-29','fr');
+    raise exception 'Rate limit missed';
+  exception when raise_exception then
+    if sqlerrm <> 'Contact limit reached' then raise; end if;
+  end;
+end
+$$;
+reset role;
+set role authenticated;
+select public.ci_assert((select count(*)=0 from public.contact_requests),'non-admin cannot see the queue');
+reset role;
+insert into public.user_roles(user_id,role) values ('00000000-0000-4000-8000-000000000003','admin');
+set role authenticated;
+update public.contact_requests set first_response_at=now(), status='in_progress' where topic='help';
+select public.ci_assert((select count(*)=3 from public.contact_requests
+ where topic='help' and first_response_at >= created_at and first_response_at <= created_at + interval '2 days'),
+ 'admin recorded three synthetic responses');
+reset role;
+\echo 'PASS consent, throttle, queue isolation and response tracking'

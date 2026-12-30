@@ -33,7 +33,7 @@ export function PrivacyNotice({ purpose }: { purpose: PrivacyPurpose }) {
   const { uiLang } = useI18n();
   const c = PRIVACY_NOTICE[uiLang];
   return (
-    <p className="text-xs text-muted-foreground" data-privacy-notice={purpose}>
+    <p className="text-base text-muted-foreground" data-privacy-notice={purpose}>
       {c[purpose]}{" "}
       <Link to="/privacy" className="underline">
         {c.link}

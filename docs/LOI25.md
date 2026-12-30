@@ -1,5 +1,6 @@
 # État Loi 25 — REVERS CANADA (compassion-connect)
 
+> 2026-12-29 · Voir [la revue v2](AUDIT-V2.md) pour les nouvelles demandes, les preuves et les validations en attente. Les entrées suivantes sont historiques.
 Mis à jour le 2026-12-11. Signé Taktak. Source de l'exigence : ordre de Matt du 2026-12-06 (« Loi 25 pour tous les sites actifs »), consigné dans le journal Drive du 2026-12-07. Cet état porte sur le **code de `main`** : l'application n'est pas en ligne (`docs/BLOCAGES.md`).
 
 | Exigence | État | Preuve |
