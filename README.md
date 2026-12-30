@@ -14,11 +14,11 @@ Le choix FR, EN ou ES est mémorisé sur l’appareil. Le français est proposé
 
 ## Statut, dons et gouvernance
 
-Les pièces établissant le nom légal de l’exploitant, son statut d’OBNL, le mandat de ses dirigeants et sa qualité de donataire reconnu restent à fournir. Aucun de ces statuts ne se déduit du nom REVERS CANADA ou de la présence d’un site. [Référence de l’ARC](https://www.canada.ca/fr/agence-revenu/services/organismes-bienfaisance-dons/autres-organismes-peuvent-remettre-recus-dons-donataires-reconnus.html).
+Le dossier administratif de Revers Canada consulté le 29 décembre 2026 (préparation TPS/TVQ, version du 28 décembre) décrit une personne morale sans but lucratif constituée au Québec le 25 mars 2026 et administrée par un conseil de deux membres. Ce document interne ne confirme ni le mandat d’exploitation de cette application ni la qualité de donataire reconnu. La vérification indépendante du registre reste à consigner. [Référence de l’ARC](https://www.canada.ca/fr/agence-revenu/services/organismes-bienfaisance-dons/autres-organismes-peuvent-remettre-recus-dons-donataires-reconnus.html).
 
 Le parcours prévu passe par `/browse`, la fiche d’une collecte et la confirmation du paiement. Ne faites aucun versement de test. La plateforme ne fournit **aucun reçu officiel de don**. La référence sert à identifier un paiement selon les [conditions](src/routes/terms.tsx) et le [modèle de confirmation](src/lib/emails.server.ts). Aucun nouveau canal de don ni aucune sollicitation ne sont autorisés par cet audit.
 
-Matt décide du domaine, des textes, de la publication des résultats, des répertoires et de chaque changement visuel. Le code désigne Pierre Lévesque pour la protection des renseignements. La nomination et les coordonnées professionnelles publiables restent à valider. Le sujet « Confidentialité » de `/contact` permet de demander l’accès, la rectification, le retrait ou la suppression. Le tableau de bord Sécurité propose l’export JSON et la demande de suppression soumise à examen. [Décisions ouvertes et suivi Loi 25](docs/AUDIT-V2.md).
+Le 29 décembre à 23 h 11 HNE, Matt a délégué les validations opérationnelles à TAKATAK sous réserve de pouvoir vérifier la cible en ligne. Le code désigne Pierre Lévesque pour la protection des renseignements. La nomination et les coordonnées professionnelles publiables restent à valider. Le sujet « Confidentialité » de `/contact` permet de demander l’accès, la rectification, le retrait ou la suppression. Le tableau de bord Sécurité propose l’export JSON et la demande de suppression soumise à examen. [Décisions ouvertes et suivi Loi 25](docs/AUDIT-V2.md).
 
 ## Vérification locale
 

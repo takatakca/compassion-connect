@@ -4,14 +4,14 @@
 
 ## Décision du 29 décembre
 
-Matt a autorisé la préparation d’une seule PR pour cet audit. B-11 reste une **décision de publication et de validation juridique en attente**. Cette autorisation couvre le travail de préparation. Elle ne vaut pas approbation des textes, des visuels, d’une fusion ou d’une mise en ligne. Les notes historiques sur la PR #3 ne permettent pas de conclure à une approbation. L’issue #6 est une consigne partagée de production audiovisuelle, sans décision juridique.
+À 23 h 11 HNE, Matt a délégué à TAKATAK l’approbation, la fusion et la livraison de la PR #13 dès que la cible réelle sera vérifiable. La réserve initiale sur les visuels est levée. B-11 est requalifiée en suivi de conformité et des justificatifs. La délégation opérationnelle ne constitue pas un avis juridique. L’issue #6 est une consigne partagée de production audiovisuelle, sans décision juridique.
 
 | Élément | Validation nécessaire avant diffusion |
 | --- | --- |
-| Identité et dons | Matt fournit les pièces de l’entité, le mandat des dirigeants, le statut fiscal et le libellé approuvé. Aucun reçu fiscal promis. |
+| Identité et dons | Dossier interne OBNL consulté. Confirmer le mandat de l’exploitant et toute prétention fiscale par des pièces officielles. Aucun reçu fiscal promis. |
 | Loi 25 | Responsable et conseiller valident la nomination, les coordonnées, la politique, les conditions, la preuve de consentement, les délais et les traitements hors Québec. |
-| Site | Matt choisit une cible distincte ou un rapprochement des projets. L’opérateur identifie le service, la base, les accès et l’image de retour. |
-| Éléments visuels | Matt statue séparément sur la navigation et la langue, l’accueil, la page d’aide et le bottin, le formulaire, la page emploi, la politique, les mentions de don et les résultats. |
+| Site | Identifier le domaine affecté à ce dépôt, sans écraser le site existant. L’opérateur identifie le service, la base, les accès et l’image de retour. |
+| Éléments visuels | Délégation reçue pour la navigation et la langue, l’accueil, l’aide, le bottin, le formulaire, la page emploi, la politique, les mentions de don et les résultats. |
 | Langues | Faire relire le français, l’anglais et l’espagnol par des personnes compétentes. Valider aussi les messages d’erreur et la navigation mobile. |
 | Résultats | Valider méthode, registre source, période, valeur, date et responsable de vérification pour chaque indicateur. Écarter les petits groupes identifiables. |
 
@@ -33,10 +33,28 @@ Une fois la cible approuvée, faire tourner le contrôle depuis un moniteur ind�
 
 La page RêvPÈRE consultée le 29 décembre affichait REVERS CANADA, 5505 rue Irwin, LaSalle (Québec) H8N 1A1, 514-825-2825. Ce relevé concerne le site existant. Horaires, admissibilité, territoire exact, accessibilité, personne autorisée et rattachement à cette application restent à confirmer. Ne pas reprendre ces coordonnées comme celles du responsable de la confidentialité.
 
-Matt doit confirmer ou refuser la publication. Si elle est autorisée, vérifier la fiche existante avant de demander son inscription ou sa correction auprès du [211](https://www.211qc.ca/contact). Comparer chaque champ avec le site approuvé et les autres répertoires retenus. Conserver les URL, la date et le résultat de la comparaison. Aucune fiche publiée n’est attestée ici.
+Publication différée jusqu’à validation des coordonnées et du mandat de représentation du service. Si elle est autorisée, vérifier la fiche existante avant de demander son inscription ou sa correction auprès du [211](https://www.211qc.ca/contact). Comparer chaque champ avec le site approuvé et les autres répertoires retenus. Conserver les URL, la date et le résultat de la comparaison. Aucune fiche publiée n’est attestée ici.
 
 ## Résultats
 
-La page `/results` présente les règles proposées pour compter les personnes, les séances tenues et les orientations confirmées. Aucun résultat n’est déduit des collectes de démonstration ni des tests. Une première publication exige des chiffres réels datés et l’accord de Matt.
+La page `/results` présente les règles proposées pour compter les personnes, les séances tenues et les orientations confirmées. Aucun résultat n’est déduit des collectes de démonstration ni des tests. Une première publication exige des chiffres réels datés et la validation de leur provenance.
 
-Signé Codex · mission TAKATAK · 29 décembre 2026
+
+## Recette du 29 décembre, 23 h 13 HNE
+
+Révision applicative `b0d54269acf05e290101f4846493d7cd2973f741` sur [PR #13](https://github.com/takatakca/compassion-connect/pull/13). [CI Node](https://github.com/takatakca/compassion-connect/actions/runs/52677071574) et [CI PostgreSQL](https://github.com/takatakca/compassion-connect/actions/runs/52677071497) réussies. Les trois contrôles locaux renvoient 200 avec le SHA attendu sur la santé. Tests Bun 85/85 et TLS local 5/5. La recette PostgreSQL 17.12 a vérifié les droits, le refus sans consentement, la limite de débit et le suivi synthétique. Un adaptateur HTTP local reproduit les appels REST.
+
+LCP en millisecondes sur Chromium 158, fenêtre mobile 390 × 844, sans ralentissement réseau. Une observation par combinaison, au terme d’une attente de 850 ms après chargement. Aucun débordement à 320 px avec texte à 125 %. Axe 4.14.1 ne signale aucune violation dans les règles automatisées WCAG A/AA sélectionnées. Aucune certification terrain ou manuelle déduite.
+
+| Route | FR | EN | ES |
+| --- | ---: | ---: | ---: |
+| /get-help | 124 | 144 | 160 |
+| /contact?topic=help | 120 | 80 | 128 |
+| /results | 196 | 84 | 68 |
+| /privacy | 76 | 144 | 72 |
+| /ventures | 132 | 176 | 172 |
+| / | 244 | 164 | 132 |
+
+Les trois références synthétiques ont été rapprochées de la base. Après un refus, aucune référence n’est apparue. Le lint global échouait déjà sur la base. Les tests, la compilation et les deux workflows sont distincts de ce contrôle. À 23 h 12, Coolify renvoyait 502 et le service tiers exposait encore la révision 7d7d551, avec une disponibilité partielle.
+
+Signé Codex · TAKATAK
