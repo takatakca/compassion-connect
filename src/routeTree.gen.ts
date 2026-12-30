@@ -34,6 +34,7 @@ import { Route as PayoutPolicyRouteImport } from './routes/payout-policy'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
+import { Route as ResultsRouteImport } from './routes/results'
 import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as StartRouteImport } from './routes/start'
@@ -197,6 +198,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const RefundPolicyRoute = RefundPolicyRouteImport.update({
   id: '/refund-policy',
   path: '/refund-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResultsRoute = ResultsRouteImport.update({
+  id: '/results',
+  path: '/results',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SecurityRoute = SecurityRouteImport.update({
@@ -423,6 +429,7 @@ export interface FileRoutesByFullPath {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/refund-policy': typeof RefundPolicyRoute
+  '/results': typeof ResultsRoute
   '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
   '/start': typeof StartRoute
@@ -487,6 +494,7 @@ export interface FileRoutesByTo {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/refund-policy': typeof RefundPolicyRoute
+  '/results': typeof ResultsRoute
   '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
   '/start': typeof StartRoute
@@ -554,6 +562,7 @@ export interface FileRoutesById {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/refund-policy': typeof RefundPolicyRoute
+  '/results': typeof ResultsRoute
   '/security': typeof SecurityRoute
   '/signup': typeof SignupRoute
   '/start': typeof StartRoute
@@ -622,6 +631,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/refund-policy'
+    | '/results'
     | '/security'
     | '/signup'
     | '/start'
@@ -686,6 +696,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/refund-policy'
+    | '/results'
     | '/security'
     | '/signup'
     | '/start'
@@ -752,6 +763,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/refund-policy'
+    | '/results'
     | '/security'
     | '/signup'
     | '/start'
@@ -819,6 +831,7 @@ export interface RootRouteChildren {
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
+  ResultsRoute: typeof ResultsRoute
   SecurityRoute: typeof SecurityRoute
   SignupRoute: typeof SignupRoute
   StartRoute: typeof StartRoute
@@ -1015,6 +1028,13 @@ declare module '@tanstack/react-router' {
       path: '/refund-policy'
       fullPath: '/refund-policy'
       preLoaderRoute: typeof RefundPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/results': {
+      id: '/results'
+      path: '/results'
+      fullPath: '/results'
+      preLoaderRoute: typeof ResultsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/security': {
@@ -1377,6 +1397,7 @@ const rootRouteChildren: RootRouteChildren = {
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   RefundPolicyRoute: RefundPolicyRoute,
+  ResultsRoute: ResultsRoute,
   SecurityRoute: SecurityRoute,
   SignupRoute: SignupRoute,
   StartRoute: StartRoute,

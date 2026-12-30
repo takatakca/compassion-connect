@@ -8,6 +8,7 @@ import { SEED_CAMPAIGNS, CATEGORY_META } from "@/lib/seed-data";
 import { supabaseConfigured } from "@/lib/supabase";
 import { getHomepageCampaigns } from "@/lib/homepage.functions";
 import type { Campaign } from "@/lib/types";
+import communityImage from "@/assets/fathers-community.jpg";
 import { useState } from "react";
 import { useI18n, type UiLang } from "@/lib/i18n";
 import { HOME_COPY, categoryLabel } from "@/lib/copy/home";
@@ -32,7 +33,7 @@ function Section({ title, subtitle, viewAll, icon: Icon, campaigns }: { title: s
   if (!campaigns.length) return null;
   return (
     <section className="mx-auto max-w-7xl px-4 py-10">
-      <div className="mb-6 flex items-end justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="flex items-center gap-2 text-2xl font-bold md:text-3xl">
             <Icon className="h-6 w-6 text-primary" /> {title}
@@ -73,7 +74,8 @@ function HomePage() {
   const recent = demoMode ? fallbackRecent : (data?.recent ?? []);
 
   return (
-    <>
+    <div className="home-page">
+      <div className="h-20" aria-hidden="true" />
       {demoMode && (
         <div role="status" className="border-b border-amber-300 bg-amber-50 px-4 py-3 text-center text-sm text-amber-950">
           {copy.demo}
@@ -99,10 +101,10 @@ function HomePage() {
               <Button asChild size="lg" variant="ghost"><Link to="/browse">{copy.explore}</Link></Button>
             </div>
             <form
-              className="mt-8 flex max-w-md gap-2"
+              className="mt-8 flex max-w-md flex-wrap gap-2"
               onSubmit={(e) => { e.preventDefault(); navigate({ to: "/browse", search: { q } as never }); }}
             >
-              <div className="relative min-w-0 flex-1">
+              <div className="relative min-w-0 flex-1 basis-40">
                 <Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={q}
@@ -118,7 +120,7 @@ function HomePage() {
           <div className="relative">
             <div className="aspect-square overflow-hidden rounded-2xl bg-muted shadow-2xl">
               <img
-                src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=900&q=80"
+                src={communityImage} fetchPriority="high"
                 alt={copy.imageAlt}
                 className="h-full w-full object-cover"
               />
@@ -229,9 +231,9 @@ function HomePage() {
 
       {/* Final CTA */}
       <section className="mx-auto max-w-7xl px-4 pb-20">
-        <div className="rounded-3xl bg-primary px-6 py-14 text-center text-primary-foreground md:px-12">
+        <div className="rounded-3xl bg-red-800 px-6 py-14 text-center text-primary-foreground md:px-12">
           <h2 className="text-3xl font-bold md:text-4xl">{h.finalTitle}</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-primary-foreground/90">
+          <p className="mx-auto mt-3 max-w-2xl text-primary-foreground">
             {h.finalText}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -242,6 +244,6 @@ function HomePage() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

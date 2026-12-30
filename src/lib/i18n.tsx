@@ -153,7 +153,7 @@ const en = {
   },
   footer: {
     tagline: "Supporting fathers. Strengthening families. Rebuilding futures.",
-    mission: "REVERS CANADA is a national organization built around fathers — their children, their stability, their work and their community.",
+    mission: "Find resources for your family, work and community life.",
     programs: "Programs",
     support: "Support",
     legal: "Legal",
@@ -165,7 +165,7 @@ const en = {
     signup: "Sign up",
     rights: "All rights reserved.",
     madeIn: "Made in Canada, for Canadian fathers.",
-    confidential: "Confidential father-support data never leaves REVERS.",
+    confidential: "See our privacy policy for how your information is used.",
   },
   pg: {
     fathers: {
@@ -374,7 +374,7 @@ const fr: typeof en = {
   },
   footer: {
     tagline: "Soutenir les pères. Renforcer les familles. Reconstruire l'avenir.",
-    mission: "REVERS CANADA est un organisme national bâti autour des pères — leurs enfants, leur stabilité, leur travail et leur communauté.",
+    mission: "Trouvez des ressources pour votre famille, votre emploi et votre vie communautaire.",
     programs: "Programmes",
     support: "Soutien",
     legal: "Légal",
@@ -386,7 +386,7 @@ const fr: typeof en = {
     signup: "S'inscrire",
     rights: "Tous droits réservés.",
     madeIn: "Conçu au Canada, pour les pères canadiens.",
-    confidential: "Les données confidentielles des pères ne quittent jamais REVERS.",
+    confidential: "Consultez notre politique pour savoir comment vos renseignements sont utilisés.",
   },
   pg: {
     fathers: {
@@ -450,6 +450,10 @@ const fr: typeof en = {
 
 // Spanish: essentials only (Matt's order of 2026-12-06: offer the choice, translate the essential).
 const es = {
+  card: {
+    raised: "recaudado", of: "de", donations: "donaciones", critical: "Crítico", urgent: "Urgente",
+    share: "Compartir", save: "Guardar", saved: "Guardado", linkCopied: "Enlace copiado. Gracias por compartirlo.", organizer: "Organizador",
+  },
   nav: {
     fathers: "Padres",
     howWeHelp: "Cómo ayudamos",
@@ -469,6 +473,10 @@ const es = {
     closeMenu: "Cerrar menú",
   },
   footer: {
+    tagline: "Apoyo para los padres y sus familias.",
+    mission: "Encuentre recursos para su familia, el trabajo y la vida en comunidad.",
+    madeIn: "Para los padres de Canadá.",
+    confidential: "Consulte nuestra política de privacidad para conocer el uso de sus datos.",
     programs: "Programas",
     support: "Apoyo",
     legal: "Legal",
@@ -504,28 +512,21 @@ interface I18n {
 }
 
 const I18nContext = createContext<I18n>({
-  lang: "en",
-  uiLang: "en",
+  lang: "fr",
+  uiLang: "fr",
   setLang: () => {},
   t: (p) => p,
-  raw: en,
+  raw: fr,
 });
 
 export function LangProvider({ children }: { children: ReactNode }) {
-  const [uiLang, setLangState] = useState<UiLang>("en");
+  const [uiLang, setLangState] = useState<UiLang>("fr");
   const lang: Lang = uiLang === "es" ? "en" : uiLang;
 
   useEffect(() => {
     try {
       const stored = window.localStorage.getItem("revers-lang");
-      const browser = navigator.language?.toLowerCase() ?? "";
-      if (stored === "en" || stored === "fr" || stored === "es") {
-        setLangState(stored);
-      } else if (browser.startsWith("fr")) {
-        setLangState("fr");
-      } else if (browser.startsWith("es")) {
-        setLangState("es");
-      }
+      if (stored === "en" || stored === "fr" || stored === "es") setLangState(stored);
     } catch {
       /* ignore */
     }

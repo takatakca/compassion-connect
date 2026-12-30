@@ -1,7 +1,7 @@
 -- Phase 8C: internal contact requests (replaces placeholder mailto links). Idempotent.
 create table if not exists public.contact_requests (
   id uuid primary key default gen_random_uuid(),
-  topic text not null check (topic in ('general','events','housing','ventures','partners','humanitarian','mentorship','privacy')),
+  topic text not null check (topic in ('help','general','events','housing','ventures','partners','humanitarian','mentorship','privacy')),
   name text not null,
   email text not null,
   phone text,
@@ -10,7 +10,7 @@ create table if not exists public.contact_requests (
   created_at timestamptz not null default now()
 );
 
-grant select, update on public.contact_requests to authenticated;
+grant select, update (status) on public.contact_requests to authenticated;
 grant all on public.contact_requests to service_role;
 
 alter table public.contact_requests enable row level security;

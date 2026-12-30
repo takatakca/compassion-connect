@@ -4,7 +4,6 @@
  * adds no top offset; every other route gets a header-height offset.
  */
 export const HERO_ROUTES = new Set<string>([
-  "/",
   "/for-fathers",
   "/how-we-help",
   "/community",

@@ -11,9 +11,16 @@ export const Route = createFileRoute("/ventures")({
   head: () => ({
     meta: [
       { title: "Employment & Ventures — REVERS CANADA" },
-      { name: "description", content: "CV and interview support, trades training and certifications, equipment help, mentorship and backing for father-led ventures across Canada." },
+      {
+        name: "description",
+        content:
+          "CV and interview support, trades training and certifications, equipment help, mentorship and backing for father-led ventures across Canada.",
+      },
       { property: "og:title", content: "Employment & Ventures — REVERS CANADA" },
-      { property: "og:description", content: "A new chapter starts with opportunity — not charity." },
+      {
+        property: "og:description",
+        content: "A new chapter starts with opportunity — not charity.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -22,30 +29,100 @@ export const Route = createFileRoute("/ventures")({
 });
 
 const COPY = {
+  es: {
+    statement: "Una oportunidad puede abrir una nueva etapa.",
+    statementSub:
+      "Una formación, un oficio y una primera entrevista pueden ayudarle a volver al trabajo.",
+    blocks: [
+      {
+        n: "01",
+        img: workshop,
+        kicker: "Empleo",
+        title: "Preparar la búsqueda de trabajo.",
+        items: [
+          "Redactar y revisar el currículum",
+          "Practicar entrevistas",
+          "Planificar la búsqueda de empleo",
+          "Identificar posibles empleadores",
+        ],
+      },
+      {
+        n: "02",
+        img: training,
+        kicker: "Formación",
+        title: "Aprender un oficio.",
+        items: [
+          "Oficios y aprendizaje",
+          "Certificados y licencias",
+          "Formaciones cortas para el empleo",
+          "Herramientas y equipos",
+        ],
+      },
+      {
+        n: "03",
+        img: van,
+        kicker: "Emprendimiento",
+        title: "Desarrollar un proyecto propio.",
+        items: [
+          "Convertir una idea en un plan realista",
+          "Buscar orientación empresarial",
+          "Crear una pequeña empresa",
+          "Preparar el equipo y el primer contrato",
+        ],
+      },
+    ],
+    outcomesKicker: "Objetivos",
+    outcomesTitle: "El trabajo y la vida familiar.",
+    outcomes: [
+      "Contar con ingresos estables.",
+      "Mantener una vivienda adecuada para la familia.",
+      "Aprender a afrontar cambios laborales.",
+      "Compartir lo aprendido con sus hijos.",
+    ],
+    ctaAsk: "Pedir apoyo",
+    ctaEmployer: "Colaborar como empleador",
+    ctaTitle: "Solicite apoyo o proponga una oportunidad de empleo.",
+  },
   en: {
     statement: "A new chapter starts with opportunity.",
-    statementSub: "Not charity. Fathers don't need pity — they need a door that opens, a skill that pays, and someone who bets on them once.",
+    statementSub:
+      "Not charity. Fathers don't need pity — they need a door that opens, a skill that pays, and someone who bets on them once.",
     blocks: [
       {
         n: "01",
         img: workshop,
         kicker: "Employment",
         title: "Back into work, fast and with dignity.",
-        items: ["CV writing and rewriting", "Interview preparation and practice", "Structured job search with a real plan", "Direct connections to partner employers"],
+        items: [
+          "CV writing and rewriting",
+          "Interview preparation and practice",
+          "Structured job search with a real plan",
+          "Direct connections to partner employers",
+        ],
       },
       {
         n: "02",
         img: training,
         kicker: "Skills",
         title: "A trade is a future you own.",
-        items: ["Trades pathways and apprenticeships", "Certifications and licences", "Short training programmes that lead to hiring", "Tools, equipment and gear support"],
+        items: [
+          "Trades pathways and apprenticeships",
+          "Certifications and licences",
+          "Short training programmes that lead to hiring",
+          "Tools, equipment and gear support",
+        ],
       },
       {
         n: "03",
         img: van,
         kicker: "Entrepreneurship",
         title: "Father-led ventures, backed properly.",
-        items: ["Turning an idea into a workable plan", "One-to-one mentorship from operators", "Micro-business and small-business support", "Help with the first vehicle, tools or contract"],
+        items: [
+          "Turning an idea into a workable plan",
+          "One-to-one mentorship from operators",
+          "Micro-business and small-business support",
+          "Help with the first vehicle, tools or contract",
+        ],
       },
     ],
     outcomesKicker: "What changes",
@@ -62,28 +139,44 @@ const COPY = {
   },
   fr: {
     statement: "Un nouveau chapitre commence par une occasion.",
-    statementSub: "Pas de la charité. Les pères n'ont pas besoin de pitié — ils ont besoin d'une porte qui s'ouvre, d'un métier qui paie et de quelqu'un qui mise sur eux une fois.",
+    statementSub:
+      "Pas de la charité. Les pères n'ont pas besoin de pitié — ils ont besoin d'une porte qui s'ouvre, d'un métier qui paie et de quelqu'un qui mise sur eux une fois.",
     blocks: [
       {
         n: "01",
         img: workshop,
         kicker: "Emploi",
         title: "Retourner au travail, vite et dignement.",
-        items: ["Rédaction et refonte du CV", "Préparation et pratique d'entrevue", "Recherche d'emploi structurée, avec un vrai plan", "Liens directs avec des employeurs partenaires"],
+        items: [
+          "Rédaction et refonte du CV",
+          "Préparation et pratique d'entrevue",
+          "Recherche d'emploi structurée, avec un vrai plan",
+          "Liens directs avec des employeurs partenaires",
+        ],
       },
       {
         n: "02",
         img: training,
         kicker: "Compétences",
         title: "Un métier, c'est un avenir qui vous appartient.",
-        items: ["Parcours de métiers et apprentissage", "Certifications et licences", "Formations courtes menant à l'embauche", "Soutien pour outils et équipement"],
+        items: [
+          "Parcours de métiers et apprentissage",
+          "Certifications et licences",
+          "Formations courtes menant à l'embauche",
+          "Soutien pour outils et équipement",
+        ],
       },
       {
         n: "03",
         img: van,
         kicker: "Entrepreneuriat",
         title: "Des entreprises menées par des pères, bien épaulées.",
-        items: ["Transformer une idée en plan réaliste", "Mentorat individuel par des entrepreneurs", "Soutien aux micro et petites entreprises", "Aide pour le premier véhicule, les outils ou le premier contrat"],
+        items: [
+          "Transformer une idée en plan réaliste",
+          "Mentorat individuel par des entrepreneurs",
+          "Soutien aux micro et petites entreprises",
+          "Aide pour le premier véhicule, les outils ou le premier contrat",
+        ],
       },
     ],
     outcomesKicker: "Ce qui change",
@@ -101,17 +194,22 @@ const COPY = {
 };
 
 function VenturesPage() {
-  const { t, lang } = useI18n();
+  const { t, uiLang: lang } = useI18n();
   const c = COPY[lang];
 
   return (
-    <>
+    <article lang={lang}>
       <PageHero
         image={workshop}
-        kicker={t("pg.ventures.kicker")}
+        kicker={lang === "es" ? "Empleo y proyectos" : t("pg.ventures.kicker")}
         title={c.statement}
-        sub={t("pg.ventures.sub")}
+        sub={
+          lang === "es"
+            ? "Currículum, formación, certificación y proyectos de padres emprendedores."
+            : t("pg.ventures.sub")
+        }
         primary={{ to: "/get-help", label: c.ctaAsk }}
+
         secondary={{ to: "/get-involved", label: c.ctaEmployer }}
         tone="gold"
       />
@@ -133,23 +231,29 @@ function VenturesPage() {
         <div className="mx-auto max-w-[1500px] space-y-16 px-4 py-20 md:space-y-24 md:px-8 md:py-28">
           {c.blocks.map((b, i) => (
             <Reveal key={b.n} delay={40}>
-              <div className={`grid items-center gap-10 md:grid-cols-2 md:gap-16 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}>
+              <div
+                className={`grid items-center gap-10 md:grid-cols-2 md:gap-16 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}
+              >
                 <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-ink">
                   <img src={b.img} alt="" loading="lazy" className="h-full w-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" />
-                  <span className="absolute bottom-5 left-6 font-display text-6xl font-medium text-ink-foreground/70">{b.n}</span>
+                  <span className="absolute bottom-5 left-6 font-display text-6xl font-medium text-ink-foreground/70">
+                    {b.n}
+                  </span>
                 </div>
                 <div>
                   <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.26em] text-primary">
                     <span className="h-px w-8 bg-current" />
                     {b.kicker}
                   </span>
-                  <h3 className="mt-4 font-display text-[clamp(1.8rem,3.6vw,3rem)] font-medium leading-[1.05] tracking-[-0.02em]">
+                  <h2 className="mt-4 font-display text-[clamp(1.8rem,3.6vw,3rem)] font-medium leading-[1.05] tracking-[-0.02em]">
                     {b.title}
-                  </h3>
+                  </h2>
                   <ul className="mt-7 divide-y divide-border border-y border-border">
                     {b.items.map((it) => (
-                      <li key={it} className="py-3.5 text-muted-foreground">{it}</li>
+                      <li key={it} className="py-3.5 text-muted-foreground">
+                        {it}
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -181,15 +285,28 @@ function VenturesPage() {
             {c.ctaTitle}
           </p>
           <div className="flex flex-wrap gap-3">
-            <Button asChild size="lg" className="btn-sweep h-13 rounded-full px-7">
-              <Link to="/contact" search={{ topic: "ventures" }}>{c.ctaAsk}</Link>
+            <Button
+              asChild
+              size="lg"
+              className="btn-sweep min-h-12 h-auto whitespace-normal rounded-full px-5 py-3"
+            >
+              <Link to="/contact" search={{ topic: "ventures" }}>
+                {c.ctaAsk}
+              </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="h-13 rounded-full px-7">
-              <Link to="/contact" search={{ topic: "partners" }}>{c.ctaEmployer}</Link>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="min-h-12 h-auto whitespace-normal rounded-full px-5 py-3"
+            >
+              <Link to="/contact" search={{ topic: "partners" }}>
+                {c.ctaEmployer}
+              </Link>
             </Button>
           </div>
         </div>
       </section>
-    </>
+    </article>
   );
 }

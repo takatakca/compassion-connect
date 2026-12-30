@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { useI18n, UI_LANGS, type UiLang } from "@/lib/i18n";
+import { SUPPORT } from "@/lib/copy/support";
 import { isHeroRoute } from "@/lib/chrome";
 
 const NAV = [
@@ -20,8 +21,8 @@ const NAV = [
 ] as const;
 
 export function Wordmark({ tone = "dark" }: { tone?: "dark" | "light" }) {
-  const { lang } = useI18n();
-  const tagline = lang === "fr" ? "Pour les pères" : "For fathers";
+  const { uiLang: lang } = useI18n();
+  const tagline = lang === "fr" ? "Pour les pères" : lang === "es" ? "Para padres" : "For fathers";
   return (
     <span className="flex min-w-0 items-center gap-2.5">
       <span
@@ -37,11 +38,11 @@ export function Wordmark({ tone = "dark" }: { tone?: "dark" | "light" }) {
             tone === "light" ? "text-ink-foreground" : "text-foreground"
           }`}
         >
-          REVERS <span className="text-primary">CANADA</span>
+          REVERS <span className={tone === "light" ? "text-white" : "text-primary"}>CANADA</span>
         </span>
         <span
           className={`mt-1 block text-[9px] uppercase tracking-[0.28em] ${
-            tone === "light" ? "text-ink-foreground/55" : "text-muted-foreground"
+            tone === "light" ? "text-ink-foreground/80" : "text-muted-foreground"
           }`}
         >
           {tagline}
@@ -59,7 +60,9 @@ function LangToggle({ tone }: { tone: "dark" | "light" }) {
       role="group"
       aria-label="Langue / Language / Idioma"
       className={`inline-flex shrink-0 items-center gap-0.5 rounded-full border px-1.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] ${
-        tone === "light" ? "border-white/25 text-ink-foreground" : "border-border text-foreground/70"
+        tone === "light"
+          ? "border-white/25 text-ink-foreground"
+          : "border-border text-foreground/70"
       }`}
     >
       <Globe className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
@@ -71,7 +74,7 @@ function LangToggle({ tone }: { tone: "dark" | "light" }) {
           onClick={() => setLang(l)}
           aria-label={names[l]}
           aria-pressed={uiLang === l}
-          className={`rounded-full px-2 py-0.5 transition-colors ${
+          className={`min-h-8 min-w-8 rounded-full px-2 py-0.5 transition-colors ${
             uiLang === l
               ? tone === "light"
                 ? "bg-white/20"
@@ -90,7 +93,7 @@ function LangToggle({ tone }: { tone: "dark" | "light" }) {
 
 export function SiteHeader() {
   const { user } = useAuth();
-  const { t } = useI18n();
+  const { t, uiLang } = useI18n();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -116,13 +119,19 @@ export function SiteHeader() {
           : "border-b border-border/70 bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70"
       }`}
     >
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-background focus:p-4 focus:text-foreground"
+      >
+        {SUPPORT[uiLang].skip}
+      </a>
       <div className="mx-auto grid max-w-[1500px] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 md:px-8">
         <Link to="/" className="min-w-0">
           <Wordmark tone={tone} />
         </Link>
 
         <div className="flex items-center gap-2">
-          <nav className="hidden items-center gap-1 xl:flex">
+          <nav className="hidden items-center gap-1 2xl:flex">
             {NAV.map((l) => (
               <Link
                 key={l.to}
@@ -133,7 +142,9 @@ export function SiteHeader() {
                     : "text-foreground/70 hover:bg-muted hover:text-foreground"
                 }`}
                 activeProps={{
-                  className: transparent ? "text-ink-foreground bg-white/10" : "text-foreground bg-muted",
+                  className: transparent
+                    ? "text-ink-foreground bg-white/10"
+                    : "text-foreground bg-muted",
                 }}
               >
                 {t(l.key)}
@@ -148,7 +159,12 @@ export function SiteHeader() {
           <div className="hidden items-center gap-2 lg:flex">
             {user ? (
               <>
-                <Button asChild variant="ghost" size="sm" className={transparent ? "text-ink-foreground hover:bg-white/10" : ""}>
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="sm"
+                  className={transparent ? "text-ink-foreground hover:bg-white/10" : ""}
+                >
                   <Link to="/dashboard">
                     <LayoutDashboard className="h-4 w-4" />
                     {t("nav.dashboard")}
@@ -165,7 +181,9 @@ export function SiteHeader() {
                 </Button>
               </>
             ) : (
-              <AccountMenu triggerClassName={transparent ? "text-ink-foreground hover:bg-white/10" : ""} />
+              <AccountMenu
+                triggerClassName={transparent ? "text-ink-foreground hover:bg-white/10" : ""}
+              />
             )}
             <Button asChild size="sm" className="btn-sweep rounded-full px-5">
               <Link to="/get-help">{t("nav.getHelp")}</Link>
@@ -173,8 +191,10 @@ export function SiteHeader() {
           </div>
 
           <button
-            className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors xl:hidden ${
-              transparent ? "text-ink-foreground hover:bg-white/10" : "text-foreground hover:bg-muted"
+            className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors 2xl:hidden ${
+              transparent
+                ? "text-ink-foreground hover:bg-white/10"
+                : "text-foreground hover:bg-muted"
             }`}
             aria-label={open ? t("nav.closeMenu") : t("nav.openMenu")}
             aria-expanded={open}
@@ -186,7 +206,7 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <div className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-border bg-background xl:hidden">
+        <div className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-border bg-background 2xl:hidden">
           <div className="mx-auto flex max-w-[1500px] flex-col gap-1 px-4 py-4">
             {NAV.map((l) => (
               <Link
@@ -197,7 +217,7 @@ export function SiteHeader() {
                 {t(l.key)}
               </Link>
             ))}
-            <div className="mt-2 flex items-center gap-2">
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               <LangToggle tone="dark" />
               {user ? (
                 <Button asChild variant="outline" size="sm" className="flex-1">
@@ -225,7 +245,7 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
-  const { t } = useI18n();
+  const { t, uiLang } = useI18n();
   return (
     <footer className="mt-0 bg-ink text-ink-foreground">
       <div className="mx-auto max-w-[1500px] px-4 py-16 md:px-8">
@@ -235,7 +255,9 @@ export function SiteFooter() {
             <p className="mt-5 font-display text-xl leading-snug tracking-[-0.01em]">
               {t("footer.tagline")}
             </p>
-            <p className="mt-3 text-sm leading-relaxed text-ink-foreground/60">{t("footer.mission")}</p>
+            <p className="mt-3 text-sm leading-relaxed text-ink-foreground/80">
+              {t("footer.mission")}
+            </p>
           </div>
           <FooterCol
             title={t("footer.programs")}
@@ -256,8 +278,9 @@ export function SiteFooter() {
               { to: "/browse", label: t("nav.fundraising") },
               { to: "/start", label: t("nav.startFundraiser") },
               { to: "/get-involved", label: t("nav.getInvolved") },
-              { to: "/help", label: "Help Centre" },
-              { to: "/trust-safety", label: "Trust & Safety" },
+              { to: "/results", label: SUPPORT[uiLang].results },
+              { to: "/help", label: SUPPORT[uiLang].centre },
+              { to: "/trust-safety", label: SUPPORT[uiLang].trust },
             ]}
           />
           <FooterCol
@@ -274,8 +297,10 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-[1500px] flex-col gap-2 px-4 py-6 text-xs text-ink-foreground/50 md:flex-row md:items-center md:justify-between md:px-8">
-          <span>© {new Date().getFullYear()} REVERS CANADA. {t("footer.rights")}</span>
+        <div className="mx-auto flex max-w-[1500px] flex-col gap-2 px-4 py-6 text-xs text-ink-foreground/80 md:flex-row md:items-center md:justify-between md:px-8">
+          <span>
+            © {new Date().getFullYear()} REVERS CANADA. {t("footer.rights")}
+          </span>
           <span>{t("footer.confidential")}</span>
           <span>{t("footer.madeIn")}</span>
         </div>
@@ -287,9 +312,9 @@ export function SiteFooter() {
 function FooterCol({ title, links }: { title: string; links: { to: string; label: string }[] }) {
   return (
     <div>
-      <h4 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-foreground/45">
+      <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-ink-foreground/80">
         {title}
-      </h4>
+      </h2>
       <ul className="space-y-2.5">
         {links.map((l) => (
           <li key={l.to}>
