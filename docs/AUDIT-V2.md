@@ -4,12 +4,12 @@
 
 ## Décision du 29 décembre
 
-À 23 h 11 HNE, Matt a délégué à TAKATAK l’approbation, la fusion et la livraison de la PR #13 dès que la cible réelle sera vérifiable. La réserve initiale sur les visuels est levée. B-11 est requalifiée en suivi de conformité et des justificatifs. La délégation opérationnelle ne constitue pas un avis juridique. L’issue #6 est une consigne partagée de production audiovisuelle, sans décision juridique.
+À 23 h 11 HNE, Matt a délégué à TAKATAK l’approbation, la fusion et la livraison de la PR #13 dès que la cible réelle sera vérifiable. La réserve initiale sur les visuels est levée. Selon la précision de Matt, l’issue #5 (B-11) reste ouverte dans l’attente d’une décision juridique vérifiée. La délégation opérationnelle ne constitue pas un avis juridique. L’issue #6 est une consigne partagée de production audiovisuelle, sans décision juridique.
 
 | Élément | Validation nécessaire avant diffusion |
 | --- | --- |
-| Identité et dons | Dossier interne OBNL consulté. Confirmer le mandat de l’exploitant et toute prétention fiscale par des pièces officielles. Aucun reçu fiscal promis. |
-| Loi 25 | Responsable et conseiller valident la nomination, les coordonnées, la politique, les conditions, la preuve de consentement, les délais et les traitements hors Québec. |
+| Identité et dons | Statut de REVERS et admissibilité aux reçus officiels non confirmés. Seul élément disponible, le dossier Drive du 28 décembre. Aucun reçu fiscal promis. |
+| Loi 25 | Pierre Lévesque est le responsable. Vérifier avec lui et le conseiller les coordonnées publiables, la politique, les conditions, la preuve de consentement, les délais et les traitements hors Québec. |
 | Site | Identifier le domaine affecté à ce dépôt, sans écraser le site existant. L’opérateur identifie le service, la base, les accès et l’image de retour. |
 | Éléments visuels | Délégation reçue pour la navigation et la langue, l’accueil, l’aide, le bottin, le formulaire, la page emploi, la politique, les mentions de don et les résultats. |
 | Langues | Faire relire le français, l’anglais et l’espagnol par des personnes compétentes. Valider aussi les messages d’erreur et la navigation mobile. |
@@ -33,7 +33,7 @@ Une fois la cible approuvée, faire tourner le contrôle depuis un moniteur ind�
 
 La page RêvPÈRE consultée le 29 décembre affichait REVERS CANADA, 5505 rue Irwin, LaSalle (Québec) H8N 1A1, 514-825-2825. Ce relevé concerne le site existant. Horaires, admissibilité, territoire exact, accessibilité, personne autorisée et rattachement à cette application restent à confirmer. Ne pas reprendre ces coordonnées comme celles du responsable de la confidentialité.
 
-Publication différée jusqu’à validation des coordonnées et du mandat de représentation du service. Si elle est autorisée, vérifier la fiche existante avant de demander son inscription ou sa correction auprès du [211](https://www.211qc.ca/contact). Comparer chaque champ avec le site approuvé et les autres répertoires retenus. Conserver les URL, la date et le résultat de la comparaison. Aucune fiche publiée n’est attestée ici.
+Aucune décision d’inscription au 211 n’a été prise. Si elle est autorisée, vérifier la fiche existante avant de demander son inscription ou sa correction auprès du [211](https://www.211qc.ca/contact). Comparer chaque champ avec le site approuvé et les autres répertoires retenus. Conserver les URL, la date et le résultat de la comparaison. Aucune fiche publiée n’est attestée ici.
 
 ## Résultats
 
